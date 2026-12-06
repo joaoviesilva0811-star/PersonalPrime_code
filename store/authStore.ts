@@ -1,4 +1,5 @@
-import { VERSAO_DOCS } from '@/lib/legal';
+import { Platform } from 'react-native';
+import { VERSAO_DOCS, contratoDe, docsDoAceite } from '@/lib/legal';
 import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import type { AppUser, Role } from '@/types';
@@ -37,6 +38,7 @@ interface AuthState {
   enviarOtp: (telefone: string) => Promise<void>;
   verificarOtp: (telefone: string, codigo: string) => Promise<void>;
   marcarVerificado: () => void;
+  aceitarContrato: () => Promise<void>;
 }
 
 async function carregarUsuario(session: Session): Promise<AppUser> {
@@ -52,6 +54,7 @@ async function carregarUsuario(session: Session): Promise<AppUser> {
     id: p.id, role: p.role, nome: p.nome, email: session.user.email ?? '', telefone: p.telefone ?? '',
     avatar_url: p.avatar_url, nome_emergencia: p.nome_emergencia, telefone_emergencia: p.telefone_emergencia,
     personalId, telefoneVerificado: Boolean(session.user.phone_confirmed_at),
+    contratoAceitoEm: (await c.from('consentimentos').select('aceito_em').eq('user_id', p.id).eq('documento', contratoDe(p.role)).order('aceito_em', { ascending: false }).limit(1).maybeSingle()).data?.aceito_em ?? null,
   };
 }
 
@@ -88,7 +91,7 @@ export const useAuth = create<AuthState>((set, get) => ({
         user: {
           ...base, id: `demo-${d.role}-novo`, nome: d.nome, email: d.email, telefone: d.telefone,
           nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
-          telefoneVerificado: false,
+          telefoneVerificado: false, contratoAceitoEm: null,
         },
       });
       return true;
@@ -101,7 +104,6 @@ export const useAuth = create<AuthState>((set, get) => ({
           role: d.role, nome: d.nome, telefone: d.telefone, data_nascimento: d.data_nascimento ?? null,
           cref: d.cref ?? null, especialidades: d.especialidades ?? [], preco_hora: d.preco_hora ?? null,
           bio: d.bio ?? null, nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
-          consentimento_versao: VERSAO_DOCS,
         },
       },
     });
@@ -143,6 +145,18 @@ export const useAuth = create<AuthState>((set, get) => ({
     const { error } = await sb().auth.updateUser({ password: nova });
     if (error) throw new Error(traduzErro(error.message));
     set({ recuperando: false });
+  },
+
+  aceitarContrato: async () => {
+    const u = get().user;
+    if (!u) return;
+    let quando = new Date().toISOString();
+    if (hasBackend) {
+      const { data, error } = await sb().rpc('aceitar_contrato', { p_versao: VERSAO_DOCS, p_docs: docsDoAceite(u.role), p_plataforma: Platform.OS });
+      if (error) throw new Error('Não foi possível registrar o aceite. Tente novamente.');
+      if (data) quando = String(data);
+    }
+    set({ user: { ...u, contratoAceitoEm: quando } });
   },
 
   recuperarSenha: async (email) => {

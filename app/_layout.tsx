@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
@@ -17,6 +17,14 @@ export default function RootLayout() {
   const init = useAuth((s) => s.init);
   const loading = useAuth((s) => s.loading);
   const recuperando = useAuth((s) => s.recuperando);
+  const user = useAuth((s) => s.user);
+  const segs = useSegments();
+  // guarda global: sem contrato aceito, só login, contrato e documentos legais
+  useEffect(() => {
+    if (!user || user.contratoAceitoEm) return;
+    const livre = ['contrato', 'legal', '(auth)'].includes(String(segs[0] ?? ''));
+    if (!livre) router.replace('/contrato');
+  }, [user, segs]);
 
   useEffect(() => { init(); }, [init]);
   useEffect(() => { if (loaded && !loading) SplashScreen.hideAsync().catch(() => {}); }, [loaded, loading]);
@@ -31,6 +39,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade', animationDuration: 260, gestureEnabled: true }}>
+          <Stack.Screen name="contrato" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="legal/index" options={{ animation: 'slide_from_bottom', animationDuration: 320 }} />
           <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_bottom', animationDuration: 320, presentation: 'card' }} />
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />

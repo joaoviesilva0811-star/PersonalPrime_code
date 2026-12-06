@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Pressable } from 'react-native';
+import { Alert, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ConsentLabel } from '@/components/legal/ConsentLabel';
-import { Checkbox, InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } from '@/components/ui/Common';
-import { colors } from '@/theme/colors';
+import { InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } from '@/components/ui/Common';
+import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarCREF, validarEmail, validarTelefoneBR } from '@/lib/rules';
 import { ESPECIALIDADES } from '@/lib/mockPersonals';
@@ -17,7 +16,6 @@ export default function CadastroPersonal() {
   const [passo, setPasso] = useState(0);
   const [f, setF] = useState({ nome: '', email: '', senha: '', telefone: '', cref: '', preco: '', bio: '', ne: '', te: '' });
   const [tags, setTags] = useState<string[]>([]);
-  const [termos, setTermos] = useState(false);
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const up = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -43,12 +41,11 @@ export default function CadastroPersonal() {
   const enviar = async () => {
     setErro('');
     if (!f.ne.trim() || !validarTelefoneBR(f.te)) return setErro('Contato de emergência é obrigatório para personals.');
-    if (!termos) return setErro('Aceite os termos para continuar.');
     setBusy(true);
     try {
       const logado = await signUp({ role: 'personal', nome: f.nome.trim(), email: f.email, senha: f.senha, telefone: f.telefone, cref: f.cref.toUpperCase(), especialidades: tags, preco_hora: Number(f.preco.replace(',', '.')), bio: f.bio.trim(), nome_emergencia: f.ne, telefone_emergencia: f.te });
       if (!logado) { setErro(''); Alert.alert('Confirme seu e-mail', 'Enviamos um link de confirmação. Depois de confirmar, entre com sua senha para verificar o telefone.'); return router.replace('/(auth)/login'); }
-      router.replace({ pathname: '/(auth)/verificar-telefone', params: { telefone: f.telefone } });
+      router.replace('/contrato');
     } catch (e: any) { setErro(e.message); }
     finally { setBusy(false); }
   };
@@ -81,7 +78,7 @@ export default function CadastroPersonal() {
         <Input label="Nome do contato" icon="heart" value={f.ne} onChangeText={up('ne')} />
         <Input label="Telefone do contato" icon="phone-call" value={f.te} onChangeText={(t) => up('te')(formatarTelefone(t))} keyboardType="phone-pad" />
         <InlineAlert kind="info">Seu CREF será conferido pela nossa equipe. Enquanto isso, seu perfil fica em análise.</InlineAlert>
-        <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel personal />} />
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginBottom: 14 }}>Na próxima etapa você lê e aceita o Contrato de Parceria do Personal Trainer antes de acessar o app.</Text>
       </>)}
 
       <Button title={passo < 2 ? 'Continuar' : 'Criar conta'} onPress={passo < 2 ? avancar : enviar} loading={busy} />

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Pressable } from 'react-native';
+import { Alert, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ConsentLabel } from '@/components/legal/ConsentLabel';
-import { Checkbox, InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Common';
-import { colors } from '@/theme/colors';
+import { InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Common';
+import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarEmail, validarTelefoneBR } from '@/lib/rules';
 
@@ -31,7 +30,6 @@ export function dataParaISO(br: string): string | null {
 export default function CadastroAluno() {
   const signUp = useAuth((s) => s.signUp);
   const [f, setF] = useState({ nome: '', email: '', senha: '', telefone: '', nasc: '', ne: '', te: '' });
-  const [termos, setTermos] = useState(false);
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const up = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -45,12 +43,11 @@ export default function CadastroAluno() {
     const iso = dataParaISO(f.nasc);
     if (!iso) return setErro('Data de nascimento inválida (DD/MM/AAAA).');
     if (f.te && !validarTelefoneBR(f.te)) return setErro('Telefone do contato de emergência inválido.');
-    if (!termos) return setErro('Aceite os termos para continuar.');
     setBusy(true);
     try {
       const logado = await signUp({ role: 'aluno', nome: f.nome.trim(), email: f.email, senha: f.senha, telefone: f.telefone, data_nascimento: iso, nome_emergencia: f.ne, telefone_emergencia: f.te });
       if (!logado) { setErro(''); Alert.alert('Confirme seu e-mail', 'Enviamos um link de confirmação. Depois de confirmar, entre com sua senha para verificar o telefone.'); return router.replace('/(auth)/login'); }
-      router.replace({ pathname: '/(auth)/verificar-telefone', params: { telefone: f.telefone } });
+      router.replace('/contrato');
     } catch (e: any) { setErro(e.message); }
     finally { setBusy(false); }
   };
@@ -69,7 +66,7 @@ export default function CadastroAluno() {
       <Title sub="Será avisado por SMS caso você acione o SOS (opcional, mas recomendado).">Contato de emergência</Title>
       <Input label="Nome do contato" icon="heart" value={f.ne} onChangeText={up('ne')} />
       <Input label="Telefone do contato" icon="phone-call" value={f.te} onChangeText={(t) => up('te')(formatarTelefone(t))} keyboardType="phone-pad" />
-      <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel />} />
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginBottom: 14 }}>Na próxima etapa você lê e aceita o Contrato de Uso do Aluno antes de acessar o app.</Text>
       <Button title="Criar conta" onPress={enviar} loading={busy} />
     </Screen>
   );

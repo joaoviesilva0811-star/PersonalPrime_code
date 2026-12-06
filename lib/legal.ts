@@ -16,18 +16,182 @@ export const CONTROLADOR = {
 export const VERSAO_DOCS = '2026-12-06';
 
 export type DocId =
-  | 'termos' | 'termos-personal' | 'privacidade' | 'seguranca'
-  | 'cancelamento' | 'pagamentos' | 'comunidade' | 'permissoes';
+  | 'termos' | 'privacidade' | 'seguranca' | 'comunidade' | 'permissoes'
+  | 'contrato-aluno' | 'cancelamento' | 'saude-aluno'
+  | 'contrato-personal' | 'pagamentos' | 'divulgacao-personal' | 'conduta-personal';
+export type Publico = 'todos' | 'aluno' | 'personal';
 export interface Bloco { h: string; p: string[] }
-export interface Doc { id: DocId; titulo: string; resumo: string; blocos: Bloco[] }
+export interface Doc { id: DocId; publico: Publico; titulo: string; resumo: string; blocos: Bloco[] }
 
 const C = CONTROLADOR;
 const empresa = `${C.razao}, inscrita no CNPJ sob o nº ${C.cnpj}, com sede em ${C.endereco}`;
 
 export const DOCS: Doc[] = [
+  // ───────────────────────── CONTRATO DO ALUNO ─────────────────────────
+  {
+    id: 'contrato-aluno', publico: 'aluno', titulo: 'Contrato de Uso do Aluno', resumo: 'O contrato que você aceita para contratar treinos com personal trainers pelo app.',
+    blocos: [
+      { h: '1. Partes e objeto', p: [
+        `De um lado, ${empresa} ("Personal Prime"). De outro, a pessoa física que se cadastra como Aluno ("Aluno").`,
+        'Este contrato regula o uso da plataforma pelo Aluno para buscar, agendar, pagar e avaliar treinos com Personal Trainers independentes, e integra os Termos de Uso, a Política de Privacidade, a Política de Cancelamento e Reembolso, o Termo de Saúde e Responsabilidade e as Diretrizes da Comunidade.',
+      ] },
+      { h: '2. O papel do Personal Prime', p: [
+        'O Personal Prime intermedeia a contratação. O treino é prestado pelo Personal Trainer escolhido, que é o responsável técnico pela prescrição e condução dos exercícios. Não somos academia nem empregadores dos profissionais.',
+        'Garantimos ao Aluno: exibição apenas de profissionais com CREF validado, pagamento protegido, reembolso conforme as regras, chat sem expor telefone e ferramentas de segurança.',
+      ] },
+      { h: '3. Cadastro e conta', p: [
+        'O Aluno declara ter 18 anos ou mais e que as informações fornecidas são verdadeiras. A conta é pessoal e intransferível; o Aluno é responsável pela senha e por toda atividade realizada nela.',
+        'A verificação do telefone por SMS é exigida antes do primeiro agendamento. O contato de emergência informado deve ser de pessoa que concorde em recebê-lo.',
+      ] },
+      { h: '4. Contratação de treinos', p: [
+        'O Aluno escolhe profissional, data, horário, local e número de participantes (até 4). O preço é o exibido antes da confirmação, sem cobranças ocultas.',
+        'A reserva fica pendente por 15 minutos até o pagamento via Pix. Após o pagamento, o agendamento é confirmado, o chat é liberado e o Aluno passa a ter acesso ao check-in, SOS e compartilhamento de localização.',
+        'O treino começa com o check-in por GPS de ambas as partes a até 50 metros do ponto combinado, exceto treinos online.',
+      ] },
+      { h: '5. Obrigações do Aluno', p: [
+        'Comparecer no horário e local combinados ou cancelar pelo app dentro dos prazos; informar ao profissional, antes do treino, condições de saúde, lesões e limitações; seguir as orientações de segurança do profissional; não pagar nem combinar pagamentos fora da plataforma; tratar o profissional com respeito; avaliar com honestidade.',
+      ] },
+      { h: '6. Pagamento, cancelamento e reembolso', p: [
+        'O pagamento é feito via Pix, processado pelo Mercado Pago. Cancelamentos com 24 horas ou mais de antecedência têm reembolso integral; entre 24 e 2 horas, 50%; com menos de 2 horas ou ausência do Aluno, sem reembolso. Se o profissional cancelar ou não comparecer, o reembolso é integral.',
+        'O direito de arrependimento de 7 dias (art. 49 do CDC) é garantido para treinos ainda não realizados.',
+      ] },
+      { h: '7. Avaliações e conteúdo', p: [
+        'Cada treino concluído pode ser avaliado uma vez. O Aluno autoriza a exibição pública da nota e do comentário com seu primeiro nome. Avaliações falsas, ofensivas ou com dados de terceiros são removidas.',
+      ] },
+      { h: '8. Segurança', p: [
+        'O Aluno pode acionar o SOS (segurando o botão por 1,2 segundo), compartilhar a localização com o contato de emergência e denunciar condutas inadequadas. Essas ferramentas não substituem os serviços públicos: em emergência, ligue 190 ou 192.',
+      ] },
+      { h: '9. Dados pessoais', p: [
+        'O Aluno declara ter lido a Política de Privacidade e está ciente de que seus dados são tratados para executar este contrato, garantir a segurança e cumprir obrigações legais. Pode exportar seus dados e excluir a conta a qualquer momento pelo app.',
+      ] },
+      { h: '10. Suspensão e rescisão', p: [
+        'O Aluno pode encerrar este contrato a qualquer momento excluindo a conta, sem multa, desde que não haja treinos em aberto. O Personal Prime pode suspender ou encerrar a conta por violação deste contrato, fraude, assédio ou risco a outros usuários, informando o motivo sempre que possível.',
+      ] },
+      { h: '11. Vigência, alterações e foro', p: [
+        'Este contrato vigora por prazo indeterminado a partir do aceite eletrônico, que tem validade jurídica e fica registrado com data, hora e versão. Alterações relevantes exigirão novo aceite no app.',
+        'Fica eleito o foro do domicílio do Aluno.',
+      ] },
+    ],
+  },
+
+  // ───────────────────────── SAÚDE DO ALUNO ─────────────────────────
+  {
+    id: 'saude-aluno', publico: 'aluno', titulo: 'Termo de Saúde e Responsabilidade', resumo: 'Sua declaração sobre condições de saúde e os cuidados antes de treinar.',
+    blocos: [
+      { h: '1. Avaliação médica', p: [
+        'Recomendamos consulta médica antes de iniciar ou retomar atividade física, especialmente se você tem mais de 40 anos, é sedentário, gestante, tem doença cardíaca, hipertensão, diabetes, problemas articulares ou faz uso contínuo de medicamentos.',
+      ] },
+      { h: '2. Questionário de prontidão', p: [
+        'Antes do primeiro treino, responda com honestidade ao profissional: algum médico já disse que você tem problema cardíaco? Sente dor no peito ao praticar atividade física? Já perdeu o equilíbrio por tontura ou desmaiou? Tem problema ósseo ou articular que pode piorar com exercício? Toma remédio para pressão ou coração? Conhece outra razão para não praticar exercícios? Se responder "sim" a alguma, procure um médico antes de treinar.',
+      ] },
+      { h: '3. Declaração do Aluno', p: [
+        'Ao contratar treinos, o Aluno declara que comunicará ao Personal Trainer suas condições de saúde, lesões e limitações, que interromperá o exercício e avisará o profissional ao sentir dor, falta de ar, tontura ou mal-estar, e que respeitará os limites indicados.',
+      ] },
+      { h: '4. Responsabilidades', p: [
+        'O Personal Trainer responde tecnicamente pela prescrição e condução do treino. O Aluno responde pela veracidade das informações de saúde que prestar. O Personal Prime não presta serviços de saúde e não tem acesso a prontuários.',
+      ] },
+      { h: '5. Emergências', p: [
+        'Em mal-estar durante o treino, interrompa a atividade, use o SOS do app e ligue 192 (SAMU).',
+      ] },
+    ],
+  },
+
+  // ───────────────────────── CONTRATO DO PERSONAL ─────────────────────────
+  {
+    id: 'contrato-personal', publico: 'personal', titulo: 'Contrato de Parceria do Personal Trainer', resumo: 'O contrato do profissional que usa o app para divulgar seu trabalho e atender alunos.',
+    blocos: [
+      { h: '1. Partes e objeto', p: [
+        `De um lado, ${empresa} ("Personal Prime"). De outro, o profissional de Educação Física que se cadastra como Personal Trainer ("Profissional").`,
+        'Este contrato regula a disponibilização, pelo Personal Prime, de espaço de divulgação, agenda, cobrança, comunicação e ferramentas de segurança para que o Profissional ofereça seus serviços a Alunos. Integram este contrato a Política de Pagamentos e Repasses, a Política de Perfil e Divulgação, a Política de Ausências e Penalidades, os Termos de Uso, a Política de Privacidade e as Diretrizes da Comunidade.',
+      ] },
+      { h: '2. Natureza da relação', p: [
+        'O Profissional atua de forma autônoma e independente, sem vínculo empregatício, societário ou de exclusividade. Define livremente seu preço por hora, horários, especialidades, locais de atendimento e metodologia, e pode atender clientes próprios fora da plataforma, desde que não tenham sido captados por ela.',
+      ] },
+      { h: '3. Habilitação profissional', p: [
+        'O Profissional declara possuir registro ativo e regular no CREF, nos termos da Lei nº 9.696/1998, e se compromete a mantê-lo assim. O perfil só aparece nas buscas após a validação do CREF. Suspensão ou cancelamento do registro devem ser informados imediatamente e implicam a suspensão do perfil.',
+      ] },
+      { h: '4. Divulgação do trabalho', p: [
+        'O Personal Prime exibirá gratuitamente o perfil do Profissional no catálogo, no mapa e nos resultados de busca, com nome, foto, CREF, especialidades, biografia, galeria, preço, bairro, nota e avaliações. A ordem de exibição considera distância, disponibilidade, Sinal Verde, avaliações e filtros do Aluno; não há garantia de volume de alunos.',
+        'O Profissional concede ao Personal Prime licença gratuita, não exclusiva e revogável para exibir seu nome, imagem e conteúdo dentro do app e em divulgações institucionais da plataforma, enquanto o contrato vigorar.',
+      ] },
+      { h: '5. Remuneração e comissão', p: [
+        'O Profissional recebe 85% do valor de cada treino pago pela plataforma. Os 15% restantes remuneram o Personal Prime pela divulgação, tecnologia, processamento de pagamento e segurança. Não há mensalidade nem taxa de adesão.',
+        'Os repasses seguem a Política de Pagamentos e Repasses. O Profissional é responsável pelos tributos sobre seus rendimentos.',
+      ] },
+      { h: '6. Obrigações do Profissional', p: [
+        'Manter agenda e disponibilidade atualizadas; comparecer pontualmente e fazer check-in; conduzir o treino com zelo técnico, respeitando o Código de Ética do sistema CONFEF/CREF; avaliar as condições do Aluno e interromper o treino diante de risco; tratar o Aluno com respeito; manter sigilo sobre dados e informações de saúde dos Alunos; usar apenas o chat do app para combinar treinos captados pela plataforma.',
+      ] },
+      { h: '7. Proibições', p: [
+        'Captar Alunos da plataforma para atendimento ou pagamento por fora; criar perfis duplicados ou com dados falsos; manipular avaliações; prometer resultados garantidos; divulgar imagens de Alunos sem autorização escrita; compartilhar dados de Alunos com terceiros; assédio ou discriminação de qualquer natureza.',
+      ] },
+      { h: '8. Ausências e penalidades', p: [
+        'Cancelamentos do Profissional geram reembolso integral ao Aluno. Ausência sem check-in até 15 minutos após o horário caracteriza não comparecimento. A reincidência sujeita o Profissional às medidas da Política de Ausências e Penalidades.',
+      ] },
+      { h: '9. Dados pessoais', p: [
+        'O Profissional trata dados de Alunos apenas para a execução do treino e deve protegê-los. Ao término do atendimento, não deve reter dados além do necessário. O Personal Prime trata os dados do Profissional conforme a Política de Privacidade.',
+      ] },
+      { h: '10. Vigência e rescisão', p: [
+        'Prazo indeterminado a partir do aceite eletrônico. O Profissional pode encerrar o contrato a qualquer momento, após cumprir ou cancelar os treinos já confirmados. O Personal Prime pode suspender ou encerrar o contrato por violação, fraude, irregularidade no CREF, denúncias procedentes ou reincidência de ausências, com comunicação do motivo e oportunidade de defesa, salvo em casos graves.',
+      ] },
+      { h: '11. Alterações e foro', p: [
+        `O aceite eletrônico tem validade jurídica e fica registrado com data, hora e versão. Alterações relevantes exigirão novo aceite. Fica eleito o foro da comarca de ${C.foro}.`,
+      ] },
+    ],
+  },
+
+  // ───────────────────────── DIVULGAÇÃO DO PERSONAL ─────────────────────────
+  {
+    id: 'divulgacao-personal', publico: 'personal', titulo: 'Política de Perfil e Divulgação', resumo: 'Regras para fotos, textos, preços e anúncios do seu perfil profissional.',
+    blocos: [
+      { h: '1. Perfil verdadeiro', p: [
+        'Use seu nome profissional, uma foto atual e nítida do seu rosto e o número correto do CREF. Especialidades devem corresponder à sua formação e experiência real.',
+      ] },
+      { h: '2. Publicidade ética', p: [
+        'Seguindo o Código de Ética do sistema CONFEF/CREF e o Código de Defesa do Consumidor, é proibido: prometer resultados garantidos ou em prazo determinado ("perca 10 kg em 30 dias"); usar fotos de "antes e depois" sem autorização e sem contexto; divulgar preços diferentes dos praticados no app; se apresentar com títulos que não possui; desqualificar outros profissionais.',
+      ] },
+      { h: '3. Fotos e imagem de terceiros', p: [
+        'A galeria deve mostrar você, seu trabalho e seus locais de atendimento. Imagens de Alunos só podem ser publicadas com autorização expressa e por escrito do Aluno, que pode revogá-la a qualquer momento. Não publique imagens de menores, conteúdo sensual, violento ou de marcas de terceiros sem permissão.',
+      ] },
+      { h: '4. Preço e disponibilidade', p: [
+        'O preço por hora exibido é o valor que o Aluno pagará. Ajustes valem apenas para novos agendamentos. Mantenha a disponibilidade atualizada e use o Sinal Verde somente quando realmente estiver no local informado.',
+      ] },
+      { h: '5. Avaliações', p: [
+        'Você pode responder às avaliações com cordialidade. É proibido pedir notas em troca de vantagens, criar avaliações próprias ou pressionar Alunos a mudar a nota.',
+      ] },
+      { h: '6. Moderação', p: [
+        'Podemos ocultar fotos e textos que violem esta Política e, em caso de reincidência, suspender o perfil. Você será informado e poderá corrigir o conteúdo.',
+      ] },
+    ],
+  },
+
+  // ───────────────────────── PENALIDADES DO PERSONAL ─────────────────────────
+  {
+    id: 'conduta-personal', publico: 'personal', titulo: 'Política de Ausências e Penalidades', resumo: 'O que acontece em cancelamentos, atrasos e faltas do profissional.',
+    blocos: [
+      { h: '1. Cancelamento pelo Profissional', p: [
+        'Você pode cancelar um treino confirmado pelo app. O Aluno recebe 100% do valor. Cancelamentos com menos de 24 horas de antecedência contam como ocorrência.',
+      ] },
+      { h: '2. Atraso e ausência', p: [
+        'Sem check-in até 15 minutos após o horário marcado, o treino é considerado não realizado por ausência do Profissional, com reembolso integral ao Aluno e registro de ocorrência.',
+      ] },
+      { h: '3. Medidas progressivas (janela de 90 dias)', p: [
+        '1ª ocorrência: aviso no app.',
+        '2ª ocorrência: perfil rebaixado nas buscas por 7 dias.',
+        '3ª ocorrência: suspensão do perfil por 15 dias.',
+        'Reincidência após suspensão: encerramento do contrato.',
+      ] },
+      { h: '4. Justificativas', p: [
+        'Situações de força maior comprovadas (problema de saúde, acidente, emergência familiar) podem ser justificadas pelo suporte em até 48 horas, com documento, e não contam como ocorrência.',
+      ] },
+      { h: '5. Condutas graves', p: [
+        'Assédio, discriminação, violência, fraude ou exercício irregular da profissão levam ao encerramento imediato do contrato, retenção de repasses em disputa e comunicação às autoridades e ao CREF, quando cabível.',
+      ] },
+    ],
+  },
+
   // ───────────────────────── TERMOS DE USO ─────────────────────────
   {
-    id: 'termos', titulo: 'Termos de Uso', resumo: 'O contrato entre você e o Personal Prime: regras, responsabilidades e limites.',
+    id: 'termos', publico: 'todos', titulo: 'Termos Gerais de Uso', resumo: 'Regras que valem para todos que usam o Personal Prime.',
     blocos: [
       { h: '1. Aceitação', p: [
         `Estes Termos de Uso regulam o acesso e o uso do aplicativo ${C.marca}, operado por ${empresa} ("Personal Prime", "nós").`,
@@ -88,42 +252,9 @@ export const DOCS: Doc[] = [
     ],
   },
 
-  // ───────────────────────── TERMOS DO PERSONAL ─────────────────────────
-  {
-    id: 'termos-personal', titulo: 'Termos do Personal Trainer', resumo: 'Requisitos, obrigações e regras para profissionais que oferecem treinos na plataforma.',
-    blocos: [
-      { h: '1. Natureza da relação', p: [
-        'O Personal Trainer é profissional autônomo e independente. Não há vínculo empregatício, societário, de representação ou de subordinação com o Personal Prime. O profissional define seus preços, horários, especialidades e metodologia.',
-      ] },
-      { h: '2. Requisitos', p: [
-        'Ser profissional de Educação Física com registro ativo e regular no CREF, nos termos da Lei nº 9.696/1998. O perfil só aparece nas buscas após a validação do CREF pela nossa equipe.',
-        'Manter dados cadastrais, fotos e descrição verdadeiros e atualizados. É proibido usar fotos de terceiros ou prometer resultados garantidos.',
-        'Recomendamos manter seguro de responsabilidade civil profissional.',
-      ] },
-      { h: '3. Obrigações durante o treino', p: [
-        'Comparecer no local e horário combinados e fazer o check-in pelo aplicativo; conduzir o treino com zelo técnico e ético, respeitando o Código de Ética do sistema CONFEF/CREF; avaliar a condição do Aluno e adaptar os exercícios; interromper o treino diante de sinais de risco à saúde.',
-        'Tratar o Aluno com respeito. Assédio, discriminação ou qualquer conduta inadequada resultam em encerramento imediato da conta e comunicação às autoridades quando cabível.',
-      ] },
-      { h: '4. Ausências e cancelamentos', p: [
-        'Cancelamentos pelo profissional geram reembolso integral ao Aluno. A ausência sem check-in até 15 minutos após o horário marcado é considerada não comparecimento, com reembolso integral ao Aluno.',
-        'Três ocorrências de cancelamento tardio ou ausência em 90 dias podem levar à suspensão temporária do perfil.',
-      ] },
-      { h: '5. Remuneração', p: [
-        'O profissional recebe 85% do valor de cada treino pago pela plataforma. A remuneração da plataforma é de 15%. As regras de repasse estão na Política de Pagamentos e Repasses.',
-        'O profissional é responsável pelo recolhimento dos tributos incidentes sobre seus rendimentos e pela emissão de documentos fiscais exigidos.',
-      ] },
-      { h: '6. Sinal Verde e localização', p: [
-        'Ao ativar o Sinal Verde, o profissional informa aos Alunos que está disponível em determinado local por um período. A localização exibida é aproximada ao bairro/local informado e o recurso pode ser desativado a qualquer momento.',
-      ] },
-      { h: '7. Proibições específicas', p: [
-        'Captar Alunos da plataforma para atendimento por fora dela; solicitar dados de pagamento ou pagamentos diretos; criar perfis duplicados; manipular avaliações; compartilhar dados pessoais de Alunos com terceiros.',
-      ] },
-    ],
-  },
-
   // ───────────────────────── PRIVACIDADE ─────────────────────────
   {
-    id: 'privacidade', titulo: 'Política de Privacidade', resumo: 'Quais dados tratamos, por quê, com quem compartilhamos, por quanto tempo e como exercer seus direitos (LGPD).',
+    id: 'privacidade', publico: 'todos', titulo: 'Política de Privacidade', resumo: 'Quais dados tratamos, por quê, com quem compartilhamos, por quanto tempo e como exercer seus direitos (LGPD).',
     blocos: [
       { h: '1. Quem é o controlador', p: [
         `O controlador dos seus dados pessoais é ${empresa}. Encarregado pelo tratamento de dados (DPO): ${C.encarregado}, contato ${C.email_privacidade}.`,
@@ -186,7 +317,7 @@ export const DOCS: Doc[] = [
 
   // ───────────────────────── SEGURANÇA ─────────────────────────
   {
-    id: 'seguranca', titulo: 'Política de Segurança', resumo: 'Como protegemos suas informações e a sua integridade antes, durante e depois do treino.',
+    id: 'seguranca', publico: 'todos', titulo: 'Política de Segurança', resumo: 'Como protegemos suas informações e a sua integridade antes, durante e depois do treino.',
     blocos: [
       { h: '1. Proteção dos dados', p: [
         'Criptografia em trânsito: todas as comunicações entre o aplicativo e os servidores usam HTTPS/TLS.',
@@ -219,7 +350,7 @@ export const DOCS: Doc[] = [
 
   // ───────────────────────── CANCELAMENTO ─────────────────────────
   {
-    id: 'cancelamento', titulo: 'Cancelamento e Reembolso', resumo: 'Prazos, percentuais devolvidos e como funciona o estorno.',
+    id: 'cancelamento', publico: 'aluno', titulo: 'Cancelamento e Reembolso do Aluno', resumo: 'Prazos, percentuais devolvidos e como funciona o estorno.',
     blocos: [
       { h: '1. Reserva não paga', p: [
         'O horário fica reservado por 15 minutos. Sem pagamento, a reserva expira automaticamente, sem qualquer cobrança.',
@@ -247,7 +378,7 @@ export const DOCS: Doc[] = [
 
   // ───────────────────────── PAGAMENTOS ─────────────────────────
   {
-    id: 'pagamentos', titulo: 'Pagamentos, Comissão e Repasses', resumo: 'Como o Pix funciona, a divisão 85/15 e quando o personal recebe.',
+    id: 'pagamentos', publico: 'personal', titulo: 'Pagamentos, Comissão e Repasses', resumo: 'Como o Pix funciona, a divisão 85/15 e quando o personal recebe.',
     blocos: [
       { h: '1. Meio de pagamento', p: [
         'Os treinos são pagos via Pix, gerado pelo Mercado Pago, instituição de pagamento autorizada pelo Banco Central. O código Pix tem validade de 15 minutos.',
@@ -274,7 +405,7 @@ export const DOCS: Doc[] = [
 
   // ───────────────────────── COMUNIDADE ─────────────────────────
   {
-    id: 'comunidade', titulo: 'Diretrizes da Comunidade', resumo: 'O comportamento esperado de alunos e personals para um ambiente seguro e respeitoso.',
+    id: 'comunidade', publico: 'todos', titulo: 'Diretrizes da Comunidade', resumo: 'O comportamento esperado de alunos e personals para um ambiente seguro e respeitoso.',
     blocos: [
       { h: 'Respeito acima de tudo', p: [
         'Trate todas as pessoas com cordialidade. Não toleramos discriminação por raça, cor, etnia, religião, origem, gênero, orientação sexual, idade, deficiência, condição física ou corpo.',
@@ -299,7 +430,7 @@ export const DOCS: Doc[] = [
 
   // ───────────────────────── PERMISSÕES ─────────────────────────
   {
-    id: 'permissoes', titulo: 'Permissões do Dispositivo', resumo: 'Para que o app pede localização, câmera, fotos e mensagens — e o que acontece se você negar.',
+    id: 'permissoes', publico: 'todos', titulo: 'Permissões do Dispositivo', resumo: 'Para que o app pede localização, câmera, fotos e mensagens — e o que acontece se você negar.',
     blocos: [
       { h: 'Localização (somente com o app em uso)', p: [
         'Usada para mostrar personals próximos e distâncias, validar o check-in no local do treino, ativar o Sinal Verde e enviar sua posição no SOS e no compartilhamento ao vivo.',
@@ -321,6 +452,15 @@ export const DOCS: Doc[] = [
     ],
   },
 ];
+
+/** Contrato que cada perfil aceita ao entrar pela primeira vez. */
+export const contratoDe = (role: 'aluno' | 'personal'): DocId => (role === 'aluno' ? 'contrato-aluno' : 'contrato-personal');
+/** Documentos aceitos junto com o contrato. */
+export const docsDoAceite = (role: 'aluno' | 'personal'): DocId[] =>
+  role === 'aluno'
+    ? ['contrato-aluno', 'termos', 'privacidade', 'cancelamento', 'saude-aluno', 'comunidade']
+    : ['contrato-personal', 'termos', 'privacidade', 'pagamentos', 'divulgacao-personal', 'conduta-personal', 'comunidade'];
+export const docsDoPublico = (pub: Publico) => DOCS.filter((d) => d.publico === pub);
 
 export const getDoc = (id: string) => DOCS.find((d) => d.id === id);
 export const docParaTexto = (d: Doc) =>

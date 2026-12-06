@@ -12,6 +12,8 @@ export interface AppUser {
   /** id em personal_trainers (somente role === 'personal') */
   personalId?: string | null;
   telefoneVerificado?: boolean;
+  /** data do aceite do contrato do perfil (null = ainda não aceitou) */
+  contratoAceitoEm?: string | null;
 }
 
 export interface PersonalResumo {
