@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { BrandCover } from '@/components/ui/BrandCover';
 import { Reveal } from '@/components/ui/Motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -36,7 +37,10 @@ export default function PersonalPerfil() {
       </View>
     }>
       <View>
-        <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330, backgroundColor: colors.surfaceAlt }} contentFit="cover" transition={400} />
+        <View style={{ width: '100%', height: 330 }}>
+          <BrandCover />
+          {(p.avatar_url || p.galeria_urls[0]) ? <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330 }} contentFit="cover" transition={400} /> : null}
+        </View>
         <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(11,13,12,0.35)' } as any} />
         <Pressable onPress={() => router.back()} style={{ position: 'absolute', top: 54, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(11,13,12,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Voltar">
           <Icon name="arrow-left" size={22} color="#fff" />
@@ -72,7 +76,12 @@ export default function PersonalPerfil() {
         {p.galeria_urls.length > 0 && (<>
           <SectionTitle>Galeria</SectionTitle>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
-            {p.galeria_urls.map((u, i) => <Image key={i} source={{ uri: u }} style={{ width: 200, height: 140, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt }} contentFit="cover" transition={300} />)}
+            {p.galeria_urls.map((u, i) => (
+              <View key={i} style={{ width: 200, height: 140, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+                <BrandCover mark={false} />
+                <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} />
+              </View>
+            ))}
           </ScrollView>
         </>)}
 

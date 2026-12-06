@@ -1,10 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Tap } from '@/components/ui/Motion';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { colors, fonts, radius, shadow } from '@/theme/colors';
+import { colors, fonts, radius } from '@/theme/colors';
 
 interface Props {
   title: string;
@@ -43,9 +42,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       style={[{ opacity: off ? 0.45 : 1 }, style]}
     >
       {variant === 'primary' ? (
-        <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.base, shadow, { height: h }]}>
-          {content}
-        </LinearGradient>
+        <View style={[styles.base, styles.primary, { height: h }]}>{content}</View>
       ) : (
         <View style={[styles.base, { height: h }, variant === 'secondary' && styles.outline, variant === 'danger' && styles.danger]}>{content}</View>
       )}
@@ -54,9 +51,10 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  outline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'rgba(62,207,110,0.06)' },
-  danger: { borderWidth: 1.5, borderColor: colors.error, backgroundColor: 'rgba(255,68,68,0.08)' },
+  base: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  primary: { backgroundColor: colors.primary, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  outline: { borderWidth: 1, borderColor: 'rgba(62,207,110,0.45)', backgroundColor: 'rgba(62,207,110,0.06)' },
+  danger: { borderWidth: 1, borderColor: colors.error, backgroundColor: 'rgba(255,68,68,0.08)' },
   row: { flexDirection: 'row', alignItems: 'center' },
   txt: { fontFamily: fonts.bold, letterSpacing: 0.3 },
 });

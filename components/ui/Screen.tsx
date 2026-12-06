@@ -4,12 +4,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/theme/colors';
 
-/** Fundo com brilho neon sutil — assinatura visual do app. */
+/** Assinatura da marca: feixe de luz diagonal, o mesmo corte em 45° da logo. */
 export function GlowBackdrop() {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={['rgba(62,207,110,0.13)', 'rgba(62,207,110,0)']} style={styles.glowTop} />
-      <LinearGradient colors={['rgba(39,165,88,0)', 'rgba(39,165,88,0.07)']} style={styles.glowBottom} />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+      <LinearGradient
+        colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.10)', 'rgba(62,207,110,0)']}
+        start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+        style={styles.beam}
+      />
+      <LinearGradient
+        colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.05)', 'rgba(62,207,110,0)']}
+        start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+        style={styles.beam2}
+      />
     </View>
   );
 }
@@ -53,6 +61,6 @@ export function Screen({ children, scroll = true, padded = true, style, refreshC
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   pad: { paddingHorizontal: 20, paddingTop: 12 },
-  glowTop: { position: 'absolute', top: 0, left: 0, right: 0, height: 280 },
-  glowBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 220 },
+  beam: { position: 'absolute', top: -120, right: -160, width: 520, height: 120, transform: [{ rotate: '-45deg' }] },
+  beam2: { position: 'absolute', top: 40, right: -260, width: 620, height: 46, transform: [{ rotate: '-45deg' }] },
 });

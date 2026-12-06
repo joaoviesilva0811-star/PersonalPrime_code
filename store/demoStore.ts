@@ -34,6 +34,10 @@ function seed(): { agendamentos: Agendamento[]; avaliacoes: Avaliacao[]; mensage
   const a2 = mk('a2', p2, at(-3, 17), 'concluido', { local_tipo: 'parque', local_nome: 'Parque Ibirapuera', checkin_aluno_em: at(-3, 17), checkin_personal_em: at(-3, 17) });
   const a3 = mk('a3', p4, at(-8, 6), 'concluido', { local_tipo: 'parque', local_nome: 'Parque Villa-Lobos', avaliado: true });
   const a4 = mk('a4', p1, at(0, 18), 'confirmado', { participantes: 2, valor: 150 });
+  // histórico de outros alunos do Rafael (alimenta o painel do personal)
+  const outros = ['Ana Beatriz', 'Pedro H.', 'Marcos V.', 'Júlia R.'];
+  const hist = [-2, -4, -6, -9, -11, -13, -16, -19, -23, -26].map((d, i) =>
+    mk(`h${i}`, p1, at(d, 7 + (i % 4) * 3), 'concluido', { aluno_id: `x${i % 4}`, aluno_nome: outros[i % 4], avaliado: true }));
   const avaliacoes: Avaliacao[] = [
     { id: 'r1', aluno_id: 'x1', aluno_nome: 'Ana Beatriz', personal_id: 'p1', agendamento_id: 'x', nota: 5, comentario: 'Treino excelente, muito atencioso com a técnica!', created_at: at(-12, 9) },
     { id: 'r2', aluno_id: 'x2', aluno_nome: 'Pedro H.', personal_id: 'p1', agendamento_id: 'y', nota: 5, comentario: 'Mudou minha forma de treinar. Recomendo.', created_at: at(-20, 9) },
@@ -46,7 +50,7 @@ function seed(): { agendamentos: Agendamento[]; avaliacoes: Avaliacao[]; mensage
       { id: 'm1', agendamento_id: 'a1', autor_id: 'u-p1', texto: 'Fala, Lucas! Amanhã às 7h vamos de peito e tríceps. Traga uma toalha', criado_em: at(0, 8) },
     ],
   };
-  return { agendamentos: [a1, a2, a3, a4], avaliacoes, mensagens };
+  return { agendamentos: [a1, a2, a3, a4, ...hist], avaliacoes, mensagens };
 }
 
 interface DemoState {

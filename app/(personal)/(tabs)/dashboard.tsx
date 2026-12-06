@@ -42,7 +42,7 @@ export default function Dashboard() {
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
         <LinearGradient colors={['#10301C', '#08180F']} style={[{ borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: 'rgba(62,207,110,0.3)' }, shadow]}>
-          <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 }}>GANHOS DO MÊS (líquido · 85%)</Text>
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 }}>Ganhos do mês (líquido · 85%)</Text>
           <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 36, marginVertical: 4 }} />
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Bruto: {brl(m.brutoMes)} · Plataforma 15%: {brl(m.brutoMes - m.liquidoMes)}</Text>
         </LinearGradient>
@@ -74,7 +74,7 @@ export default function Dashboard() {
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Disponível agora</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Aparece como disponível no catálogo.</Text></View>
-            <Switch value={p.disponivel} onValueChange={toggleDisp} trackColor={{ true: colors.primaryDark, false: colors.border }} thumbColor={p.disponivel ? colors.primary : '#888'} />
+            <Switch value={p.disponivel} onValueChange={toggleDisp} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#FFFFFF" />
           </View>
           <Input label="Mensagem para os alunos" value={msg} onChangeText={setMsg} onEndEditing={() => api.atualizarPersonal({ mensagem_disponibilidade: msg }).catch(() => {})} placeholder="Ex.: Aceito alunos agora!" />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

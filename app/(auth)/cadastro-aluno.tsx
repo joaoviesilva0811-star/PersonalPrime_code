@@ -69,7 +69,7 @@ export default function CadastroAluno() {
       <Title sub="Será avisado por SMS caso você acione o SOS (opcional, mas recomendado).">Contato de emergência</Title>
       <Input label="Nome do contato" icon="heart" value={f.ne} onChangeText={up('ne')} />
       <Input label="Telefone do contato" icon="phone-call" value={f.te} onChangeText={(t) => up('te')(formatarTelefone(t))} keyboardType="phone-pad" />
-      <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel extra="" />} />
+      <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel />} />
       <Button title="Criar conta" onPress={enviar} loading={busy} />
     </Screen>
   );

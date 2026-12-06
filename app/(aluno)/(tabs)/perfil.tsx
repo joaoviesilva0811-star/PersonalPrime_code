@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Icon } from '@/components/ui/Icon';
+import { api } from '@/lib/api';
 import { router } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
@@ -19,6 +22,15 @@ export default function PerfilAluno() {
   const [busy, setBusy] = useState(false);
   if (!user) return null;
 
+  const trocarFoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return setMsg({ k: 'error', t: 'Permita o acesso às fotos nos ajustes do aparelho.' });
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [1, 1] });
+    if (r.canceled) return;
+    try { const url = await api.uploadImagem('avatars', r.assets[0].uri); await updateProfile({ avatar_url: url }); setMsg({ k: 'success', t: 'Foto atualizada.' }); }
+    catch (e: any) { setMsg({ k: 'error', t: e.message }); }
+  };
+
   const salvar = async () => {
     if (te && !validarTelefoneBR(te)) return setMsg({ k: 'error', t: 'Telefone do contato inválido.' });
     setBusy(true);
@@ -29,7 +41,10 @@ export default function PerfilAluno() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', marginVertical: 12 }}>
-        <Avatar uri={user.avatar_url} nome={user.nome} size={96} />
+        <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
+          <Avatar uri={user.avatar_url} nome={user.nome} size={96} />
+          <View style={{ position: 'absolute', right: -4, bottom: -4, width: 32, height: 32, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={15} color="#04120A" /></View>
+        </Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginBottom: 8 }}>{user.email}</Text>
         {user.telefoneVerificado ? <Badge label="Telefone verificado" icon="check-circle" /> : <Badge label="Telefone não verificado" color={colors.warning} icon="alert-triangle" />}

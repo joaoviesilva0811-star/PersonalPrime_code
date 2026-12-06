@@ -34,7 +34,7 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 
 export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: string; size?: number }) {
   const [erro, setErro] = useState(false);
-  const s = { width: size, height: size, borderRadius: size / 2 };
+  const s = { width: size, height: size, borderRadius: Math.round(size * 0.3) };
   if (!uri || erro) {
     return (
       <View style={[s, styles.avatarFallback]}>
@@ -258,11 +258,11 @@ export function Row({ icon, label, value, color }: { icon: IconName; label: stri
 }
 
 export const styles = StyleSheet.create({
-  h1: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26, lineHeight: 34 },
+  h1: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
   h2: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, marginBottom: 12 },
-  section: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 },
+  section: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, letterSpacing: -0.2 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16 },
   avatarFallback: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, alignSelf: 'flex-start' },
@@ -271,7 +271,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   alert: { flexDirection: 'row', padding: 12, borderRadius: radius.md, borderWidth: 1, marginBottom: 14 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: 'rgba(62,207,110,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyIcon: { width: 68, height: 68, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(62,207,110,0.35)', backgroundColor: 'rgba(62,207,110,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 34, borderTopWidth: 1, borderColor: colors.border, maxHeight: '88%' },
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },

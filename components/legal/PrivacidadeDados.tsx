@@ -5,7 +5,6 @@ import { Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { colors, fonts } from '@/theme/colors';
-import { DOCS } from '@/lib/legal';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
 
@@ -38,9 +37,7 @@ export function PrivacidadeDados() {
     <>
       <SectionTitle>Privacidade e dados</SectionTitle>
       <Card style={{ marginBottom: 14 }}>
-        {DOCS.map((d) => (
-          <Button key={d.id} title={d.titulo} variant="secondary" small icon="file-text" style={{ marginBottom: 8 }} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: d.id } })} />
-        ))}
+        <Button title="Termos e políticas" variant="secondary" small icon="file-text" style={{ marginBottom: 8 }} onPress={() => router.push('/legal')} />
         {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
         <Button title="Exportar meus dados" icon="download" small onPress={exportar} loading={busy} style={{ marginBottom: 8 }} />
         {!del ? (

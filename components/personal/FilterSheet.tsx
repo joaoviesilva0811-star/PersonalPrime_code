@@ -47,7 +47,7 @@ export function FilterSheet({ visible, onClose, filtros, onChange }: { visible: 
       <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${v.toFixed(1)}+ estrelas`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Apenas disponíveis agora</Text>
-        <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} trackColor={{ true: colors.primaryDark, false: colors.border }} thumbColor={filtros.apenasDisponiveis ? colors.primary : '#888'} />
+        <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#FFFFFF" />
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title="Limpar" variant="secondary" onPress={() => onChange({ ...FILTROS_PADRAO, busca: filtros.busca })} style={{ flex: 1 }} />

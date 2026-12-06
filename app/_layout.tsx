@@ -31,6 +31,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade', animationDuration: 260, gestureEnabled: true }}>
+          <Stack.Screen name="legal/index" options={{ animation: 'slide_from_bottom', animationDuration: 320 }} />
           <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_bottom', animationDuration: 320, presentation: 'card' }} />
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />
           <Stack.Screen name="treino/[id]" options={{ animation: 'slide_from_bottom', animationDuration: 340 }} />

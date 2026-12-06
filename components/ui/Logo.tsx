@@ -11,7 +11,7 @@ export function Logo({ size = 72, withName = true }: { size?: number; withName?:
         <Pop>
           <Image
             source={require('../../assets/logo.png')}
-            style={{ width: size, height: size, borderRadius: size * 0.22 }}
+            style={{ width: size, height: size, }}
             contentFit="cover"
             accessibilityLabel="Logo Personal Prime"
           />

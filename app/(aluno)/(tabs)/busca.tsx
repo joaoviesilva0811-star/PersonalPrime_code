@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, TextInput, View, Pressable, Linking } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -65,7 +65,12 @@ export default function Busca() {
         {ESPECIALIDADES.map((e) => <Chip key={e} label={e} active={filtros.especialidade === e} onPress={() => setFiltros({ ...filtros, especialidade: filtros.especialidade === e ? null : e })} />)}
       </ScrollView>
 
-      {negada && <InlineAlert kind="warning">Sem acesso à localização — mostrando distâncias a partir do centro de São Paulo.</InlineAlert>}
+      {negada && (
+        <Pressable onPress={() => Linking.openSettings().catch(() => {})} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }} accessibilityRole="button">
+          <Icon name="navigation" size={13} color={colors.textSecondary} />
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 6, flex: 1 }}>Distâncias a partir do centro de SP. <Text style={{ color: colors.primary, fontFamily: fonts.semi }}>Ativar localização</Text></Text>
+        </Pressable>
+      )}
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {loading ? <CardSkeleton n={3} /> : resultado.length === 0 ? (
         <Empty icon="search" title="Nenhum personal encontrado" text="Tente ampliar os filtros ou buscar por outra especialidade." />

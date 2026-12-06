@@ -5,7 +5,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
-import { Orbs, Reveal } from '@/components/ui/Motion';
+import { Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
@@ -32,7 +32,6 @@ export default function Login() {
 
   return (
     <Screen>
-      <Orbs />
       <View style={{ alignItems: 'center', marginTop: 28, marginBottom: 30 }}>
         <Logo />
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, marginTop: 10, textAlign: 'center' }}>
@@ -56,7 +55,7 @@ export default function Login() {
       </View>
 
       {!hasBackend && <Reveal i={4} style={{ marginTop: 30, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.border }}>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, textAlign: 'center', marginBottom: 12, letterSpacing: 1 }}>EXPLORAR SEM CADASTRO (DEV)</Text>
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 13, textAlign: 'center', marginBottom: 12 }}>Explorar sem cadastro</Text>
         <Button title="Entrar como Aluno (Demo)" variant="secondary" icon="user" onPress={() => demo('aluno')} style={{ marginBottom: 10 }} />
         <Button title="Entrar como Personal (Demo)" variant="secondary" icon="award" onPress={() => demo('personal')} />
       </Reveal>}

@@ -61,3 +61,14 @@ O alvo oficial continua sendo Android e iOS.
 ## Privacidade e segurança (LGPD)
 - Documentos in-app (Termos, Privacidade, Segurança, Cancelamento): `lib/legal.ts` → telas `app/legal/[doc].tsx`. **Edite `CONTROLADOR` (razão social/CNPJ/e-mails) e peça revisão jurídica antes de publicar.**
 - Aceite registrado em `consentimentos`; exportação (`exportar_meus_dados`) e exclusão/anonimização (`excluir_minha_conta`) em Perfil → Privacidade e dados. Migration: `supabase/migrations/20261206010000_privacidade.sql`.
+
+## Builds Android e iOS (EAS)
+1. `npm i -g eas-cli` e `eas login`.
+2. Cadastre as variáveis no painel da Expo (Environment variables): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` e `GOOGLE_MAPS_API_KEY` (Android).
+3. APK de teste: `eas build -p android --profile preview` · iOS: `eas build -p ios --profile production` (requer conta Apple Developer).
+4. No iOS o mapa usa Apple Maps (sem chave); no Android, Google Maps com a chave acima (lida por `app.config.js`).
+
+## Identidade visual
+- Paleta: esmeralda `#3ECF6E` sobre preto `#000`, superfícies `#0B0F0D`, bordas `#222B26`.
+- Assinatura: feixe de luz diagonal a 45° (da logo) em `GlowBackdrop`, `BrandCover` e nos cards; avatares em quadrado arredondado, como o ícone.
+- Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones).
