@@ -47,7 +47,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, marginBottom: 16, overflow: 'hidden' },
   cover: { width: '100%', height: 120 },
-  coverFade: { ...StyleSheet.absoluteFillObject, height: 120, backgroundColor: 'rgba(11,13,12,0.45)' },
+  coverFade: { position: 'absolute', top: 0, left: 0, right: 0, height: 120, backgroundColor: 'rgba(11,13,12,0.45)' },
   topBadges: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 },
   body: { padding: 16, marginTop: -30 },
   avatarRing: { borderRadius: 30, borderWidth: 2.5, borderColor: colors.primary, padding: 1, backgroundColor: colors.surface },

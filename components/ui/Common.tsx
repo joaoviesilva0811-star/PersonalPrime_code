@@ -188,7 +188,7 @@ export function PasswordStrengthMeter({ senha }: { senha: string }) {
 }
 
 export function OtpInput({ value, onChange, length = 6 }: { value: string; onChange: (v: string) => void; length?: number }) {
-  const ref = useRef<TextInput>(null);
+  const ref = useRef<React.ElementRef<typeof TextInput>>(null);
   useEffect(() => { setTimeout(() => ref.current?.focus(), 300); }, []);
   return (
     <Pressable onPress={() => ref.current?.focus()} style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 20 }}>

@@ -1,7 +1,7 @@
 # Personal Prime 💚
 
 Marketplace mobile (Android + iOS) de personal trainers: busca, agendamento, Pix, check-in por GPS,
-SOS, Sinal Verde, chat e avaliação. Expo SDK 52 · React Native · TypeScript · Supabase · Zustand.
+SOS, Sinal Verde, chat e avaliação. Expo SDK 58 · React Native · TypeScript · Supabase · Zustand.
 
 ## Rodar (modo demo — sem backend)
 ```bash

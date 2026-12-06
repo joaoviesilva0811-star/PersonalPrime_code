@@ -7,7 +7,6 @@
     "scheme": "personalprime",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0D0C",
-    "newArchEnabled": false,
     "platforms": [
       "android",
       "ios"
@@ -53,7 +52,11 @@
         {
           "photosPermission": "Escolha fotos para o perfil."
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-image",
+      "expo-splash-screen",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": false
