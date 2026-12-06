@@ -5,6 +5,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
+import { Orbs, Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
@@ -31,6 +32,7 @@ export default function Login() {
 
   return (
     <Screen>
+      <Orbs />
       <View style={{ alignItems: 'center', marginTop: 28, marginBottom: 30 }}>
         <Logo />
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, marginTop: 10, textAlign: 'center' }}>
@@ -38,25 +40,26 @@ export default function Login() {
         </Text>
       </View>
 
+      <Reveal i={2}>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Input label="E-mail" icon="mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="voce@email.com" />
       <Input label="Senha" icon="lock" value={senha} onChangeText={setSenha} secureTextEntry autoComplete="password" placeholder="Sua senha" />
       <Link href="/(auth)/recuperar-senha" asChild>
         <Pressable style={{ alignSelf: 'flex-end', marginBottom: 18 }}><Text style={{ color: colors.primary, fontFamily: fonts.medium, fontSize: 13 }}>Esqueci minha senha</Text></Pressable>
       </Link>
-      <Button title="Entrar" onPress={entrar} loading={busy} disabled={!hasBackend} />
-      {!hasBackend && <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: 'center', marginTop: 8 }}>Backend não configurado — use o modo demo abaixo.</Text>}
+      <Button title="Entrar" onPress={entrar} loading={busy} />
+      </Reveal>
 
       <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 20 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular }}>Novo por aqui? </Text>
         <Link href="/(auth)/cadastro"><Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Criar conta</Text></Link>
       </View>
 
-      <View style={{ marginTop: 30, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.border }}>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, textAlign: 'center', marginBottom: 12, letterSpacing: 1 }}>EXPLORAR SEM CADASTRO</Text>
+      {(!hasBackend || __DEV__) && <Reveal i={4} style={{ marginTop: 30, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.border }}>
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, textAlign: 'center', marginBottom: 12, letterSpacing: 1 }}>EXPLORAR SEM CADASTRO (DEV)</Text>
         <Button title="Entrar como Aluno (Demo)" variant="secondary" icon="user" onPress={() => demo('aluno')} style={{ marginBottom: 10 }} />
         <Button title="Entrar como Personal (Demo)" variant="secondary" icon="award" onPress={() => demo('personal')} />
-      </View>
+      </Reveal>}
     </Screen>
   );
 }

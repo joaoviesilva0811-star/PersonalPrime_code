@@ -1,18 +1,21 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
+import { PulseDot, Tap } from '@/components/ui/Motion';
 import { Feather } from '@expo/vector-icons';
 import { colors, fonts, radius } from '@/theme/colors';
 import { Avatar, Badge, StarRating } from '@/components/ui/Common';
 import { brl, km } from '@/lib/format';
 import type { PersonalResumo } from '@/types';
 
-export function PersonalCard({ p, distM, onPress }: { p: PersonalResumo; distM?: number; onPress: () => void }) {
+export const PersonalCard = React.memo(PersonalCardImpl);
+function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: number; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.88, transform: [{ scale: 0.99 }] }]} accessibilityRole="button" accessibilityLabel={`Ver perfil de ${p.nome}`}>
-      {p.galeria_urls[0] ? <Image source={{ uri: p.galeria_urls[0] }} style={styles.cover} /> : <View style={[styles.cover, { backgroundColor: colors.surfaceAlt }]} />}
+    <Tap onPress={onPress} scaleTo={0.975} style={styles.card} accessibilityRole="button" accessibilityLabel={`Ver perfil de ${p.nome}`}>
+      {p.galeria_urls[0] ? <Image source={{ uri: p.galeria_urls[0] }} style={styles.cover} contentFit="cover" transition={300} cachePolicy="memory-disk" /> : <View style={[styles.cover, { backgroundColor: colors.surfaceAlt }]} />}
       <View style={styles.coverFade} />
       <View style={styles.topBadges}>
-        {p.sinal_verde_ativo && <Badge label="Sinal Verde" icon="radio" />}
+        {p.sinal_verde_ativo && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><PulseDot size={8} /><Badge label="Sinal Verde" icon="radio" /></View>}
         {!p.disponivel && <Badge label="Indisponível" color={colors.textSecondary} />}
       </View>
       <View style={styles.body}>
@@ -37,7 +40,7 @@ export function PersonalCard({ p, distM, onPress }: { p: PersonalResumo; distM?:
           <Text style={styles.local}>{p.bairro}{distM !== undefined ? ` · ${km(distM)}` : ''}</Text>
         </View>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 

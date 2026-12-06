@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Reveal } from '@/components/ui/Motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
@@ -34,7 +36,7 @@ export default function PersonalPerfil() {
       </View>
     }>
       <View>
-        <Image source={{ uri: p.avatar_url }} style={{ width: '100%', height: 330, backgroundColor: colors.surfaceAlt }} />
+        <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330, backgroundColor: colors.surfaceAlt }} contentFit="cover" transition={400} />
         <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(11,13,12,0.35)' } as any} />
         <Pressable onPress={() => router.back()} style={{ position: 'absolute', top: 54, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(11,13,12,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Voltar">
           <Feather name="arrow-left" size={22} color="#fff" />
@@ -70,7 +72,7 @@ export default function PersonalPerfil() {
         {p.galeria_urls.length > 0 && (<>
           <SectionTitle>Galeria</SectionTitle>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
-            {p.galeria_urls.map((u, i) => <Image key={i} source={{ uri: u }} style={{ width: 200, height: 140, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt }} />)}
+            {p.galeria_urls.map((u, i) => <Image key={i} source={{ uri: u }} style={{ width: 200, height: 140, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt }} contentFit="cover" transition={300} />)}
           </ScrollView>
         </>)}
 
@@ -79,8 +81,8 @@ export default function PersonalPerfil() {
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>📍 {p.bairro}{p.sinal_verde_local ? ` · agora em ${p.sinal_verde_local}` : ''}</Text>
 
         <SectionTitle>{`Avaliações (${p.total_avaliacoes})`}</SectionTitle>
-        {avs.length === 0 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular }}>Ainda sem avaliações.</Text> : avs.map((a) => (
-          <Card key={a.id} style={{ marginBottom: 10 }}>
+        {avs.length === 0 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular }}>Ainda sem avaliações.</Text> : avs.map((a, i) => (
+          <Reveal key={a.id} i={i}><Card style={{ marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
               <Avatar nome={a.aluno_nome} size={36} />
               <View style={{ marginLeft: 10, flex: 1 }}>
@@ -90,7 +92,7 @@ export default function PersonalPerfil() {
               <StarRating value={a.nota} size={12} />
             </View>
             {!!a.comentario && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 20 }}>{a.comentario}</Text>}
-          </Card>
+          </Card></Reveal>
         ))}
       </View>
     </Screen>

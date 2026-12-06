@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from '@/theme/colors';
 import { SOS_PRESS_MS } from '@/lib/rules';
@@ -15,6 +15,9 @@ const C = 2 * Math.PI * R;
 export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disabled?: boolean }) {
   const p = useSharedValue(0);
   const fired = useRef(false);
+  const idle = useSharedValue(0);
+  useEffect(() => { idle.value = withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1); }, [idle]);
+  const halo = useAnimatedStyle(() => ({ opacity: interpolate(idle.value, [0, 1], [0.35, 0]), transform: [{ scale: interpolate(idle.value, [0, 1], [0.78, 1.18]) }] }));
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - p.value) }));
 
   const disparar = () => {
@@ -40,6 +43,7 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
   return (
     <View style={{ alignItems: 'center' }}>
       <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} accessibilityRole="button" accessibilityLabel="Botão SOS. Mantenha pressionado por um segundo e meio para acionar emergência." style={styles.wrap}>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: colors.error }, halo]} />
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
           <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(255,68,68,0.25)" strokeWidth={8} fill="none" />
           <AnimatedCircle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.error} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={`${C}`} animatedProps={animatedProps} rotation={-90} origin={`${SIZE / 2}, ${SIZE / 2}`} />

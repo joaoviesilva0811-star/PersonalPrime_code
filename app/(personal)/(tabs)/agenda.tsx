@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
+import { Reveal } from '@/components/ui/Motion';
 import { Card, Empty, Title } from '@/components/ui/Common';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -63,7 +64,7 @@ export default function Agenda() {
       <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 22, marginBottom: 12 }}>
         {sel.getDate()} de {MESES_LONGOS[sel.getMonth()]} · {doDia.length} {doDia.length === 1 ? 'treino' : 'treinos'}
       </Text>
-      {doDia.length === 0 ? <Empty icon="sun" title="Nenhum treino neste dia" /> : doDia.map((a) => <AgendamentoCard key={a.id} a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} />)}
+      {doDia.length === 0 ? <Empty icon="sun" title="Nenhum treino neste dia" /> : doDia.map((a, i) => <Reveal key={a.id + chaveDia(sel)} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
     </Screen>
   );
 }

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
+import { Image } from 'expo-image';
+import { Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { PulseDot, Tap } from '@/components/ui/Motion';
 import { colors, fonts, radius } from '@/theme/colors';
 import { iniciais } from '@/lib/format';
 import { senhaForte } from '@/lib/rules';
@@ -26,12 +28,8 @@ export function SectionTitle({ children, right }: { children: string; right?: Re
 }
 
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
-  const C: any = onPress ? Pressable : View;
-  return (
-    <C onPress={onPress} style={({ pressed }: any) => [styles.card, style, onPress && pressed && { opacity: 0.85 }]}>
-      {children}
-    </C>
-  );
+  if (!onPress) return <View style={[styles.card, style]}>{children}</View>;
+  return <Tap onPress={onPress} scaleTo={0.98} style={[styles.card, style]}>{children}</Tap>;
 }
 
 export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: string; size?: number }) {
@@ -44,7 +42,7 @@ export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: st
       </View>
     );
   }
-  return <Image source={{ uri }} style={[s, { backgroundColor: colors.surfaceAlt }]} onError={() => setErro(true)} />;
+  return <Image source={{ uri }} style={[s, { backgroundColor: colors.surfaceAlt }]} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={() => setErro(true)} />;
 }
 
 export function Badge({ label, color = colors.primary, icon }: { label: string; color?: string; icon?: keyof typeof Feather.glyphMap }) {
@@ -66,14 +64,19 @@ export const STATUS_INFO: Record<AgendamentoStatus, { label: string; color: stri
 };
 export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   const i = STATUS_INFO[status];
-  return <Badge label={i.label} color={i.color} />;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {status === 'em_andamento' && <PulseDot size={8} />}
+      <Badge label={i.label} color={i.color} />
+    </View>
+  );
 }
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
-      <Text style={[styles.chipTxt, active && { color: '#06130B' }]}>{label}</Text>
-    </Pressable>
+    <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.93} style={[styles.chip, active && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
+      <Text style={[styles.chipTxt, active && { color: '#06130B', fontFamily: fonts.bold }]}>{label}</Text>
+    </Tap>
   );
 }
 

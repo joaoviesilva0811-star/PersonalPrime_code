@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
+import { Confetti } from '@/components/ui/Confetti';
+import { Pop } from '@/components/ui/Motion';
 import { Avatar, Card, Empty, InlineAlert, StarInput, Title } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -26,8 +28,9 @@ export default function Avaliar() {
 
   if (ok) return (
     <Screen>
+      <Confetti n={28} />
       <View style={{ alignItems: 'center', marginTop: 70 }}>
-        <Text style={{ fontSize: 60 }}>💚</Text>
+        <Pop><Text style={{ fontSize: 60 }}>💚</Text></Pop>
         <Title sub="Sua avaliação ajuda outros alunos a escolher com confiança.">Obrigado!</Title>
         <Button title="Voltar aos treinos" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} style={{ alignSelf: 'stretch' }} />
       </View>

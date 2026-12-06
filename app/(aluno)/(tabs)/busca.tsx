@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, TextInput, View, P
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
+import { CardSkeleton, Reveal } from '@/components/ui/Motion';
 import { Chip, Empty, InlineAlert } from '@/components/ui/Common';
 import { PersonalCard } from '@/components/personal/PersonalCard';
 import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
@@ -66,9 +67,9 @@ export default function Busca() {
 
       {negada && <InlineAlert kind="warning">Sem acesso à localização — mostrando distâncias a partir do centro de São Paulo.</InlineAlert>}
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
-      {loading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : resultado.length === 0 ? (
+      {loading ? <CardSkeleton n={3} /> : resultado.length === 0 ? (
         <Empty icon="search" title="Nenhum personal encontrado" text="Tente ampliar os filtros ou buscar por outra especialidade." />
-      ) : resultado.map(({ p, d }) => <PersonalCard key={p.id} p={p} distM={d} onPress={() => router.push(`/(aluno)/personal/${p.id}`)} />)}
+      ) : resultado.map(({ p, d }, i) => <Reveal key={p.id} i={i}><PersonalCard p={p} distM={d} onPress={() => router.push(`/(aluno)/personal/${p.id}`)} /></Reveal>)}
 
       <FilterSheet visible={sheet} onClose={() => setSheet(false)} filtros={filtros} onChange={setFiltros} />
     </Screen>

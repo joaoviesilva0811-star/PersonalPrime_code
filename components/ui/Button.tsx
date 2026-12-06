@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Tap } from '@/components/ui/Motion';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
@@ -34,11 +35,12 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
     </View>
   );
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={press}
-      style={({ pressed }) => [{ opacity: off ? 0.45 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }, style]}
+      scaleTo={0.97}
+      style={[{ opacity: off ? 0.45 : 1 }, style]}
     >
       {variant === 'primary' ? (
         <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.base, shadow, { height: h }]}>
@@ -47,7 +49,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       ) : (
         <View style={[styles.base, { height: h }, variant === 'secondary' && styles.outline, variant === 'danger' && styles.danger]}>{content}</View>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 

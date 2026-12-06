@@ -6,5 +6,5 @@ export default function AlunoLayout() {
   const user = useAuth((s) => s.user);
   if (!user) return <Redirect href="/(auth)/login" />;
   if (user.role !== 'aluno') return <Redirect href="/" />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right', gestureEnabled: true }} />;
 }

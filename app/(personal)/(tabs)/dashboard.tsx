@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, Switch, Text, View } from 'react-nat
 import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/ui/Screen';
+import { CountUp, GrowBar, Reveal } from '@/components/ui/Motion';
 import { Card, Empty, InlineAlert, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -42,14 +43,14 @@ export default function Dashboard() {
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
         <LinearGradient colors={['#123d24', '#0d1f15']} style={[{ borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: 'rgba(57,255,136,0.3)' }, shadow]}>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 }}>GANHOS DO MÊS (líquido · 85%)</Text>
-          <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 36, marginVertical: 4 }}>{brl(m.liquidoMes)}</Text>
+          <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 36, marginVertical: 4 }} />
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Bruto: {brl(m.brutoMes)} · Plataforma 15%: {brl(m.brutoMes - m.liquidoMes)}</Text>
         </LinearGradient>
 
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
           <Card style={{ flex: 1 }}>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginBottom: 6 }}>Avaliação</Text>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26 }}>{m.rating.toFixed(1)}</Text>
+            <CountUp value={m.rating} format={(n) => n.toFixed(1)} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26 }} />
             <StarRating value={m.rating} size={11} />
             <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} avaliações</Text>
           </Card>
@@ -59,7 +60,7 @@ export default function Dashboard() {
               {m.treinosPorSemana.map((n, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center' }}>
                   <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 11, marginBottom: 2 }}>{n}</Text>
-                  <View style={{ width: '100%', height: Math.max(4, (n / max) * 46), borderRadius: 6, backgroundColor: i === 3 ? colors.primary : colors.primaryDark + '88' }} />
+                  <GrowBar height={Math.max(4, (n / max) * 46)} delay={i * 120} color={i === 3 ? colors.primary : colors.primaryDark + '88'} />
                 </View>
               ))}
             </View>
@@ -83,7 +84,7 @@ export default function Dashboard() {
         </Card>
 
         <SectionTitle>Treinos de hoje</SectionTitle>
-        {m.hoje.length === 0 ? <Empty icon="coffee" title="Dia livre por enquanto" text="Quando alguém agendar para hoje, aparece aqui." /> : m.hoje.map((a) => <AgendamentoCard key={a.id} a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} />)}
+        {m.hoje.length === 0 ? <Empty icon="coffee" title="Dia livre por enquanto" text="Quando alguém agendar para hoje, aparece aqui." /> : m.hoje.map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
 
         <SinalVerdeSheet visible={sheet} onClose={() => setSheet(false)} ativo={p.sinal_verde_ativo} local={p.sinal_verde_local ?? ''} onSave={async (ativo, local) => { await api.atualizarPersonal({ sinal_verde_ativo: ativo, sinal_verde_local: ativo ? local : null }); await carregar(); }} />
       </>)}

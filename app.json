@@ -8,8 +8,15 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0D0C",
     "newArchEnabled": false,
-    "platforms": ["android", "ios"],
-    "splash": { "backgroundColor": "#0B0D0C", "resizeMode": "contain" },
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0D0C"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "br.com.personalprime.app",
@@ -21,16 +28,39 @@
     },
     "android": {
       "package": "br.com.personalprime.app",
-      "adaptiveIcon": { "backgroundColor": "#0B0D0C" },
-      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA", "SEND_SMS"]
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B0D0C"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "SEND_SMS"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-location", { "locationWhenInUsePermission": "Usamos sua localização para o check-in e o Sinal Verde." }],
-      ["expo-image-picker", { "photosPermission": "Escolha fotos para o perfil." }]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos sua localização para o check-in e o Sinal Verde."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Escolha fotos para o perfil."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false },
-    "extra": { "router": {} }
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {}
+    },
+    "icon": "./assets/icon.png"
   }
 }

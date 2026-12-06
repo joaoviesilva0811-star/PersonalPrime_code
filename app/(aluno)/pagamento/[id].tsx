@@ -5,6 +5,8 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import QRCode from 'react-native-qrcode-svg';
 import { Screen } from '@/components/ui/Screen';
+import { Confetti } from '@/components/ui/Confetti';
+import { Pop, PulseDot, Reveal } from '@/components/ui/Motion';
 import { Card, InlineAlert, Title } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -55,8 +57,9 @@ export default function Pagamento() {
   if (pago || ag.status === 'confirmado') {
     return (
       <Screen>
+        <Confetti />
         <View style={{ alignItems: 'center', marginTop: 70 }}>
-          <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(57,255,136,0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Text style={{ fontSize: 46 }}>✅</Text></View>
+          <Pop><View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(57,255,136,0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 2, borderColor: colors.primary }}><Text style={{ fontSize: 46 }}>✅</Text></View></Pop>
           <Title sub="Seu treino está confirmado e o chat foi liberado.">Pagamento confirmado!</Title>
           <Button title="Ver meu treino" onPress={() => router.replace(`/(aluno)/agendamento/${id}`)} style={{ alignSelf: 'stretch' }} />
         </View>
@@ -99,7 +102,7 @@ export default function Pagamento() {
       </Card>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16 }}>
-        <ActivityIndicator size="small" color={colors.primary} />
+        <PulseDot size={8} />
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 10 }}>Aguardando confirmação do pagamento…</Text>
       </View>
 

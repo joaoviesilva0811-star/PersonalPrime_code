@@ -50,7 +50,7 @@ export const api = {
   // ───────────── catálogo ─────────────
   async listPersonals(): Promise<PersonalResumo[]> {
     if (!hasBackend) { await wait(); return demo().personals; }
-    const { data, error } = await sb().from('public_personal_trainers').select('*');
+    const { data, error } = await sb().from('public_personal_trainers').select('*').limit(300);
     if (error) throw new Error(error.message);
     return (data ?? []).map((p: any) => ({ ...p, preco_hora: Number(p.preco_hora), latitude: Number(p.latitude), longitude: Number(p.longitude), rating: Number(p.rating ?? 0), total_avaliacoes: Number(p.total_avaliacoes ?? 0), galeria_urls: p.galeria_urls ?? [], especialidades: p.especialidades ?? [] }));
   },
