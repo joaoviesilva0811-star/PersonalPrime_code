@@ -1,0 +1,171 @@
+import { create } from 'zustand';
+import type { Session } from '@supabase/supabase-js';
+import type { AppUser, Role } from '@/types';
+import { hasBackend, supabase, sb } from '@/lib/backend';
+import { DEMO_ALUNO, DEMO_PERSONAL } from '@/store/demoStore';
+
+export interface SignUpData {
+  role: Role;
+  nome: string;
+  email: string;
+  senha: string;
+  telefone: string;
+  data_nascimento?: string;
+  cref?: string;
+  especialidades?: string[];
+  preco_hora?: number;
+  bio?: string;
+  nome_emergencia?: string;
+  telefone_emergencia?: string;
+}
+
+interface AuthState {
+  user: AppUser | null;
+  session: Session | null;
+  loading: boolean;
+  init: () => Promise<void>;
+  signUp: (d: SignUpData) => Promise<void>;
+  signIn: (email: string, senha: string) => Promise<void>;
+  signInDemo: (role: Role) => void;
+  signOut: () => Promise<void>;
+  updateProfile: (d: Partial<AppUser>) => Promise<void>;
+  recuperarSenha: (email: string) => Promise<void>;
+  enviarOtp: (telefone: string) => Promise<void>;
+  verificarOtp: (telefone: string, codigo: string) => Promise<void>;
+  marcarVerificado: () => void;
+}
+
+async function carregarUsuario(session: Session): Promise<AppUser> {
+  const c = sb();
+  const { data: p, error } = await c.from('profiles').select('*').eq('id', session.user.id).single();
+  if (error || !p) throw new Error('Perfil não encontrado.');
+  let personalId: string | null = null;
+  if (p.role === 'personal') {
+    const { data: pt } = await c.from('personal_trainers').select('id').eq('profile_id', p.id).maybeSingle();
+    personalId = pt?.id ?? null;
+  }
+  return {
+    id: p.id, role: p.role, nome: p.nome, email: session.user.email ?? '', telefone: p.telefone ?? '',
+    avatar_url: p.avatar_url, nome_emergencia: p.nome_emergencia, telefone_emergencia: p.telefone_emergencia,
+    personalId, telefoneVerificado: Boolean(session.user.phone_confirmed_at),
+  };
+}
+
+export const useAuth = create<AuthState>((set, get) => ({
+  user: null,
+  session: null,
+  loading: true,
+
+  init: async () => {
+    if (!hasBackend || !supabase) return set({ loading: false });
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) set({ session: data.session, user: await carregarUsuario(data.session) });
+    } catch {
+      /* sessão inválida: segue deslogado */
+    }
+    set({ loading: false });
+    supabase.auth.onAuthStateChange(async (_e, session) => {
+      if (!session) return set({ session: null, user: null });
+      try {
+        set({ session, user: await carregarUsuario(session) });
+      } catch {
+        /* perfil ainda sendo criado pelo trigger */
+      }
+    });
+  },
+
+  signUp: async (d) => {
+    if (!hasBackend) {
+      const base = d.role === 'aluno' ? DEMO_ALUNO : DEMO_PERSONAL;
+      set({
+        user: {
+          ...base, id: `demo-${d.role}-novo`, nome: d.nome, email: d.email, telefone: d.telefone,
+          nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
+          telefoneVerificado: false,
+        },
+      });
+      return;
+    }
+    const { error } = await sb().auth.signUp({
+      email: d.email.trim(),
+      password: d.senha,
+      options: {
+        data: {
+          role: d.role, nome: d.nome, telefone: d.telefone, data_nascimento: d.data_nascimento ?? null,
+          cref: d.cref ?? null, especialidades: d.especialidades ?? [], preco_hora: d.preco_hora ?? null,
+          bio: d.bio ?? null, nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
+        },
+      },
+    });
+    if (error) throw new Error(traduzErro(error.message));
+  },
+
+  signIn: async (email, senha) => {
+    if (!hasBackend) throw new Error('Backend não configurado. Use o modo demo abaixo.');
+    const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password: senha });
+    if (error) throw new Error(traduzErro(error.message));
+  },
+
+  signInDemo: (role) => set({ user: role === 'aluno' ? { ...DEMO_ALUNO } : { ...DEMO_PERSONAL }, session: null }),
+
+  signOut: async () => {
+    if (supabase) await supabase.auth.signOut();
+    set({ user: null, session: null });
+  },
+
+  updateProfile: async (d) => {
+    const u = get().user;
+    if (!u) return;
+    if (hasBackend) {
+      const { error } = await sb()
+        .from('profiles')
+        .update({
+          nome: d.nome ?? u.nome, telefone: d.telefone ?? u.telefone, avatar_url: d.avatar_url ?? u.avatar_url,
+          nome_emergencia: d.nome_emergencia ?? u.nome_emergencia, telefone_emergencia: d.telefone_emergencia ?? u.telefone_emergencia,
+        })
+        .eq('id', u.id);
+      if (error) throw new Error(error.message);
+    }
+    set({ user: { ...u, ...d } });
+  },
+
+  recuperarSenha: async (email) => {
+    if (!hasBackend) return;
+    const { error } = await sb().auth.resetPasswordForEmail(email.trim());
+    if (error) throw new Error(traduzErro(error.message));
+  },
+
+  enviarOtp: async (telefone) => {
+    if (!hasBackend) return; // demo: código fixo 123456
+    const e164 = '+55' + telefone.replace(/\D/g, '');
+    const { error } = await sb().auth.updateUser({ phone: e164 });
+    if (error) throw new Error(traduzErro(error.message));
+  },
+
+  verificarOtp: async (telefone, codigo) => {
+    if (!hasBackend) {
+      if (codigo !== '123456') throw new Error('Código inválido. No modo demo use 123456.');
+      return get().marcarVerificado();
+    }
+    const e164 = '+55' + telefone.replace(/\D/g, '');
+    const { error } = await sb().auth.verifyOtp({ phone: e164, token: codigo, type: 'phone_change' });
+    if (error) throw new Error('Código inválido ou expirado.');
+    get().marcarVerificado();
+  },
+
+  marcarVerificado: () => {
+    const u = get().user;
+    if (u) set({ user: { ...u, telefoneVerificado: true } });
+  },
+}));
+
+function traduzErro(m: string): string {
+  const x = m.toLowerCase();
+  if (x.includes('invalid login')) return 'E-mail ou senha incorretos.';
+  if (x.includes('already registered')) return 'Este e-mail já está cadastrado.';
+  if (x.includes('email not confirmed')) return 'Confirme seu e-mail antes de entrar.';
+  if (x.includes('rate limit')) return 'Muitas tentativas. Aguarde um instante.';
+  if (x.includes('password')) return 'Senha inválida. Use 8+ caracteres, maiúscula, número e símbolo.';
+  return m;
+}

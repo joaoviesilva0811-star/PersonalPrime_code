@@ -1,0 +1,59 @@
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Screen } from '@/components/ui/Screen';
+import { Avatar, Card, Empty, InlineAlert, StarInput, Title } from '@/components/ui/Common';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { colors, fonts } from '@/theme/colors';
+import { api } from '@/lib/api';
+import type { Agendamento } from '@/types';
+
+const FRASES = ['', 'Poxa, o que aconteceu?', 'Pode melhorar', 'Foi bom', 'Muito bom!', 'Excelente! 🔥'];
+
+export default function Avaliar() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [a, setA] = useState<Agendamento | null>(null);
+  const [nota, setNota] = useState(5);
+  const [txt, setTxt] = useState('');
+  const [erro, setErro] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => { api.getAgendamento(id).then(setA); }, [id]);
+  if (!a) return <Screen><Empty icon="star" title="Carregando…" /></Screen>;
+  if (a.avaliado && !ok) return <Screen><Empty icon="check-circle" title="Treino já avaliado" text="Cada treino pode ser avaliado uma única vez." /><Button title="Voltar" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} /></Screen>;
+
+  if (ok) return (
+    <Screen>
+      <View style={{ alignItems: 'center', marginTop: 70 }}>
+        <Text style={{ fontSize: 60 }}>💚</Text>
+        <Title sub="Sua avaliação ajuda outros alunos a escolher com confiança.">Obrigado!</Title>
+        <Button title="Voltar aos treinos" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} style={{ alignSelf: 'stretch' }} />
+      </View>
+    </Screen>
+  );
+
+  const enviar = async () => {
+    setErro(''); setBusy(true);
+    try { await api.avaliar(a, nota, txt); setOk(true); } catch (e: any) { setErro(e.message); } finally { setBusy(false); }
+  };
+
+  return (
+    <Screen>
+      <View style={{ alignItems: 'center', marginVertical: 10 }}>
+        <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={84} />
+        <Title sub="Como foi o treino?">{a.personal_nome}</Title>
+      </View>
+      {!!erro && <InlineAlert>{erro}</InlineAlert>}
+      <Card style={{ alignItems: 'center', marginBottom: 18 }}>
+        <StarInput value={nota} onChange={setNota} />
+        <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 16, marginTop: 14 }}>{FRASES[nota]}</Text>
+      </Card>
+      <Input label="Comentário (opcional)" value={txt} onChangeText={(t) => setTxt(t.slice(0, 500))} multiline placeholder="Conte como foi sua experiência…" />
+      <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, textAlign: 'right', marginTop: -8, marginBottom: 16 }}>{txt.length}/500</Text>
+      <Button title="Enviar avaliação" onPress={enviar} loading={busy} />
+      <Button title="Agora não" variant="ghost" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} />
+    </Screen>
+  );
+}
