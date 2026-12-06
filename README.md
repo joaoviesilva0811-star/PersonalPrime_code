@@ -14,6 +14,9 @@ Todo o fluxo funciona em memória: busca → agendar → Pix (botão "Simular pa
 Código OTP no demo: `123456`.
 
 ## Conectar ao Supabase
+> O projeto `PersonalPrime` (sa-east-1) já está com migration aplicada e as 3 Edge Functions implantadas; o `.env` local aponta para ele.
+> Falta no painel: provedor de SMS (Auth → Phone), `MP_ACCESS_TOKEN` (secrets) e ativar "Leaked password protection".
+
 1. Crie/restaure o projeto e aplique `supabase/migrations/20261206000000_init.sql`
    (`supabase db push`).
 2. `cp .env.example .env` e preencha `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY`.

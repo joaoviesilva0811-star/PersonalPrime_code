@@ -8,6 +8,8 @@ Deno.serve(async (req) => {
     const paymentId = body?.data?.id ?? url.searchParams.get('data.id') ?? url.searchParams.get('id');
     if (!paymentId) return json({ ok: true }); // ping/ruído
 
+    if (!Deno.env.get('MP_ACCESS_TOKEN')) return json({ error: 'gateway não configurado' }, 503);
+
     const r = await fetch(`${MP}/v1/payments/${paymentId}`, { headers: mpHeaders() });
     if (!r.ok) return json({ error: 'pagamento não encontrado no gateway' }, 404);
     const pay = await r.json();

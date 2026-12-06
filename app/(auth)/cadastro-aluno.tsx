@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable } from 'react-native';
+import { Alert, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
@@ -47,7 +47,8 @@ export default function CadastroAluno() {
     if (!termos) return setErro('Aceite os termos para continuar.');
     setBusy(true);
     try {
-      await signUp({ role: 'aluno', nome: f.nome.trim(), email: f.email, senha: f.senha, telefone: f.telefone, data_nascimento: iso, nome_emergencia: f.ne, telefone_emergencia: f.te });
+      const logado = await signUp({ role: 'aluno', nome: f.nome.trim(), email: f.email, senha: f.senha, telefone: f.telefone, data_nascimento: iso, nome_emergencia: f.ne, telefone_emergencia: f.te });
+      if (!logado) { setErro(''); Alert.alert('Confirme seu e-mail', 'Enviamos um link de confirmação. Depois de confirmar, entre com sua senha para verificar o telefone.'); return router.replace('/(auth)/login'); }
       router.replace({ pathname: '/(auth)/verificar-telefone', params: { telefone: f.telefone } });
     } catch (e: any) { setErro(e.message); }
     finally { setBusy(false); }

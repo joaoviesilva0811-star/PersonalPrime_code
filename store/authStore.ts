@@ -24,7 +24,8 @@ interface AuthState {
   session: Session | null;
   loading: boolean;
   init: () => Promise<void>;
-  signUp: (d: SignUpData) => Promise<void>;
+  /** Retorna false quando o projeto exige confirmar o e-mail antes de ter sessão. */
+  signUp: (d: SignUpData) => Promise<boolean>;
   signIn: (email: string, senha: string) => Promise<void>;
   signInDemo: (role: Role) => void;
   signOut: () => Promise<void>;
@@ -85,9 +86,9 @@ export const useAuth = create<AuthState>((set, get) => ({
           telefoneVerificado: false,
         },
       });
-      return;
+      return true;
     }
-    const { error } = await sb().auth.signUp({
+    const { data, error } = await sb().auth.signUp({
       email: d.email.trim(),
       password: d.senha,
       options: {
@@ -99,6 +100,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       },
     });
     if (error) throw new Error(traduzErro(error.message));
+    return Boolean(data.session);
   },
 
   signIn: async (email, senha) => {
