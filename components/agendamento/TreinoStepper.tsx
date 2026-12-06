@@ -45,15 +45,15 @@ export function TreinoStepper({ a, compacto = false }: { a: Agendamento; compact
       {ETAPAS.map((e, i) => {
         const feito = i < atual;
         const agora = i === atual;
-        const cor = feito ? accents.prime : agora ? accents.lime : colors.border;
+        const cor = feito ? accents.verde : agora ? accents.verde : colors.border;
         return (
           <React.Fragment key={e.label}>
-            {i > 0 && <View style={[styles.trilho, { backgroundColor: i <= atual ? accents.prime : colors.border }]} />}
+            {i > 0 && <View style={[styles.trilho, { backgroundColor: i <= atual ? accents.verde : colors.border }]} />}
             <View style={{ alignItems: 'center', width: compacto ? 28 : 52 }}>
-              <View style={[styles.no, compacto && styles.noP, { borderColor: cor, backgroundColor: feito ? accents.prime : agora ? alpha(accents.lime, 0.14) : 'transparent' }]}>
-                {agora ? <PulseDot size={compacto ? 6 : 8} color={accents.lime} /> : <Icon name={feito ? 'check' : e.icon} size={compacto ? 12 : 14} color={feito ? '#071009' : colors.textMuted} strokeWidth={2.4} />}
+              <View style={[styles.no, compacto && styles.noP, { borderColor: cor, backgroundColor: feito ? accents.verde : agora ? alpha(accents.verde, 0.14) : 'transparent' }]}>
+                {agora ? <PulseDot size={compacto ? 6 : 8} color={accents.verde} /> : <Icon name={feito ? 'check' : e.icon} size={compacto ? 12 : 14} color={feito ? '#071009' : colors.textMuted} strokeWidth={2.4} />}
               </View>
-              {!compacto && <Text style={[styles.rot, (feito || agora) && { color: agora ? accents.lime : colors.textPrimary }]} numberOfLines={1}>{e.label}</Text>}
+              {!compacto && <Text style={[styles.rot, (feito || agora) && { color: agora ? accents.verde : colors.textPrimary }]} numberOfLines={1}>{e.label}</Text>}
             </View>
           </React.Fragment>
         );

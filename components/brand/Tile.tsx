@@ -3,24 +3,29 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Tap } from '@/components/ui/Motion';
-import { accents, alpha, deep, fonts, radius, type Accent } from '@/theme/colors';
+import { accents, alpha, deep, fonts, radius, sobreSolido, type Accent } from '@/theme/colors';
 
 /** Ícone em "squircle" tingido com a cor de destaque. */
-export function AccentIcon({ name, cor = 'prime', size = 44, solid = false }: { name: IconName; cor?: Accent; size?: number; solid?: boolean }) {
+export function AccentIcon({ name, cor = 'verde', size = 44, solid = false }: { name: IconName; cor?: Accent; size?: number; solid?: boolean }) {
   const c = accents[cor];
   return (
     <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? c : alpha(c, 0.14), borderWidth: solid ? 0 : 1, borderColor: alpha(c, 0.32) }}>
-      <Icon name={name} size={Math.round(size * 0.5)} color={solid ? '#0A0A0A' : c} />
+      <Icon name={name} size={Math.round(size * 0.5)} color={solid ? sobreSolido.forte : c} />
     </View>
   );
 }
 
-/** Bloco com fundo escuro tingido da cor e feixe diagonal: base de métricas, banners e destaques. */
-export function Tile({ cor = 'prime', children, style, onPress, accessibilityLabel }: { cor?: Accent; children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string }) {
-  const [a, b] = deep[cor];
+/**
+ * Bloco de destaque com o feixe diagonal da logo. Escuro (padrão) ou sólido na cor do tom:
+ * no sólido o texto é sempre preto (use `sobreSolido`).
+ */
+export function Tile({ cor = 'verde', solido = false, children, style, onPress, accessibilityLabel }: { cor?: Accent; solido?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string }) {
+  const c = accents[cor];
+  const [a, b] = solido ? [c, alpha(c, 0.86)] as const : deep[cor];
+  const feixe = solido ? '#000000' : c;
   const corpo = (
-    <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { borderColor: alpha(accents[cor], 0.26) }, style]}>
-      <LinearGradient pointerEvents="none" colors={[alpha(accents[cor], 0), alpha(accents[cor], 0.14), alpha(accents[cor], 0)]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.feixe} />
+    <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { borderColor: solido ? c : alpha(c, 0.26) }, style]}>
+      <LinearGradient pointerEvents="none" colors={[alpha(feixe, 0), alpha(feixe, solido ? 0.07 : 0.14), alpha(feixe, 0)]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.feixe} />
       {children}
     </LinearGradient>
   );

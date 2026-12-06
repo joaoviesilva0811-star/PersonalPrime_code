@@ -40,21 +40,21 @@ export default function PerfilAluno() {
 
   return (
     <Screen>
-      <Tile cor="prime" style={{ marginTop: 4, marginBottom: 14, padding: 20 }}>
+      <Tile cor="verde" style={{ marginTop: 4, marginBottom: 14, padding: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
             <Avatar uri={user.avatar_url} nome={user.nome} size={76} />
             <View style={{ position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#07140C' }}><Icon name="camera" size={14} color="#071009" /></View>
           </Pressable>
           <View style={{ flex: 1, marginLeft: 16 }}>
-            <Text style={{ color: accents.prime, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>ALUNO PRIME</Text>
+            <Text style={{ color: accents.verde, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>ALUNO PRIME</Text>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, letterSpacing: -0.4, marginTop: 2 }} numberOfLines={1}>{user.nome}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }} numberOfLines={1}>{user.email}</Text>
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-          {user.telefoneVerificado ? <Pilar icon="check-circle" cor="prime" label="Telefone verificado" /> : <Pilar icon="alert-triangle" cor="gold" label="Telefone não verificado" />}
-          {user.telefone_emergencia ? <Pilar icon="heart" cor="rose" label="Contato de emergência" /> : <Pilar icon="heart" cor="flare" label="Sem contato de emergência" />}
+          {user.telefoneVerificado ? <Pilar icon="check-circle" cor="verde" label="Telefone verificado" /> : <Pilar icon="alert-triangle" cor="branco" label="Telefone não verificado" />}
+          {user.telefone_emergencia ? <Pilar icon="heart" cor="menta" label="Contato de emergência" /> : <Pilar icon="heart" cor="perigo" label="Sem contato de emergência" />}
         </View>
       </Tile>
       {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}

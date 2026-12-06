@@ -3,10 +3,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Icon } from '@/components/ui/Icon';
 import { Tap } from '@/components/ui/Motion';
-import { accents, alpha, colors, deep, fonts } from '@/theme/colors';
+import { accents, alpha, colors, deep, fonts, sobreSolido } from '@/theme/colors';
 import { MODALIDADES } from '@/lib/modalidades';
 
-/** Faixa de modalidades com cor e ícone próprios (toque para filtrar). */
+/** Faixa de modalidades com ícone próprio; a selecionada fica verde (toque para filtrar). */
 export function Categorias({ ativa, onChange }: { ativa: string | null; onChange: (m: string | null) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
@@ -15,11 +15,11 @@ export function Categorias({ ativa, onChange }: { ativa: string | null; onChange
         const c = accents[m.cor];
         return (
           <Tap key={m.nome} onPress={() => onChange(on ? null : m.nome)} scaleTo={0.92} style={styles.item} accessibilityRole="button" accessibilityLabel={m.nome} accessibilityState={{ selected: on }}>
-            <LinearGradient colors={deep[m.cor]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.quad, { borderColor: on ? c : alpha(c, 0.22) }, on && { borderWidth: 2 }]}>
-              <View style={[styles.brilho, { backgroundColor: alpha(c, 0.18) }]} />
-              <Icon name={m.icon} size={28} color={c} />
+            <LinearGradient colors={on ? [colors.primary, colors.primaryDark] : deep[m.cor]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.quad, { borderColor: on ? colors.primary : alpha(c, 0.22) }]}>
+              {!on && <View style={[styles.brilho, { backgroundColor: alpha(c, 0.14) }]} />}
+              <Icon name={m.icon} size={28} color={on ? sobreSolido.forte : c} />
             </LinearGradient>
-            <Text style={[styles.rotulo, on && { color: c, fontFamily: fonts.bold }]} numberOfLines={1}>{m.curto}</Text>
+            <Text style={[styles.rotulo, on && { color: colors.textPrimary, fontFamily: fonts.bold }]} numberOfLines={1}>{m.curto}</Text>
           </Tap>
         );
       })}

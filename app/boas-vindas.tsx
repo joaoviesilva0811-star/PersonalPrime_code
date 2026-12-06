@@ -17,22 +17,22 @@ interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto
 
 const SLIDES: Slide[] = [
   {
-    id: 'marca', cor: 'prime', kicker: 'BEM-VINDO AO', titulo: 'O personal certo, onde você estiver.',
+    id: 'marca', cor: 'verde', kicker: 'BEM-VINDO AO', titulo: 'O personal certo, onde você estiver.',
     texto: 'Treinos presenciais com profissionais de CREF validado, agenda em tempo real e pagamento protegido.',
     arte: (w) => <BrandBurst size={Math.min(w, 320)} />,
   },
   {
-    id: 'mapa', cor: 'lime', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
+    id: 'mapa', cor: 'verde', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
     texto: 'Personais avisam quando estão prontos num parque, academia ou condomínio perto de você. Escolha pelo mapa, pela nota ou pelo preço.',
     arte: (w) => <IlustraMapa width={Math.min(w, 340)} />,
   },
   {
-    id: 'pix', cor: 'aqua', kicker: 'PIX NA HORA', titulo: 'Pagou, confirmou.',
+    id: 'pix', cor: 'branco', kicker: 'PIX NA HORA', titulo: 'Pagou, confirmou.',
     texto: 'Reserve o horário, pague por Pix e o treino é confirmado na hora. Cancelou com 2 horas ou mais de antecedência? Reembolso integral.',
     arte: (w) => <IlustraPix width={Math.min(w, 340)} />,
   },
   {
-    id: 'seguranca', cor: 'sky', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
+    id: 'seguranca', cor: 'menta', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
     texto: `O treino só começa com os dois no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
     arte: (w) => <IlustraEscudo width={Math.min(w, 340)} />,
   },

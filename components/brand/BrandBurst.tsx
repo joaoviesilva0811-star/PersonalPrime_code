@@ -22,7 +22,7 @@ export function BrandBurst({ size = 300 }: { size?: number }) {
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View style={[styles.anel, { width: r * 2, height: r * 2, borderRadius: r }]} />
-      <View style={[styles.anel, { width: r * 1.36, height: r * 1.36, borderRadius: r, borderColor: alpha(accents.prime, 0.16) }]} />
+      <View style={[styles.anel, { width: r * 1.36, height: r * 1.36, borderRadius: r, borderColor: alpha(accents.verde, 0.16) }]} />
       <View style={[styles.halo, { width: logo * 1.9, height: logo * 1.9, borderRadius: logo }]} />
       <Animated.View style={[StyleSheet.absoluteFill, orbita]}>
         {itens.map((m, i) => {
@@ -47,7 +47,7 @@ export function BrandBurst({ size = 300 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  anel: { position: 'absolute', borderWidth: 1, borderColor: alpha(accents.prime, 0.1), borderStyle: 'dashed' },
-  halo: { position: 'absolute', backgroundColor: alpha(accents.prime, 0.08) },
+  anel: { position: 'absolute', borderWidth: 1, borderColor: alpha(accents.verde, 0.1), borderStyle: 'dashed' },
+  halo: { position: 'absolute', backgroundColor: alpha(accents.verde, 0.08) },
   bolha: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 });

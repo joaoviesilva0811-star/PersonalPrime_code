@@ -91,8 +91,9 @@ O alvo oficial continua sendo Android e iOS.
 4. No iOS o mapa usa Apple Maps (sem chave); no Android, Google Maps com a chave acima (lida por `app.config.js`).
 
 ## Identidade visual
-- Base: esmeralda `#3ECF6E` sobre preto, superfícies `#0B0F0D`, bordas `#222B26`.
-- Cores de apoio (`theme/colors.ts` → `accents`): lima (Sinal Verde), água (Pix), céu (segurança), ouro (avaliações e CREF), brasa, chama, rosa e areia; cada modalidade tem a sua.
+- Três cores principais (`theme/colors.ts`): **verde** `#3ECF6E` (ação, Sinal Verde, estado ativo), **preto** `#000000` (base) e **branco** `#FFFFFF` (texto, preços, selos e contraste).
+- Tons de apoio derivados delas (`accents`): menta `#A9EEC4` (verde claro) e prata `#A3ADA6` (branco atenuado). Vermelho `#FF4D4F` só para SOS, cancelamento e erro.
+- Blocos de destaque em três versões: escuro, verde sólido e branco sólido (`Tile` com `solido`); sobre os sólidos o texto é sempre preto (`sobreSolido`).
 - Assinatura: feixe de luz diagonal a 45° (da logo); avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones).
-- Fluxo inspirado em apps de entrega e mobilidade: início em vitrines, mapa com tempo de chegada, checkout em quatro passos e linha do tempo do treino (Reserva → Pix → Check-in → Treino → Feito).
+- Fluxo inspirado em apps de entrega e mobilidade: início em vitrines, mapa com tempo de chegada, agendamento em quatro passos e linha do tempo do treino (Reserva → Pix → Check-in → Treino → Feito).

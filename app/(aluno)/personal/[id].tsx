@@ -58,12 +58,12 @@ export default function PersonalPerfil() {
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginVertical: 4 }}>CREF {p.cref}</Text>
             <StarRating value={p.rating} count={p.total_avaliacoes} size={15} />
           </View>
-          <Badge label="CREF verificado" icon="award" color={accents.gold} />
+          <Badge label="CREF verificado" icon="award" color={accents.branco} />
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
-          {p.sinal_verde_ativo && <Badge label={p.sinal_verde_local ? `Sinal Verde · ${p.sinal_verde_local}` : 'Sinal Verde ativo'} icon="radio" color={accents.lime} />}
-          {p.disponivel && <Badge label={p.mensagem_disponibilidade || 'Aceitando alunos'} icon="calendar" color={accents.sky} />}
+          {p.sinal_verde_ativo && <Badge label={p.sinal_verde_local ? `Sinal Verde · ${p.sinal_verde_local}` : 'Sinal Verde ativo'} icon="radio" color={accents.verde} />}
+          {p.disponivel && <Badge label={p.mensagem_disponibilidade || 'Aceitando alunos'} icon="calendar" color={accents.branco} />}
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
@@ -72,9 +72,9 @@ export default function PersonalPerfil() {
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           {[
-            { v: p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.gold },
-            { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.aqua },
-            { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.prime },
+            { v: p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.branco },
+            { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.branco },
+            { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.verde },
           ].map((x) => (
             <View key={x.l} style={{ flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: alpha(x.cor, 0.08), borderWidth: 1, borderColor: alpha(x.cor, 0.25) }}>
               <Icon name={x.icon} size={16} color={x.cor} />
@@ -111,9 +111,9 @@ export default function PersonalPerfil() {
               return (
                 <View key={n} style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, width: 14 }}>{n}</Text>
-                  <Icon name="star" size={11} color={accents.gold} fill strokeWidth={1.6} />
+                  <Icon name="star" size={11} color={accents.branco} fill strokeWidth={1.6} />
                   <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, marginHorizontal: 10, overflow: 'hidden' }}>
-                    <View style={{ width: `${(q / avs.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: accents.gold }} />
+                    <View style={{ width: `${(q / avs.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: accents.branco }} />
                   </View>
                   <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, width: 22, textAlign: 'right' }}>{q}</Text>
                 </View>

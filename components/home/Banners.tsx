@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Tile } from '@/components/brand/Tile';
-import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
+import { accents, alpha, colors, fonts, sobreSolido, type Accent } from '@/theme/colors';
 
-export interface Banner { id: string; cor: Accent; kicker: string; titulo: string; cta: string; icon: IconName; onPress: () => void }
+export interface Banner { id: string; cor: Accent; solido?: boolean; kicker: string; titulo: string; cta: string; icon: IconName; onPress: () => void }
 
 /** Vitrine de destaques da tela inicial, com rolagem por página. */
 export function Banners({ itens }: { itens: Banner[] }) {
@@ -25,27 +25,30 @@ export function Banners({ itens }: { itens: Banner[] }) {
       >
         {itens.map((b) => {
           const c = accents[b.cor];
+          // Sólido: fundo na cor, texto e botão pretos. Escuro: fundo preto, destaques na cor.
+          const tinta = b.solido ? sobreSolido.forte : c;
+          const aro = b.solido ? '#000000' : c;
           return (
-            <Tile key={b.id} cor={b.cor} onPress={b.onPress} accessibilityLabel={b.titulo} style={[styles.banner, { width: w }]}>
+            <Tile key={b.id} cor={b.cor} solido={b.solido} onPress={b.onPress} accessibilityLabel={b.titulo} style={[styles.banner, { width: w }]}>
               <View style={{ flex: 1, paddingRight: 92 }}>
-                <Text style={[styles.kicker, { color: c }]}>{b.kicker}</Text>
-                <Text style={styles.titulo} numberOfLines={3}>{b.titulo}</Text>
-                <View style={[styles.cta, { backgroundColor: c }]}>
-                  <Text style={styles.ctaT}>{b.cta}</Text>
-                  <Icon name="arrow-right" size={14} color="#0A0A0A" />
+                <Text style={[styles.kicker, { color: b.solido ? sobreSolido.suave : c }]}>{b.kicker}</Text>
+                <Text style={[styles.titulo, b.solido && { color: sobreSolido.forte }]} numberOfLines={3}>{b.titulo}</Text>
+                <View style={[styles.cta, { backgroundColor: b.solido ? '#000000' : c }]}>
+                  <Text style={[styles.ctaT, b.solido && { color: c }]}>{b.cta}</Text>
+                  <Icon name="arrow-right" size={14} color={b.solido ? c : sobreSolido.forte} />
                 </View>
               </View>
               <View style={styles.arte} pointerEvents="none">
-                <View style={[styles.aro, { width: 120, height: 120, borderRadius: 60, borderColor: alpha(c, 0.16) }]} />
-                <View style={[styles.aro, { width: 84, height: 84, borderRadius: 42, borderColor: alpha(c, 0.3), backgroundColor: alpha(c, 0.08) }]} />
-                <View style={[styles.miolo, { backgroundColor: c }]}><Icon name={b.icon} size={30} color="#0A0A0A" /></View>
+                <View style={[styles.aro, { width: 120, height: 120, borderRadius: 60, borderColor: alpha(aro, 0.16) }]} />
+                <View style={[styles.aro, { width: 84, height: 84, borderRadius: 42, borderColor: alpha(aro, 0.3), backgroundColor: alpha(aro, 0.08) }]} />
+                <View style={[styles.miolo, { backgroundColor: tinta }]}><Icon name={b.icon} size={30} color={b.solido ? c : sobreSolido.forte} /></View>
               </View>
             </Tile>
           );
         })}
       </ScrollView>
       <View style={styles.pontos}>
-        {itens.map((b, n) => <View key={b.id} style={[styles.ponto, n === i && { width: 18, backgroundColor: accents[b.cor] }]} />)}
+        {itens.map((b, n) => <View key={b.id} style={[styles.ponto, n === i && { width: 18, backgroundColor: colors.primary }]} />)}
       </View>
     </View>
   );
@@ -56,7 +59,7 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6, marginBottom: 6 },
   titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.3 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
-  ctaT: { color: '#0A0A0A', fontFamily: fonts.bold, fontSize: 12 },
+  ctaT: { color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 12 },
   arte: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 120, alignItems: 'center', justifyContent: 'center' },
   aro: { position: 'absolute', borderWidth: 1 },
   miolo: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },

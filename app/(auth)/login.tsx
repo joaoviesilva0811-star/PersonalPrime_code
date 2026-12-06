@@ -42,9 +42,9 @@ export default function Login() {
       <Reveal i={1}>
         <Text style={styles.titulo}>Seu próximo treino{'\n'}começa aqui.</Text>
         <View style={styles.pilares}>
-          <Pilar icon="award" cor="gold" label="CREF validado" />
-          <Pilar icon="qr" cor="aqua" label="Pix na hora" />
-          <Pilar icon="shield" cor="sky" label="Check-in seguro" />
+          <Pilar icon="award" cor="branco" label="CREF validado" />
+          <Pilar icon="qr" cor="verde" label="Pix na hora" />
+          <Pilar icon="shield" cor="branco" label="Check-in seguro" />
         </View>
       </Reveal>
 
@@ -73,7 +73,7 @@ export default function Login() {
       {isPreview && (
         <View style={{ marginTop: 22, gap: 10 }}>
           <Button title="Entrar como aluno" variant="secondary" icon="user" onPress={() => previa('aluno')} />
-          <Button title="Entrar como personal" variant="secondary" color="#FFC24B" icon="award" onPress={() => previa('personal')} />
+          <Button title="Entrar como personal" variant="secondary" color={colors.white} icon="award" onPress={() => previa('personal')} />
         </View>
       )}
     </Screen>

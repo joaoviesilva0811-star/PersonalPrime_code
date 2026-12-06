@@ -90,7 +90,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       </Card>
 
       {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
-      {a.status === 'pendente_pagamento' && souAluno && <Button title="Pagar com Pix" icon="qr" color={accents.gold} onPress={() => router.push(`/(aluno)/pagamento/${a.id}`)} style={{ marginBottom: 10 }} />}
+      {a.status === 'pendente_pagamento' && souAluno && <Button title="Pagar com Pix" icon="qr" color={accents.branco} onPress={() => router.push(`/(aluno)/pagamento/${a.id}`)} style={{ marginBottom: 10 }} />}
       {a.status === 'pendente_pagamento' && !souAluno && <InlineAlert kind="warning">Aguardando o pagamento do aluno.</InlineAlert>}
 
       {podeCheckin && (<>
@@ -104,7 +104,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       )}
       {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={() => Alert.alert('Finalizar treino', 'Confirma que o treino terminou?', [{ text: 'Ainda não', style: 'cancel' }, { text: 'Finalizar', onPress: async () => { await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); } }])} style={{ marginBottom: 10 }} />}
 
-      {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" color={accents.gold} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
+      {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
       {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação!</InlineAlert>}
 
       {ausente && (

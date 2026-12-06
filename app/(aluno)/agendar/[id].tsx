@@ -15,10 +15,10 @@ import { useAuth } from '@/store/authStore';
 import type { LocalTipo, PersonalResumo } from '@/types';
 
 const LOCAIS: { tipo: LocalTipo; label: string; icon: IconName; cor: string }[] = [
-  { tipo: 'academia', label: 'Academia', icon: 'barbell', cor: accents.prime },
-  { tipo: 'parque', label: 'Parque', icon: 'sun', cor: accents.lime },
-  { tipo: 'domicilio', label: 'Domicílio', icon: 'home', cor: accents.gold },
-  { tipo: 'online', label: 'Online', icon: 'video', cor: accents.sky },
+  { tipo: 'academia', label: 'Academia', icon: 'barbell', cor: accents.verde },
+  { tipo: 'parque', label: 'Parque', icon: 'sun', cor: accents.verde },
+  { tipo: 'domicilio', label: 'Domicílio', icon: 'home', cor: accents.branco },
+  { tipo: 'online', label: 'Online', icon: 'video', cor: accents.branco },
 ];
 
 export default function Agendar() {
@@ -81,7 +81,7 @@ export default function Agendar() {
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{hora ? `${dataCurta(hora)} · ${hhmm(hora)}` : dia ? dataCurta(dia) : 'Sessão de 1 hora'}</Text>
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginTop: 2 }}>{brl(p.preco_hora)}{n > 1 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{`  ·  ${brl(porPessoa)} por pessoa`}</Text> : null}</Text>
         </View>
-        <Text style={{ color: accents.prime, fontFamily: fonts.semi, fontSize: 12 }}>Passo {passo + 1} de 4</Text>
+        <Text style={{ color: accents.verde, fontFamily: fonts.semi, fontSize: 12 }}>Passo {passo + 1} de 4</Text>
       </View>
       {passo < 3 ? <Button title="Continuar" icon="arrow-right" onPress={avancar} /> : <Button title="Confirmar e pagar com Pix" icon="qr" onPress={confirmar} loading={busy} />}
     </View>

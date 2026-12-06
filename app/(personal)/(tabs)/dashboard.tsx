@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { SinalVerdeSheet } from '@/components/personal/SinalVerdeSheet';
-import { accents, alpha, colors, fonts } from '@/theme/colors';
+import { accents, alpha, colors, fonts, sobreSolido } from '@/theme/colors';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { Icon } from '@/components/ui/Icon';
 import { api, DashboardMetrics } from '@/lib/api';
@@ -48,51 +48,55 @@ export default function Dashboard() {
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
         {p.cref_validado === false && (
-          <Tile cor="gold" onPress={() => router.push('/(personal)/(tabs)/minha-conta')} accessibilityLabel="CREF em análise" style={{ marginBottom: 12 }}>
+          <Tile cor="branco" onPress={() => router.push('/(personal)/(tabs)/minha-conta')} accessibilityLabel="CREF em análise" style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-              <AccentIcon name="award" cor="gold" size={44} />
+              <AccentIcon name="award" cor="branco" size={44} />
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={{ color: accents.gold, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>CREF EM ANÁLISE</Text>
+                <Text style={{ color: accents.branco, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>CREF EM ANÁLISE</Text>
                 <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, lineHeight: 20, marginTop: 4 }}>Seu perfil aparece para os alunos assim que validarmos o registro {p.cref || 'informado'}.</Text>
                 <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Enquanto isso, deixe bio, fotos, modalidades e preço prontos em Minha conta.</Text>
               </View>
             </View>
           </Tile>
         )}
-        <Tile cor={p.sinal_verde_ativo ? 'lime' : 'sand'} onPress={() => setSheet(true)} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
+        <Tile cor={p.sinal_verde_ativo ? 'verde' : 'prata'} solido={p.sinal_verde_ativo} onPress={() => setSheet(true)} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <AccentIcon name="radio" cor={p.sinal_verde_ativo ? 'lime' : 'sand'} size={48} solid={p.sinal_verde_ativo} />
-            <View style={{ flex: 1, marginLeft: 14 }}>
-              <Text style={{ color: p.sinal_verde_ativo ? accents.lime : colors.textSecondary, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 3 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
+            <View style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: p.sinal_verde_ativo ? '#000000' : alpha(accents.prata, 0.14), borderWidth: p.sinal_verde_ativo ? 0 : 1, borderColor: alpha(accents.prata, 0.3) }}>
+              <Icon name="radio" size={24} color={p.sinal_verde_ativo ? accents.verde : accents.prata} />
             </View>
-            <Icon name="chevron-right" size={20} color={p.sinal_verde_ativo ? accents.lime : colors.textSecondary} />
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.suave : colors.textSecondary, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
+              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.forte : colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 3 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
+            </View>
+            <Icon name="chevron-right" size={20} color={p.sinal_verde_ativo ? sobreSolido.forte : colors.textSecondary} />
           </View>
         </Tile>
 
-        <Tile cor="prime">
+        <Tile cor="branco" solido>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: accents.prime, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>GANHOS DO MÊS</Text>
-            <AccentIcon name="wallet" cor="prime" size={34} />
+            <Text style={{ color: sobreSolido.suave, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>GANHOS DO MÊS</Text>
+            <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
+              <Icon name="wallet" size={17} color={accents.verde} />
+            </View>
           </View>
-          <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
-          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Seu repasse (85%) de {brl(m.brutoMes)} em treinos pagos</Text>
+          <CountUp value={m.liquidoMes} format={brl} style={{ color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
+          <Text style={{ color: sobreSolido.suave, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Seu repasse (85%) de {brl(m.brutoMes)} em treinos pagos</Text>
         </Tile>
 
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
-          <Tile cor="gold" style={{ flex: 1 }}>
-            <AccentIcon name="star" cor="gold" size={34} />
+          <Tile cor="branco" style={{ flex: 1 }}>
+            <AccentIcon name="star" cor="branco" size={34} />
             <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, marginTop: 10 }} />
             <StarRating value={m.rating} size={11} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
           </Tile>
-          <Tile cor="aqua" style={{ flex: 1.35 }}>
-            <Text style={{ color: accents.aqua, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, marginBottom: 8 }}>TREINOS / SEMANA</Text>
+          <Tile cor="verde" style={{ flex: 1.35 }}>
+            <Text style={{ color: accents.verde, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, marginBottom: 8 }}>TREINOS / SEMANA</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 74, gap: 8 }}>
               {m.treinosPorSemana.map((n, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center' }}>
                   <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 11, marginBottom: 3 }}>{n}</Text>
-                  <GrowBar height={Math.max(4, (n / max) * 48)} delay={i * 120} color={i === 3 ? accents.aqua : alpha(accents.aqua, 0.35)} />
+                  <GrowBar height={Math.max(4, (n / max) * 48)} delay={i * 120} color={i === 3 ? accents.verde : alpha(accents.verde, 0.3)} />
                 </View>
               ))}
             </View>

@@ -60,7 +60,7 @@ export default function Pagamento() {
       <Screen>
         <Confetti />
         <View style={{ alignItems: 'center', marginTop: 70 }}>
-          <Pop><View style={{ width: 104, height: 104, borderRadius: 34, backgroundColor: accents.lime, alignItems: 'center', justifyContent: 'center', marginBottom: 22, transform: [{ rotate: '-6deg' }] }}><Icon name="check" size={52} color="#111606" strokeWidth={3} /></View></Pop>
+          <Pop><View style={{ width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', marginBottom: 22, transform: [{ rotate: '-6deg' }] }}><Icon name="check" size={52} color="#111606" strokeWidth={3} /></View></Pop>
           <Title sub="Seu treino está confirmado e o chat foi liberado.">Pagamento confirmado!</Title>
           <Button title="Ver meu treino" onPress={() => router.replace(`/(aluno)/agendamento/${id}`)} style={{ alignSelf: 'stretch' }} />
         </View>
@@ -85,8 +85,8 @@ export default function Pagamento() {
       <Card style={{ alignItems: 'center', marginBottom: 14 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Valor total</Text>
         <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 34, marginVertical: 4 }}>{brl(ag.valor)}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(urgente ? accents.flare : accents.gold, 0.12), paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill }}>
-          <Icon name="stopwatch" size={15} color={urgente ? accents.flare : accents.gold} style={{ marginRight: 6 }} /><Text style={{ color: urgente ? accents.flare : accents.gold, fontFamily: fonts.bold }}>Expira em {mmss(seg)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(urgente ? accents.perigo : accents.branco, 0.12), paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill }}>
+          <Icon name="stopwatch" size={15} color={urgente ? accents.perigo : accents.branco} style={{ marginRight: 6 }} /><Text style={{ color: urgente ? accents.perigo : accents.branco, fontFamily: fonts.bold }}>Expira em {mmss(seg)}</Text>
         </View>
       </Card>
 

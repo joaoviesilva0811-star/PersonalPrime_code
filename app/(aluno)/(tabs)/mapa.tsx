@@ -28,8 +28,8 @@ function eta(m: number) {
 }
 
 function corPino(p: PersonalResumo) {
-  if (p.sinal_verde_ativo) return accents.prime;
-  if (p.disponivel) return accents.sky;
+  if (p.sinal_verde_ativo) return accents.verde;
+  if (p.disponivel) return accents.branco;
   return colors.textMuted;
 }
 
@@ -105,8 +105,8 @@ export default function Mapa() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingTop: 10 }}>
           <Chip label={`Todos · ${lista.length}`} active={filtro === 'todos'} onPress={() => setFiltro('todos')} />
-          <Chip label={`Sinal Verde · ${verdes}`} icon="radio" color={accents.lime} active={filtro === 'verde'} onPress={() => setFiltro('verde')} />
-          <Chip label="Disponíveis" icon="calendar" color={accents.sky} active={filtro === 'disponiveis'} onPress={() => setFiltro('disponiveis')} />
+          <Chip label={`Sinal Verde · ${verdes}`} icon="radio" color={accents.verde} active={filtro === 'verde'} onPress={() => setFiltro('verde')} />
+          <Chip label="Disponíveis" icon="calendar" color={accents.branco} active={filtro === 'disponiveis'} onPress={() => setFiltro('disponiveis')} />
         </ScrollView>
       </SafeAreaView>
 
@@ -115,11 +115,11 @@ export default function Mapa() {
         {sel ? (
           <Animated.View key={sel.id} entering={FadeInDown.duration(260)} exiting={FadeOutDown.duration(160)}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={[styles.moldura, sel.sinal_verde_ativo && { borderColor: accents.prime }]}><Avatar uri={sel.avatar_url} nome={sel.nome} size={56} /></View>
+              <View style={[styles.moldura, sel.sinal_verde_ativo && { borderColor: accents.verde }]}><Avatar uri={sel.avatar_url} nome={sel.nome} size={56} /></View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.nome} numberOfLines={1}>{sel.nome}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                  <Icon name="star" size={12} color={accents.gold} fill strokeWidth={1.6} />
+                  <Icon name="star" size={12} color={accents.branco} fill strokeWidth={1.6} />
                   <Text style={styles.nota}>{sel.total_avaliacoes ? `${sel.rating.toFixed(1)} (${sel.total_avaliacoes})` : 'Novo no app'}</Text>
                   <Text style={styles.meta} numberOfLines={1}>  ·  {sel.bairro}</Text>
                 </View>
@@ -133,9 +133,9 @@ export default function Mapa() {
               {sel.especialidades.slice(0, 3).map((e) => { const m = modalidade(e); return <TagCor key={e} label={m.curto} cor={m.cor} icon={m.icon} />; })}
             </View>
             <View style={styles.metricas}>
-              <View style={styles.metrica}><Icon name="navigation" size={16} color={accents.sky} /><Text style={styles.mV}>{km(dSel)}</Text><Text style={styles.mL}>distância</Text></View>
-              <View style={styles.metrica}><Icon name="route" size={16} color={accents.aqua} /><Text style={styles.mV}>{eta(dSel).replace('~', '')}</Text><Text style={styles.mL}>estimativa</Text></View>
-              <View style={styles.metrica}><Icon name="wallet" size={16} color={accents.prime} /><Text style={styles.mV}>{brl(sel.preco_hora).replace(',00', '')}</Text><Text style={styles.mL}>por hora</Text></View>
+              <View style={styles.metrica}><Icon name="navigation" size={16} color={accents.branco} /><Text style={styles.mV}>{km(dSel)}</Text><Text style={styles.mL}>distância</Text></View>
+              <View style={styles.metrica}><Icon name="route" size={16} color={accents.branco} /><Text style={styles.mV}>{eta(dSel).replace('~', '')}</Text><Text style={styles.mL}>estimativa</Text></View>
+              <View style={styles.metrica}><Icon name="wallet" size={16} color={accents.verde} /><Text style={styles.mV}>{brl(sel.preco_hora).replace(',00', '')}</Text><Text style={styles.mL}>por hora</Text></View>
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title="Perfil" variant="secondary" icon="user" onPress={() => router.push(`/(aluno)/personal/${sel.id}`)} style={{ flex: 1 }} />
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   topo: { position: 'absolute', top: 0, left: 0, right: 0 },
   barra: { paddingHorizontal: 16, paddingTop: 8 },
   onde: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0B0F0D', borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-  ondePonto: { width: 10, height: 10, borderRadius: 3, backgroundColor: accents.prime, marginRight: 12, transform: [{ rotate: '45deg' }] },
+  ondePonto: { width: 10, height: 10, borderRadius: 3, backgroundColor: accents.verde, marginRight: 12, transform: [{ rotate: '45deg' }] },
   ondeK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11 },
   ondeT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
   pin: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 2, borderColor: '#000' },
@@ -191,8 +191,8 @@ const styles = StyleSheet.create({
   nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12, marginLeft: 4 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, flexShrink: 1 },
   fechar: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  vivo: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: alpha(accents.prime, 0.08), borderWidth: 1, borderColor: alpha(accents.prime, 0.3) },
-  vivoT: { color: accents.prime, fontFamily: fonts.semi, fontSize: 12, marginLeft: 8, flex: 1 },
+  vivo: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: alpha(accents.verde, 0.08), borderWidth: 1, borderColor: alpha(accents.verde, 0.3) },
+  vivoT: { color: accents.verde, fontFamily: fonts.semi, fontSize: 12, marginLeft: 8, flex: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
   metricas: { flexDirection: 'row', marginVertical: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 12 },
   metrica: { flex: 1, alignItems: 'center' },

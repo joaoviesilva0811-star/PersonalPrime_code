@@ -44,12 +44,12 @@ export default function Cadastro() {
         <Text style={styles.sub}>Cada perfil tem seu contrato e suas ferramentas. Você escolhe uma vez.</Text>
       </Reveal>
       <Reveal i={2}>
-        <Perfil cor="prime" icon="runner" titulo="Quero treinar" texto="Sou aluno"
+        <Perfil cor="verde" icon="runner" titulo="Quero treinar" texto="Sou aluno"
           itens={['Encontre personais perto de você', 'Pague por Pix com confirmação na hora', 'Check-in, SOS e sessão compartilhada']}
           onPress={() => router.push('/(auth)/cadastro-aluno')} />
       </Reveal>
       <Reveal i={3}>
-        <Perfil cor="gold" icon="trophy" titulo="Quero dar aulas" texto="Sou personal trainer"
+        <Perfil cor="branco" icon="trophy" titulo="Quero dar aulas" texto="Sou personal trainer"
           itens={['Perfil profissional com CREF validado', 'Agenda, Sinal Verde e chat com alunos', 'Repasse de 85% de cada treino']}
           onPress={() => router.push('/(auth)/cadastro-personal')} />
       </Reveal>

@@ -32,7 +32,7 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   return <Tap onPress={onPress} scaleTo={0.98} style={[styles.card, style]}>{children}</Tap>;
 }
 
-const CORES_AVATAR = [accents.prime, accents.aqua, accents.gold, accents.ember, accents.rose, accents.sky, accents.lime];
+const CORES_AVATAR = [accents.verde, accents.branco, accents.menta, accents.prata];
 /** Cor estável por nome: cada pessoa tem sempre a mesma cor nas iniciais. */
 export function corDoNome(nome: string) {
   let h = 0;
@@ -64,12 +64,12 @@ export function Badge({ label, color = colors.primary, icon }: { label: string; 
 }
 
 export const STATUS_INFO: Record<AgendamentoStatus, { label: string; color: string }> = {
-  pendente_pagamento: { label: 'Aguardando pagamento', color: accents.gold },
-  confirmado: { label: 'Confirmado', color: accents.sky },
-  em_andamento: { label: 'Em andamento', color: accents.prime },
-  concluido: { label: 'Concluído', color: accents.aqua },
-  cancelado_aluno: { label: 'Cancelado', color: accents.flare },
-  cancelado_personal: { label: 'Cancelado pelo personal', color: accents.flare },
+  pendente_pagamento: { label: 'Aguardando pagamento', color: accents.branco },
+  confirmado: { label: 'Confirmado', color: accents.menta },
+  em_andamento: { label: 'Em andamento', color: accents.verde },
+  concluido: { label: 'Concluído', color: accents.prata },
+  cancelado_aluno: { label: 'Cancelado', color: accents.perigo },
+  cancelado_personal: { label: 'Cancelado pelo personal', color: accents.perigo },
 };
 export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   const i = STATUS_INFO[status];
@@ -99,7 +99,7 @@ export function StarRating({ value, size = 14, count }: { value: number; size?: 
           <Icon name="star" size={size} color={colors.textMuted} strokeWidth={1.6} />
           {value >= i - 0.5 && (
             <View style={{ position: 'absolute', left: 0, top: 0, height: size, width: value >= i ? size : size / 2, overflow: 'hidden' }}>
-              <Icon name="star" size={size} color={colors.warning} fill strokeWidth={1.6} />
+              <Icon name="star" size={size} color={colors.star} fill strokeWidth={1.6} />
             </View>
           )}
         </View>
@@ -129,7 +129,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
   return (
     <View onLayout={(e: LayoutChangeEvent) => { w.current = e.nativeEvent.layout.width; }} {...pan.panHandlers} style={{ flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' }} accessibilityRole="adjustable" accessibilityLabel={`Nota ${value} de 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <View key={i} pointerEvents="none"><Icon name="star" size={46} color={value >= i ? colors.warning : colors.textMuted} fill={value >= i} strokeWidth={1.6} /></View>
+        <View key={i} pointerEvents="none"><Icon name="star" size={46} color={value >= i ? colors.star : colors.textMuted} fill={value >= i} strokeWidth={1.6} /></View>
       ))}
     </View>
   );

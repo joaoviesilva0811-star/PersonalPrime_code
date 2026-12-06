@@ -14,18 +14,18 @@ export const PersonalMini = React.memo(function PersonalMini({ p, distM, onPress
   const m = modalidade(p.especialidades[0] ?? '');
   const vivo = destaque === 'ao-vivo' && p.sinal_verde_ativo;
   return (
-    <Tap onPress={onPress} scaleTo={0.97} style={[styles.card, vivo && { borderColor: alpha(accents.prime, 0.45) }]} accessibilityRole="button" accessibilityLabel={`${p.nome}, ${brl(p.preco_hora)} por hora`}>
+    <Tap onPress={onPress} scaleTo={0.97} style={[styles.card, vivo && { borderColor: alpha(accents.verde, 0.45) }]} accessibilityRole="button" accessibilityLabel={`${p.nome}, ${brl(p.preco_hora)} por hora`}>
       <View style={styles.topo}>
         <View style={[styles.moldura, vivo && styles.molduraViva]}><Avatar uri={p.avatar_url} nome={p.nome} size={58} /></View>
         <View style={styles.nota}>
-          <Icon name="star" size={11} color={accents.gold} fill strokeWidth={1.6} />
+          <Icon name="star" size={11} color={accents.branco} fill strokeWidth={1.6} />
           <Text style={styles.notaT}>{p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo'}</Text>
         </View>
       </View>
       <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
       {p.especialidades.length > 0 ? <TagCor label={m.curto} cor={m.cor} icon={m.icon} /> : <View style={{ height: 22 }} />}
       {vivo ? (
-        <View style={styles.linha}><PulseDot size={6} /><Text style={[styles.meta, { color: accents.prime, marginLeft: 6 }]} numberOfLines={1}>{p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Pronto agora'}</Text></View>
+        <View style={styles.linha}><PulseDot size={6} /><Text style={[styles.meta, { color: accents.verde, marginLeft: 6 }]} numberOfLines={1}>{p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Pronto agora'}</Text></View>
       ) : (
         <View style={styles.linha}><Icon name="navigation" size={11} color={colors.textSecondary} /><Text style={[styles.meta, { marginLeft: 5 }]} numberOfLines={1}>{km(distM)} · {p.bairro}</Text></View>
       )}
@@ -38,9 +38,9 @@ const styles = StyleSheet.create({
   card: { width: 172, padding: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   topo: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
   moldura: { padding: 2, borderRadius: 20, borderWidth: 1, borderColor: 'transparent' },
-  molduraViva: { borderColor: accents.prime },
-  nota: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 8, backgroundColor: alpha(accents.gold, 0.1) },
-  notaT: { color: accents.gold, fontFamily: fonts.bold, fontSize: 11 },
+  molduraViva: { borderColor: accents.verde },
+  nota: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 8, backgroundColor: alpha(accents.branco, 0.1) },
+  notaT: { color: accents.branco, fontFamily: fonts.bold, fontSize: 11 },
   nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15, letterSpacing: -0.2, marginBottom: 8 },
   linha: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
   meta: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11, flexShrink: 1 },

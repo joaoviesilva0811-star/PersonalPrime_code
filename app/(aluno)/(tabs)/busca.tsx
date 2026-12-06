@@ -87,10 +87,10 @@ export default function Inicio() {
   const topNota = useMemo(() => comDist.filter(({ p }) => p.total_avaliacoes > 0 && p.rating >= 4.5).sort((a, b) => b.p.rating - a.p.rating || b.p.total_avaliacoes - a.p.total_avaliacoes).slice(0, 12), [comDist]);
 
   const banners: Banner[] = [
-    { id: 'verde', cor: 'lime', kicker: 'SINAL VERDE', titulo: 'Treine agora com quem já está no local', cta: 'Abrir o mapa', icon: 'radio', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
-    { id: 'nota', cor: 'gold', kicker: 'MAIS BEM AVALIADOS', titulo: 'Nota 4,5 ou mais, avaliada por quem treinou', cta: 'Ver ranking', icon: 'trophy', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
-    { id: 'grupo', cor: 'aqua', kicker: 'TREINO EM GRUPO', titulo: `Até ${MAX_PARTICIPANTES} pessoas por sessão, valor dividido no app`, cta: 'Escolher personal', icon: 'users', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
-    { id: 'reembolso', cor: 'sky', kicker: 'CANCELAMENTO JUSTO', titulo: 'Desmarcou com 2 h ou mais? Reembolso integral', cta: 'Ver regras', icon: 'rotate-ccw', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
+    { id: 'verde', cor: 'verde', solido: true, kicker: 'SINAL VERDE', titulo: 'Treine agora com quem já está no local', cta: 'Abrir o mapa', icon: 'radio', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
+    { id: 'nota', cor: 'branco', solido: true, kicker: 'MAIS BEM AVALIADOS', titulo: 'Nota 4,5 ou mais, avaliada por quem treinou', cta: 'Ver ranking', icon: 'trophy', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
+    { id: 'grupo', cor: 'verde', kicker: 'TREINO EM GRUPO', titulo: `Até ${MAX_PARTICIPANTES} pessoas por sessão, valor dividido no app`, cta: 'Escolher personal', icon: 'users', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
+    { id: 'reembolso', cor: 'branco', kicker: 'CANCELAMENTO JUSTO', titulo: 'Desmarcou com 2 h ou mais? Reembolso integral', cta: 'Ver regras', icon: 'rotate-ccw', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
   ];
 
   const local = bairro ?? (negada ? 'São Paulo · centro' : pos ? 'Sua localização' : 'Localizando…');
@@ -101,7 +101,7 @@ export default function Inicio() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar()]); setRefreshing(false); }} />}>
       <View style={styles.topo}>
         <Pressable onPress={tocarLocal} style={styles.local} accessibilityRole="button" accessibilityLabel={`Treinar em ${local}. Atualizar localização`}>
-          <View style={styles.pino}><Icon name="map-pin" size={16} color={accents.prime} /></View>
+          <View style={styles.pino}><Icon name="map-pin" size={16} color={accents.verde} /></View>
           <View style={{ marginLeft: 10, flexShrink: 1 }}>
             <Text style={styles.localK}>Treinar em</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -160,16 +160,16 @@ export default function Inicio() {
           ) : (
             <>
               {aoVivo.length > 0 && (
-                <Secao titulo="Sinal Verde agora" sub="Prontos para treinar perto de você" cor={accents.prime} acao={{ label: 'Mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') }}>
+                <Secao titulo="Sinal Verde agora" sub="Prontos para treinar perto de você" cor={accents.verde} acao={{ label: 'Mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') }}>
                   <Trilho itens={aoVivo} destaque="ao-vivo" />
                 </Secao>
               )}
               {topNota.length > 0 && (
-                <Secao titulo="Mais bem avaliados" sub="Nota de quem já treinou" cor={accents.gold} acao={{ label: 'Ver todos', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) }}>
+                <Secao titulo="Mais bem avaliados" sub="Nota de quem já treinou" cor={accents.branco} acao={{ label: 'Ver todos', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) }}>
                   <Trilho itens={topNota} destaque="nota" />
                 </Secao>
               )}
-              <Secao titulo="Perto de você" sub={negada ? 'Distâncias a partir do centro de São Paulo' : 'Do mais próximo ao mais distante'} cor={accents.sky}>
+              <Secao titulo="Perto de você" sub={negada ? 'Distâncias a partir do centro de São Paulo' : 'Do mais próximo ao mais distante'} cor={accents.branco}>
                 <View style={{ marginTop: 2 }}>
                   {comDist.slice(0, 30).map(({ p, d }, i) => <Reveal key={p.id} i={i}><PersonalCard p={p} distM={d} onPress={() => router.push(`/(aluno)/personal/${p.id}`)} /></Reveal>)}
                 </View>
@@ -187,7 +187,7 @@ export default function Inicio() {
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   local: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 },
-  pino: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(accents.prime, 0.12), borderWidth: 1, borderColor: alpha(accents.prime, 0.3) },
+  pino: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(accents.verde, 0.12), borderWidth: 1, borderColor: alpha(accents.verde, 0.3) },
   localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11 },
   localT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15, flexShrink: 1 },
   ola: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },

@@ -18,9 +18,9 @@ const ATIVOS = ['pendente_pagamento', 'confirmado', 'em_andamento'];
 
 function Destaque({ a }: { a: Agendamento }) {
   const cfg: Record<string, { cor: Accent; kicker: string; cta: string; icon: 'shield' | 'qr' | 'navigation'; ir: () => void }> = {
-    em_andamento: { cor: 'prime', kicker: 'ACONTECENDO AGORA', cta: 'Abrir central do treino', icon: 'shield', ir: () => router.push(`/treino/${a.id}`) },
-    pendente_pagamento: { cor: 'gold', kicker: 'FALTA PAGAR', cta: 'Pagar com Pix', icon: 'qr', ir: () => router.push(`/(aluno)/pagamento/${a.id}`) },
-    confirmado: { cor: 'sky', kicker: 'PRÓXIMO TREINO', cta: 'Detalhes e check-in', icon: 'navigation', ir: () => router.push(`/(aluno)/agendamento/${a.id}`) },
+    em_andamento: { cor: 'verde', kicker: 'ACONTECENDO AGORA', cta: 'Abrir central do treino', icon: 'shield', ir: () => router.push(`/treino/${a.id}`) },
+    pendente_pagamento: { cor: 'branco', kicker: 'FALTA PAGAR', cta: 'Pagar com Pix', icon: 'qr', ir: () => router.push(`/(aluno)/pagamento/${a.id}`) },
+    confirmado: { cor: 'branco', kicker: 'PRÓXIMO TREINO', cta: 'Detalhes e check-in', icon: 'navigation', ir: () => router.push(`/(aluno)/agendamento/${a.id}`) },
   };
   const c = cfg[a.status];
   const cor = accents[c.cor];
@@ -92,8 +92,8 @@ export default function MeusTreinos() {
           {destaque && <Reveal i={0} style={{ marginBottom: 22 }}><Destaque a={destaque} /></Reveal>}
 
           <View style={styles.abas}>
-            <Aba id="proximos" label="Próximos" n={prox.length} cor={accents.sky} />
-            <Aba id="historico" label="Histórico" n={avaliar} cor={accents.gold} />
+            <Aba id="proximos" label="Próximos" n={prox.length} cor={accents.branco} />
+            <Aba id="historico" label="Histórico" n={avaliar} cor={accents.branco} />
           </View>
 
           {resto.length === 0 ? (
@@ -110,7 +110,7 @@ export default function MeusTreinos() {
               <AgendamentoCard a={a} onPress={() => router.push(a.status === 'pendente_pagamento' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)}>
                 {aba === 'historico' && (
                   <View style={styles.acoes}>
-                    {a.status === 'concluido' && !a.avaliado && <Button title="Avaliar" icon="star" small color={accents.gold} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ flex: 1 }} />}
+                    {a.status === 'concluido' && !a.avaliado && <Button title="Avaliar" icon="star" small color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ flex: 1 }} />}
                     <Button title="Treinar de novo" icon="repeat" small variant="secondary" onPress={() => router.push(`/(aluno)/personal/${a.personal_id}`)} style={{ flex: 1 }} />
                   </View>
                 )}

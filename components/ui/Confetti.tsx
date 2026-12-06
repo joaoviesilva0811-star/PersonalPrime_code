@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 import { colors } from '@/theme/colors';
 
 const { width: W, height: H } = Dimensions.get('window');
-const CORES = [colors.primary, colors.primaryDark, colors.warning, '#ffffff', colors.info];
+const CORES = [colors.primary, colors.primaryDark, '#A9EEC4', '#ffffff', '#ffffff'];
 
 function Piece({ i }: { i: number }) {
   const p = useSharedValue(0);

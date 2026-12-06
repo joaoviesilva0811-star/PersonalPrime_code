@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { Icon } from '@/components/ui/Icon';
-import { colors, fonts, radius } from '@/theme/colors';
+import { accents, colors, fonts, radius } from '@/theme/colors';
 import { Avatar } from '@/components/ui/Common';
 import { TagCor } from '@/components/brand/Tile';
 import { modalidade } from '@/lib/modalidades';
@@ -16,7 +16,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
   const status = p.sinal_verde_ativo
     ? { cor: colors.primary, txt: p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Sinal Verde ativo', pulse: true }
     : p.disponivel
-      ? { cor: '#5AAEFF', txt: 'Aceitando alunos', pulse: false }
+      ? { cor: accents.branco, txt: 'Aceitando alunos', pulse: false }
       : { cor: colors.textMuted, txt: 'Agenda fechada', pulse: false };
 
   return (
@@ -36,7 +36,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
         <View style={{ flex: 1, marginLeft: 14 }}>
           <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
           <View style={styles.metaRow}>
-            <Icon name="star" size={13} color="#FFC24B" fill strokeWidth={1.6} />
+            <Icon name="star" size={13} color={colors.star} fill strokeWidth={1.6} />
             <Text style={styles.nota}>{p.rating ? p.rating.toFixed(1) : 'Novo'}</Text>
             {p.total_avaliacoes > 0 && <Text style={styles.meta}>({p.total_avaliacoes})</Text>}
             <View style={styles.sep} />
