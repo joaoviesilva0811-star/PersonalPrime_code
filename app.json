@@ -9,7 +9,8 @@
     "backgroundColor": "#0B0D0C",
     "platforms": [
       "android",
-      "ios"
+      "ios",
+      "web"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -64,6 +65,11 @@
     "extra": {
       "router": {}
     },
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import MapView, { Circle, Marker } from 'react-native-maps';
+import MapView, { Circle, Marker } from '@/lib/maps';
 import { colors, radius } from '@/theme/colors';
 import { darkMapStyle } from './darkMapStyle';
 

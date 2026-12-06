@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker } from '@/lib/maps';
 import * as Location from 'expo-location';
 import * as SMS from 'expo-sms';
 import { router, useLocalSearchParams } from 'expo-router';

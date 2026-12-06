@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { Feather } from '@expo/vector-icons';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -12,7 +13,8 @@ export const PersonalCard = React.memo(PersonalCardImpl);
 function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: number; onPress: () => void }) {
   return (
     <Tap onPress={onPress} scaleTo={0.975} style={styles.card} accessibilityRole="button" accessibilityLabel={`Ver perfil de ${p.nome}`}>
-      {p.galeria_urls[0] ? <Image source={{ uri: p.galeria_urls[0] }} style={styles.cover} contentFit="cover" transition={300} cachePolicy="memory-disk" /> : <View style={[styles.cover, { backgroundColor: colors.surfaceAlt }]} />}
+      <LinearGradient colors={['#123d24', '#0d1f15']} style={styles.cover} />
+      {p.galeria_urls[0] ? <Image source={{ uri: p.galeria_urls[0] }} style={styles.cover} contentFit="cover" transition={300} cachePolicy="memory-disk" />  : null}
       <View style={styles.coverFade} />
       <View style={styles.topBadges}>
         {p.sinal_verde_ativo && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><PulseDot size={8} /><Badge label="Sinal Verde" icon="radio" /></View>}
@@ -46,10 +48,10 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, marginBottom: 16, overflow: 'hidden' },
-  cover: { width: '100%', height: 120 },
+  cover: { width: '100%', height: 120, position: 'absolute', top: 0, left: 0, right: 0 },
   coverFade: { position: 'absolute', top: 0, left: 0, right: 0, height: 120, backgroundColor: 'rgba(11,13,12,0.45)' },
   topBadges: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 },
-  body: { padding: 16, marginTop: -30 },
+  body: { padding: 16, marginTop: 90 },
   avatarRing: { borderRadius: 30, borderWidth: 2.5, borderColor: colors.primary, padding: 1, backgroundColor: colors.surface },
   nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginBottom: 3, marginTop: 28 },
   preco: { color: colors.primary, fontFamily: fonts.bold, fontSize: 18, marginTop: 28 },

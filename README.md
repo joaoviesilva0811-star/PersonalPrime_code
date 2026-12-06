@@ -53,3 +53,7 @@ npm test && npm run typecheck
 O conector Higgsfield disponível aqui é somente leitura. Para gerar fotos de personals, galeria e
 banners, use o conector completo (https://higgsfield.ai/mcp?tab=claude) e coloque as URLs em
 `lib/mockPersonals.ts` ou nos buckets `avatars`/`galeria`.
+
+## Versão web (pré-visualização)
+`npx expo start --web` roda o app no navegador (mapas esquemáticos via `lib/maps.web.tsx`).
+O alvo oficial continua sendo Android e iOS.
