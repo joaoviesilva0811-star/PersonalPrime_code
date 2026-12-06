@@ -1,3 +1,4 @@
+import { VERSAO_DOCS } from '@/lib/legal';
 import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import type { AppUser, Role } from '@/types';
@@ -96,6 +97,7 @@ export const useAuth = create<AuthState>((set, get) => ({
           role: d.role, nome: d.nome, telefone: d.telefone, data_nascimento: d.data_nascimento ?? null,
           cref: d.cref ?? null, especialidades: d.especialidades ?? [], preco_hora: d.preco_hora ?? null,
           bio: d.bio ?? null, nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
+          consentimento_versao: VERSAO_DOCS,
         },
       },
     });

@@ -8,6 +8,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, InlineAlert, SectionTitle, TagInput } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
@@ -68,7 +69,7 @@ export default function MinhaConta() {
       <View style={{ alignItems: 'center', marginVertical: 8 }}>
         <Pressable onPress={() => escolher('avatar')} accessibilityLabel="Trocar foto de perfil">
           <Avatar uri={user.avatar_url} nome={user.nome} size={100} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Feather name="camera" size={15} color="#06130B" /></View>
+          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Feather name="camera" size={15} color="#021402" /></View>
         </Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13 }}>{user.email}</Text>
@@ -99,6 +100,7 @@ export default function MinhaConta() {
       <Input label="Telefone" icon="phone-call" value={te} onChangeText={(t) => setTe(formatarTelefone(t))} keyboardType="phone-pad" />
 
       <Button title="Salvar alterações" onPress={salvar} loading={busy} />
+      <PrivacidadeDados />
       <Button title="Sair" variant="danger" icon="log-out" style={{ marginTop: 12 }} onPress={() => Alert.alert('Sair', 'Deseja sair da sua conta?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: async () => { await signOut(); router.replace('/(auth)/login'); } }])} />
     </Screen>
   );

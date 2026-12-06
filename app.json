@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "personalprime",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0D0C",
+    "backgroundColor": "#000000",
     "platforms": [
       "android",
       "ios",
@@ -15,7 +15,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B0D0C"
+      "backgroundColor": "#000000"
     },
     "ios": {
       "supportsTablet": false,
@@ -30,7 +30,7 @@
       "package": "br.com.personalprime.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B0D0C"
+        "backgroundColor": "#000000"
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",

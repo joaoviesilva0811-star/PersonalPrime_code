@@ -52,9 +52,9 @@ export default function Agenda() {
             return (
               <Pressable key={i} onPress={() => setSel(d)} style={{ width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${d.getDate()}, ${n} treinos`}>
                 <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ativo ? colors.primary : 'transparent', borderWidth: ehHoje && !ativo ? 1.5 : 0, borderColor: colors.primary }}>
-                  <Text style={{ color: ativo ? '#06130B' : colors.textPrimary, fontFamily: ativo ? fonts.bold : fonts.medium, fontSize: 13 }}>{d.getDate()}</Text>
+                  <Text style={{ color: ativo ? '#021402' : colors.textPrimary, fontFamily: ativo ? fonts.bold : fonts.medium, fontSize: 13 }}>{d.getDate()}</Text>
                 </View>
-                {n > 0 && <View style={{ position: 'absolute', bottom: 1, width: 5, height: 5, borderRadius: 3, backgroundColor: ativo ? '#06130B' : colors.primary }} />}
+                {n > 0 && <View style={{ position: 'absolute', bottom: 1, width: 5, height: 5, borderRadius: 3, backgroundColor: ativo ? '#021402' : colors.primary }} />}
               </Pressable>
             );
           })}

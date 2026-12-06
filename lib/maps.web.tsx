@@ -40,7 +40,7 @@ export function Marker({ coordinate, children, onPress, pinColor }: { coordinate
   const { x, y } = project(coordinate.latitude, coordinate.longitude);
   return (
     <Pressable onPress={(e) => { e.stopPropagation?.(); onPress?.(); }} style={{ position: 'absolute', left: x, top: y, transform: [{ translateX: -14 }, { translateY: -14 }] }}>
-      {children ?? <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: (pinColor as string) ?? colors.primary, borderWidth: 3, borderColor: '#0B0D0C' }} />}
+      {children ?? <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: (pinColor as string) ?? colors.primary, borderWidth: 3, borderColor: '#000000' }} />}
     </Pressable>
   );
 }

@@ -69,7 +69,7 @@ export function Skeleton({ height = 16, width = '100%', radiusPx = 12, style }: 
   return (
     <View style={[{ height, width, borderRadius: radiusPx, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, style]}>
       <Animated.View style={[{ ...absolute }, a]}>
-        <LinearGradient colors={['transparent', 'rgba(57,255,136,0.07)', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
+        <LinearGradient colors={['transparent', 'rgba(61,255,46,0.07)', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
       </Animated.View>
     </View>
   );
@@ -129,7 +129,7 @@ export function Orbs() {
   const sb = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(b.value, [0, 1], [30, -40]) }, { translateY: interpolate(b.value, [0, 1], [40, -20]) }], opacity: interpolate(b.value, [0, 1], [0.4, 0.8]) }));
   return (
     <View pointerEvents="none" style={{ ...absolute }}>
-      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(57,255,136,0.16)' }, sa]} />
+      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(61,255,46,0.16)' }, sa]} />
       <Animated.View style={[{ position: 'absolute', top: 260, right: -120, width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(0,192,96,0.12)' }, sb]} />
     </View>
   );

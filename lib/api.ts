@@ -47,6 +47,19 @@ function expirarPendentes(list: Agendamento[]): Agendamento[] {
 }
 
 export const api = {
+  // ───────────── privacidade (LGPD) ─────────────
+  async exportarMeusDados(): Promise<string> {
+    if (!hasBackend) return JSON.stringify({ aviso: 'Modo demo: dados em memória', exportado_em: new Date().toISOString(), agendamentos: demo().agendamentos }, null, 2);
+    const { data, error } = await sb().rpc('exportar_meus_dados');
+    if (error) throw new Error(error.message);
+    return JSON.stringify(data, null, 2);
+  },
+  async excluirMinhaConta(): Promise<void> {
+    if (!hasBackend) return;
+    const { error } = await sb().rpc('excluir_minha_conta');
+    if (error) throw new Error(error.message);
+  },
+
   // ───────────── catálogo ─────────────
   async listPersonals(): Promise<PersonalResumo[]> {
     if (!hasBackend) { await wait(); return demo().personals; }

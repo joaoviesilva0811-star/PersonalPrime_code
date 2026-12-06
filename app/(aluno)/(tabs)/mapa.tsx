@@ -79,6 +79,6 @@ const styles = StyleSheet.create({
   locBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   pin: { backgroundColor: colors.primary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.background },
   pinSel: { backgroundColor: '#fff', transform: [{ scale: 1.15 }] },
-  pinTxt: { color: '#06130B', fontFamily: fonts.bold, fontSize: 12 },
+  pinTxt: { color: '#021402', fontFamily: fonts.bold, fontSize: 12 },
   card: { position: 'absolute', left: 16, right: 16, bottom: 20, backgroundColor: colors.surface, borderRadius: radius.xl, padding: 16, borderWidth: 1, borderColor: colors.border },
 });

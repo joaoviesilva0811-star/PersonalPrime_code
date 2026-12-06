@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { ConsentLabel } from '@/components/legal/ConsentLabel';
 import { Checkbox, InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } from '@/components/ui/Common';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
@@ -80,7 +81,7 @@ export default function CadastroPersonal() {
         <Input label="Nome do contato" icon="heart" value={f.ne} onChangeText={up('ne')} />
         <Input label="Telefone do contato" icon="phone-call" value={f.te} onChangeText={(t) => up('te')(formatarTelefone(t))} keyboardType="phone-pad" />
         <InlineAlert kind="info">Seu CREF será conferido pela nossa equipe. Enquanto isso, seu perfil fica em análise.</InlineAlert>
-        <Checkbox checked={termos} onChange={setTermos} label="Li e aceito os Termos de Uso, a Política de Privacidade e a comissão de 15% da plataforma." />
+        <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel extra=" e a comissão de 15%" />} />
       </>)}
 
       <Button title={passo < 2 ? 'Continuar' : 'Criar conta'} onPress={passo < 2 ? avancar : enviar} loading={busy} />

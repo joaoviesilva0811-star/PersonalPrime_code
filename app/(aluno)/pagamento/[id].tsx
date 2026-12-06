@@ -59,7 +59,7 @@ export default function Pagamento() {
       <Screen>
         <Confetti />
         <View style={{ alignItems: 'center', marginTop: 70 }}>
-          <Pop><View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(57,255,136,0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 2, borderColor: colors.primary }}><Text style={{ fontSize: 46 }}>✅</Text></View></Pop>
+          <Pop><View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(61,255,46,0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 2, borderColor: colors.primary }}><Text style={{ fontSize: 46 }}>✅</Text></View></Pop>
           <Title sub="Seu treino está confirmado e o chat foi liberado.">Pagamento confirmado!</Title>
           <Button title="Ver meu treino" onPress={() => router.replace(`/(aluno)/agendamento/${id}`)} style={{ alignSelf: 'stretch' }} />
         </View>

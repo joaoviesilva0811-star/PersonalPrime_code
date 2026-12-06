@@ -60,7 +60,7 @@ export default function PersonalPerfil() {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
           {p.especialidades.map((e) => (
-            <View key={e} style={{ backgroundColor: 'rgba(57,255,136,0.1)', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
+            <View key={e} style={{ backgroundColor: 'rgba(61,255,46,0.1)', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
               <Text style={{ color: colors.primary, fontFamily: fonts.semi, fontSize: 12 }}>{e}</Text>
             </View>
           ))}

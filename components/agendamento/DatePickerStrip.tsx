@@ -14,9 +14,9 @@ export function DatePickerStrip({ dias, selecionado, onSelect, bloqueados = new 
         return (
           <Pressable key={k} disabled={off} onPress={() => onSelect(d)} accessibilityRole="button" accessibilityLabel={`${d.getDate()} de ${nomeMes(d)}`} accessibilityState={{ selected: !!sel, disabled: off }}
             style={{ width: 62, paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', backgroundColor: sel ? colors.primary : colors.surface, borderWidth: 1.5, borderColor: sel ? colors.primary : colors.border, opacity: off ? 0.35 : 1 }}>
-            <Text style={{ color: sel ? '#06130B' : colors.textSecondary, fontFamily: fonts.medium, fontSize: 11, textTransform: 'uppercase' }}>{nomeDiaSemana(d)}</Text>
-            <Text style={{ color: sel ? '#06130B' : colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginVertical: 2 }}>{d.getDate()}</Text>
-            <Text style={{ color: sel ? '#06130B' : colors.textMuted, fontFamily: fonts.medium, fontSize: 10, textTransform: 'uppercase' }}>{nomeMes(d)}</Text>
+            <Text style={{ color: sel ? '#021402' : colors.textSecondary, fontFamily: fonts.medium, fontSize: 11, textTransform: 'uppercase' }}>{nomeDiaSemana(d)}</Text>
+            <Text style={{ color: sel ? '#021402' : colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginVertical: 2 }}>{d.getDate()}</Text>
+            <Text style={{ color: sel ? '#021402' : colors.textMuted, fontFamily: fonts.medium, fontSize: 10, textTransform: 'uppercase' }}>{nomeMes(d)}</Text>
           </Pressable>
         );
       })}

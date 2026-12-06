@@ -75,7 +75,7 @@ export function StatusBadge({ status }: { status: AgendamentoStatus }) {
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   return (
     <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.93} style={[styles.chip, active && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
-      <Text style={[styles.chipTxt, active && { color: '#06130B', fontFamily: fonts.bold }]}>{label}</Text>
+      <Text style={[styles.chipTxt, active && { color: '#021402', fontFamily: fonts.bold }]}>{label}</Text>
     </Tap>
   );
 }
@@ -215,8 +215,8 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         {tags.map((t) => (
           <Pressable key={t} onPress={() => onChange(tags.filter((x) => x !== t))} style={[styles.chip, styles.chipOn, { flexDirection: 'row', alignItems: 'center' }]}>
-            <Text style={[styles.chipTxt, { color: '#06130B' }]}>{t}</Text>
-            <Feather name="x" size={12} color="#06130B" style={{ marginLeft: 6 }} />
+            <Text style={[styles.chipTxt, { color: '#021402' }]}>{t}</Text>
+            <Feather name="x" size={12} color="#021402" style={{ marginLeft: 6 }} />
           </Pressable>
         ))}
       </View>
@@ -231,10 +231,10 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
   );
 }
 
-export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: React.ReactNode }) {
   return (
     <Pressable onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }} accessibilityRole="checkbox" accessibilityState={{ checked }}>
-      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Feather name="check" size={14} color="#06130B" />}</View>
+      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Feather name="check" size={14} color="#021402" />}</View>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 }}>{label}</Text>
     </Pressable>
   );
@@ -264,7 +264,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   alert: { flexDirection: 'row', padding: 12, borderRadius: radius.md, borderWidth: 1, marginBottom: 14 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: 'rgba(57,255,136,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: 'rgba(61,255,46,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 34, borderTopWidth: 1, borderColor: colors.border, maxHeight: '88%' },
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },
@@ -273,5 +273,5 @@ export const styles = StyleSheet.create({
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   tagBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14 },
   cb: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, marginRight: 10, alignItems: 'center', justifyContent: 'center' },
-  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(57,255,136,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(61,255,46,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
 });

@@ -57,3 +57,7 @@ banners, use o conector completo (https://higgsfield.ai/mcp?tab=claude) e coloqu
 ## Versão web (pré-visualização)
 `npx expo start --web` roda o app no navegador (mapas esquemáticos via `lib/maps.web.tsx`).
 O alvo oficial continua sendo Android e iOS.
+
+## Privacidade e segurança (LGPD)
+- Documentos in-app (Termos, Privacidade, Segurança, Cancelamento): `lib/legal.ts` → telas `app/legal/[doc].tsx`. **Edite `CONTROLADOR` (razão social/CNPJ/e-mails) e peça revisão jurídica antes de publicar.**
+- Aceite registrado em `consentimentos`; exportação (`exportar_meus_dados`) e exclusão/anonimização (`excluir_minha_conta`) em Perfil → Privacidade e dados. Migration: `supabase/migrations/20261206010000_privacidade.sql`.

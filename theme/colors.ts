@@ -1,17 +1,17 @@
 export const colors = {
-  primary: '#39FF88',
-  primaryDark: '#00C060',
-  background: '#0B0D0C',
-  surface: '#141716',
-  surfaceAlt: '#1C1F1D',
-  border: '#2A2E2B',
+  primary: '#3DFF2E',
+  primaryDark: '#1FC416',
+  background: '#000000',
+  surface: '#0A0E0A',
+  surfaceAlt: '#111811',
+  border: '#1D2B1C',
   textPrimary: '#FFFFFF',
   textSecondary: '#8A9188',
   textMuted: '#4A504A',
   error: '#FF4444',
   warning: '#FFB347',
   info: '#4DA3FF',
-  glow: 'rgba(57,255,136,0.15)',
+  glow: 'rgba(61,255,46,0.15)',
 } as const;
 
 export const fonts = {

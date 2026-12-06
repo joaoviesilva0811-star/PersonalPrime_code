@@ -5,6 +5,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
@@ -44,6 +45,7 @@ export default function PerfilAluno() {
         <Button title="Salvar" onPress={salvar} loading={busy} small />
       </Card>
 
+      <PrivacidadeDados />
       <SectionTitle>Conta</SectionTitle>
       <Card style={{ marginBottom: 14 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Ambiente</Text>

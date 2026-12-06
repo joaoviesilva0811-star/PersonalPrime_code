@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { ConsentLabel } from '@/components/legal/ConsentLabel';
 import { Checkbox, InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Common';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
@@ -68,7 +69,7 @@ export default function CadastroAluno() {
       <Title sub="Será avisado por SMS caso você acione o SOS (opcional, mas recomendado).">Contato de emergência</Title>
       <Input label="Nome do contato" icon="heart" value={f.ne} onChangeText={up('ne')} />
       <Input label="Telefone do contato" icon="phone-call" value={f.te} onChangeText={(t) => up('te')(formatarTelefone(t))} keyboardType="phone-pad" />
-      <Checkbox checked={termos} onChange={setTermos} label="Li e aceito os Termos de Uso e a Política de Privacidade (LGPD)." />
+      <Checkbox checked={termos} onChange={setTermos} label={<ConsentLabel extra="" />} />
       <Button title="Criar conta" onPress={enviar} loading={busy} />
     </Screen>
   );
