@@ -13,7 +13,7 @@ import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
-import { ESPECIALIDADES } from '@/lib/mockPersonals';
+import { ESPECIALIDADES } from '@/lib/modalidades';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
 
 export default function MinhaConta() {

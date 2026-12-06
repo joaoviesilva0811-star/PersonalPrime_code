@@ -51,7 +51,7 @@ export function Screen({ children, scroll = true, padded = true, style, refreshC
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
-          {footer}
+          {footer ? <SafeAreaView edges={edges.includes('bottom') ? [] : ['bottom']} style={{ backgroundColor: '#0B0F0D' }}>{footer}</SafeAreaView> : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>

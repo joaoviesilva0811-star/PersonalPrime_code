@@ -7,18 +7,18 @@ import { Card, Chip, Empty, InlineAlert, Row, SectionTitle, StepIndicator, Title
 import { Button } from '@/components/ui/Button';
 import { DatePickerStrip } from '@/components/agendamento/DatePickerStrip';
 import { TimeGrid } from '@/components/agendamento/TimeGrid';
-import { colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { brl, dataCurta, hhmm } from '@/lib/format';
 import { MAX_PARTICIPANTES, dividirValor, gerarSlots, proximosDias } from '@/lib/rules';
 import { useAuth } from '@/store/authStore';
 import type { LocalTipo, PersonalResumo } from '@/types';
 
-const LOCAIS: { tipo: LocalTipo; label: string; icon: IconName }[] = [
-  { tipo: 'academia', label: 'Academia', icon: 'activity' },
-  { tipo: 'parque', label: 'Parque', icon: 'sun' },
-  { tipo: 'domicilio', label: 'Domicílio', icon: 'home' },
-  { tipo: 'online', label: 'Online', icon: 'video' },
+const LOCAIS: { tipo: LocalTipo; label: string; icon: IconName; cor: string }[] = [
+  { tipo: 'academia', label: 'Academia', icon: 'barbell', cor: accents.prime },
+  { tipo: 'parque', label: 'Parque', icon: 'sun', cor: accents.lime },
+  { tipo: 'domicilio', label: 'Domicílio', icon: 'home', cor: accents.gold },
+  { tipo: 'online', label: 'Online', icon: 'video', cor: accents.sky },
 ];
 
 export default function Agendar() {
@@ -74,9 +74,22 @@ export default function Agendar() {
     } catch (e: any) { setErro(e.message); setBusy(false); }
   };
 
+  const rodape = (
+    <View style={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+        <View>
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{hora ? `${dataCurta(hora)} · ${hhmm(hora)}` : dia ? dataCurta(dia) : 'Sessão de 1 hora'}</Text>
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginTop: 2 }}>{brl(p.preco_hora)}{n > 1 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{`  ·  ${brl(porPessoa)} por pessoa`}</Text> : null}</Text>
+        </View>
+        <Text style={{ color: accents.prime, fontFamily: fonts.semi, fontSize: 12 }}>Passo {passo + 1} de 4</Text>
+      </View>
+      {passo < 3 ? <Button title="Continuar" icon="arrow-right" onPress={avancar} /> : <Button title="Confirmar e pagar com Pix" icon="qr" onPress={confirmar} loading={busy} />}
+    </View>
+  );
+
   return (
-    <Screen>
-      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 14 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+    <Screen footer={rodape}>
+      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 14 }} accessibilityLabel="Voltar"><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
       <Title sub={`com ${p.nome}`}>Agendar treino</Title>
       <StepIndicator total={4} atual={passo} labels={['Data', 'Horário', 'Participantes', 'Resumo']} />
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
@@ -111,12 +124,15 @@ export default function Agendar() {
         <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>Máximo de {MAX_PARTICIPANTES} participantes. A divisão arredonda para cima no centavo.</Text>
         <SectionTitle>Onde será o treino?</SectionTitle>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {LOCAIS.map((l) => (
-            <Pressable key={l.tipo} onPress={() => setLocal(l.tipo)} style={{ width: '47.5%', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: local === l.tipo ? colors.primary : colors.border, backgroundColor: local === l.tipo ? 'rgba(62,207,110,0.08)' : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
-              <Icon name={l.icon} size={18} color={local === l.tipo ? colors.primary : colors.textSecondary} />
-              <Text style={{ color: local === l.tipo ? colors.primary : colors.textPrimary, fontFamily: fonts.semi, marginLeft: 10 }}>{l.label}</Text>
-            </Pressable>
-          ))}
+          {LOCAIS.map((l) => {
+            const on = local === l.tipo;
+            return (
+              <Pressable key={l.tipo} onPress={() => setLocal(l.tipo)} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ width: '47.5%', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: on ? l.cor : colors.border, backgroundColor: on ? alpha(l.cor, 0.1) : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(l.cor, on ? 0.2 : 0.1) }}><Icon name={l.icon} size={18} color={l.cor} /></View>
+                <Text style={{ color: on ? l.cor : colors.textPrimary, fontFamily: fonts.semi, marginLeft: 10 }}>{l.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       </>)}
 
@@ -136,9 +152,6 @@ export default function Agendar() {
         <InlineAlert kind="info">O pagamento por Pix vale por 15 minutos. Depois disso o horário volta ao catálogo. O chat com o personal é liberado após a confirmação.</InlineAlert>
       </>)}
 
-      <View style={{ marginTop: 24 }}>
-        {passo < 3 ? <Button title="Continuar" onPress={avancar} /> : <Button title="Confirmar e Pagar" icon="lock" onPress={confirmar} loading={busy} />}
-      </View>
     </Screen>
   );
 }

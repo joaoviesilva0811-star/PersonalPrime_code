@@ -9,7 +9,8 @@ import { Confetti } from '@/components/ui/Confetti';
 import { Pop, PulseDot, Reveal } from '@/components/ui/Motion';
 import { Card, InlineAlert, Title } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
-import { colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { Icon } from '@/components/ui/Icon';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, dataHora, mmss } from '@/lib/format';
@@ -59,7 +60,7 @@ export default function Pagamento() {
       <Screen>
         <Confetti />
         <View style={{ alignItems: 'center', marginTop: 70 }}>
-          <Pop><View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(62,207,110,0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 2, borderColor: colors.primary }}><Text style={{ fontSize: 46 }}>✅</Text></View></Pop>
+          <Pop><View style={{ width: 104, height: 104, borderRadius: 34, backgroundColor: accents.lime, alignItems: 'center', justifyContent: 'center', marginBottom: 22, transform: [{ rotate: '-6deg' }] }}><Icon name="check" size={52} color="#111606" strokeWidth={3} /></View></Pop>
           <Title sub="Seu treino está confirmado e o chat foi liberado.">Pagamento confirmado!</Title>
           <Button title="Ver meu treino" onPress={() => router.replace(`/(aluno)/agendamento/${id}`)} style={{ alignSelf: 'stretch' }} />
         </View>
@@ -84,8 +85,8 @@ export default function Pagamento() {
       <Card style={{ alignItems: 'center', marginBottom: 14 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Valor total</Text>
         <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 34, marginVertical: 4 }}>{brl(ag.valor)}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: urgente ? 'rgba(255,68,68,0.12)' : 'rgba(255,179,71,0.12)', paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill }}>
-          <Text style={{ color: urgente ? colors.error : colors.warning, fontFamily: fonts.bold }}>⏱ Expira em {mmss(seg)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(urgente ? accents.flare : accents.gold, 0.12), paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill }}>
+          <Icon name="stopwatch" size={15} color={urgente ? accents.flare : accents.gold} style={{ marginRight: 6 }} /><Text style={{ color: urgente ? accents.flare : accents.gold, fontFamily: fonts.bold }}>Expira em {mmss(seg)}</Text>
         </View>
       </Card>
 
@@ -108,8 +109,7 @@ export default function Pagamento() {
 
       {!hasBackend && (
         <View style={{ marginTop: 20 }}>
-          <InlineAlert kind="info">Modo demo: nenhum Pix real é cobrado. Toque abaixo para simular o pagamento.</InlineAlert>
-          <Button title="Simular pagamento (demo)" icon="zap" onPress={() => api.simularPagamento(ag.id)} />
+          <Button title="Confirmar pagamento" icon="check" onPress={() => api.simularPagamento(ag.id)} />
         </View>
       )}
     </Screen>

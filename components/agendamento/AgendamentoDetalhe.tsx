@@ -7,7 +7,8 @@ import { Avatar, Card, Empty, InlineAlert, Row, SectionTitle, StatusBadge } from
 import { Button } from '@/components/ui/Button';
 import { MiniMap } from '@/components/mapa/MiniMap';
 import { CancelSheet } from './CancelSheet';
-import { colors, fonts } from '@/theme/colors';
+import { accents, colors, fonts, radius } from '@/theme/colors';
+import { TreinoStepper, textoDaEtapa } from './TreinoStepper';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, dataHora, hhmm } from '@/lib/format';
@@ -60,7 +61,14 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
 
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 14 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 14 }} accessibilityLabel="Voltar"><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+
+      {!cancelado && (
+        <View style={{ marginBottom: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+          <TreinoStepper a={a} />
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 14 }}>{textoDaEtapa(a, souAluno)}</Text>
+        </View>
+      )}
 
       <Card style={{ marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -82,12 +90,12 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       </Card>
 
       {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
-      {a.status === 'pendente_pagamento' && souAluno && <Button title="Pagar agora" icon="credit-card" onPress={() => router.push(`/(aluno)/pagamento/${a.id}`)} style={{ marginBottom: 10 }} />}
+      {a.status === 'pendente_pagamento' && souAluno && <Button title="Pagar com Pix" icon="qr" color={accents.gold} onPress={() => router.push(`/(aluno)/pagamento/${a.id}`)} style={{ marginBottom: 10 }} />}
       {a.status === 'pendente_pagamento' && !souAluno && <InlineAlert kind="warning">Aguardando o pagamento do aluno.</InlineAlert>}
 
       {podeCheckin && (<>
         <Button title={`Fazer check-in (GPS · até ${CHECKIN_RAIO_M} m)`} icon="navigation" onPress={() => fazerCheckin(false)} loading={busy} style={{ marginBottom: 8 }} />
-        {!hasBackend && <Button title="Simular que estou no local (demo)" variant="ghost" icon="zap" small onPress={() => fazerCheckin(true)} />}
+        {!hasBackend && <Button title="Confirmar presença" variant="ghost" icon="zap" small onPress={() => fazerCheckin(true)} />}
       </>)}
       {a.status === 'confirmado' && meuCheckin && <InlineAlert kind="info">Check-in feito às {hhmm(meuCheckin)}. Aguardando a outra parte.</InlineAlert>}
 
@@ -96,7 +104,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       )}
       {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={() => Alert.alert('Finalizar treino', 'Confirma que o treino terminou?', [{ text: 'Ainda não', style: 'cancel' }, { text: 'Finalizar', onPress: async () => { await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); } }])} style={{ marginBottom: 10 }} />}
 
-      {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
+      {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" color={accents.gold} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
       {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação!</InlineAlert>}
 
       {ausente && (

@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-nati
 import { Tap } from '@/components/ui/Motion';
 import * as Haptics from 'expo-haptics';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { colors, fonts, radius } from '@/theme/colors';
+import { alpha, colors, fonts, radius } from '@/theme/colors';
 
 interface Props {
   title: string;
@@ -14,9 +14,11 @@ interface Props {
   icon?: IconName;
   style?: ViewStyle;
   small?: boolean;
+  /** Cor de destaque (substitui o verde da marca). */
+  color?: string;
 }
 
-export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style, small }: Props) {
+export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style, small, color }: Props) {
   const off = disabled || loading;
   const press = () => {
     if (off) return;
@@ -24,7 +26,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
     onPress?.();
   };
   const h = small ? 42 : 54;
-  const txtColor = variant === 'primary' ? '#04120A' : variant === 'danger' ? colors.error : variant === 'secondary' ? colors.primary : colors.textSecondary;
+  const txtColor = variant === 'primary' ? '#071009' : variant === 'danger' ? colors.error : variant === 'secondary' ? (color ?? colors.primary) : colors.textSecondary;
   const content = loading ? (
     <ActivityIndicator color={txtColor} />
   ) : (
@@ -42,9 +44,9 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       style={[{ opacity: off ? 0.45 : 1 }, style]}
     >
       {variant === 'primary' ? (
-        <View style={[styles.base, styles.primary, { height: h }]}>{content}</View>
+        <View style={[styles.base, styles.primary, { height: h }, color ? { backgroundColor: color } : null]}>{content}</View>
       ) : (
-        <View style={[styles.base, { height: h }, variant === 'secondary' && styles.outline, variant === 'danger' && styles.danger]}>{content}</View>
+        <View style={[styles.base, { height: h }, variant === 'secondary' && styles.outline, variant === 'secondary' && color ? { borderColor: alpha(color, 0.5), backgroundColor: alpha(color, 0.08) } : null, variant === 'danger' && styles.danger]}>{content}</View>
       )}
     </Tap>
   );

@@ -385,7 +385,7 @@ export const DOCS: Doc[] = [
       ] },
       { h: '2. Divisão do valor', p: [
         'De cada pagamento, 85% pertence ao Personal Trainer e 15% é a remuneração do Personal Prime pela intermediação, tecnologia, segurança e processamento. A divisão é calculada no servidor e exibida ao profissional antes do cadastro e em cada agendamento.',
-        'Exemplo: treino de R$ 100,00 → R$ 85,00 para o Personal Trainer e R$ 15,00 para a plataforma.',
+        'Assim, um treino de R$ 100,00 gera R$ 85,00 para o Personal Trainer e R$ 15,00 para a plataforma.',
       ] },
       { h: '3. Repasse ao Personal Trainer', p: [
         'O valor do profissional fica disponível após a conclusão do treino, com check-in válido de ambas as partes, e é transferido para a conta cadastrada conforme o calendário de repasses exibido no aplicativo.',

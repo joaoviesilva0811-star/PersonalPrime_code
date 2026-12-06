@@ -9,7 +9,7 @@ import { InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } fr
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarCREF, validarEmail, validarTelefoneBR } from '@/lib/rules';
-import { ESPECIALIDADES } from '@/lib/mockPersonals';
+import { ESPECIALIDADES } from '@/lib/modalidades';
 
 export default function CadastroPersonal() {
   const signUp = useAuth((s) => s.signUp);

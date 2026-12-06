@@ -9,7 +9,10 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, Empty, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { MiniMap } from '@/components/mapa/MiniMap';
-import { colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { TagCor } from '@/components/brand/Tile';
+import { modalidade } from '@/lib/modalidades';
 import { api } from '@/lib/api';
 import { brl, dataCurta } from '@/lib/format';
 import type { Avaliacao, PersonalResumo } from '@/types';
@@ -27,13 +30,14 @@ export default function PersonalPerfil() {
   }, [id]);
 
   if (loading) return <Screen><ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} /></Screen>;
-  if (!p) return <Screen><Empty icon="user-x" title="Personal não encontrado" /></Screen>;
+  if (!p) return <Screen><Empty icon="user-x" title="Personal não encontrado" text="Este perfil pode ter sido pausado. Volte e escolha outro profissional." /></Screen>;
+  const mod = modalidade(p.especialidades[0] ?? '');
 
   return (
     <Screen padded={false} edges={[]} footer={
-      <View style={{ padding: 16, paddingBottom: 28, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>a partir de</Text><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 20 }}>{brl(p.preco_hora)}<Text style={{ fontSize: 12, color: colors.textSecondary }}>/h</Text></Text></View>
-        <Button title={p.disponivel ? 'Agendar' : 'Agendar (indisponível agora)'} icon="calendar" onPress={() => router.push(`/(aluno)/agendar/${p.id}`)} style={{ flex: 1 }} />
+      <View style={{ padding: 16, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>sessão de 1 hora</Text><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20 }}>{brl(p.preco_hora)}</Text></View>
+        <Button title={p.disponivel || p.sinal_verde_ativo ? 'Escolher horário' : 'Ver próximos horários'} icon="calendar" onPress={() => router.push(`/(aluno)/agendar/${p.id}`)} style={{ flex: 1 }} />
       </View>
     }>
       <View>
@@ -41,7 +45,7 @@ export default function PersonalPerfil() {
           <BrandCover />
           {(p.avatar_url || p.galeria_urls[0]) ? <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330 }} contentFit="cover" transition={400} /> : null}
         </View>
-        <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(11,13,12,0.35)' } as any} />
+        <LinearGradient pointerEvents="none" colors={[alpha(accents[mod.cor], 0.22), 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.85)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
         <Pressable onPress={() => router.back()} style={{ position: 'absolute', top: 54, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(11,13,12,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Voltar">
           <Icon name="arrow-left" size={22} color="#fff" />
         </Pressable>
@@ -54,18 +58,28 @@ export default function PersonalPerfil() {
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginVertical: 4 }}>CREF {p.cref}</Text>
             <StarRating value={p.rating} count={p.total_avaliacoes} size={15} />
           </View>
-          <Badge label="CREF verificado" icon="check-circle" />
+          <Badge label="CREF verificado" icon="award" color={accents.gold} />
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
-          {p.sinal_verde_ativo && <Badge label="Sinal Verde ativo" icon="radio" />}
-          {p.disponivel && <Badge label={p.mensagem_disponibilidade || 'Disponível agora'} color={colors.info} />}
+          {p.sinal_verde_ativo && <Badge label={p.sinal_verde_local ? `Sinal Verde · ${p.sinal_verde_local}` : 'Sinal Verde ativo'} icon="radio" color={accents.lime} />}
+          {p.disponivel && <Badge label={p.mensagem_disponibilidade || 'Aceitando alunos'} icon="calendar" color={accents.sky} />}
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-          {p.especialidades.map((e) => (
-            <View key={e} style={{ backgroundColor: 'rgba(62,207,110,0.1)', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Text style={{ color: colors.primary, fontFamily: fonts.semi, fontSize: 12 }}>{e}</Text>
+          {p.especialidades.map((e) => { const m = modalidade(e); return <TagCor key={e} label={m.nome} cor={m.cor} icon={m.icon} />; })}
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+          {[
+            { v: p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.gold },
+            { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.aqua },
+            { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.prime },
+          ].map((x) => (
+            <View key={x.l} style={{ flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: alpha(x.cor, 0.08), borderWidth: 1, borderColor: alpha(x.cor, 0.25) }}>
+              <Icon name={x.icon} size={16} color={x.cor} />
+              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginTop: 8 }}>{x.v}</Text>
+              <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>{x.l}</Text>
             </View>
           ))}
         </View>
@@ -90,6 +104,23 @@ export default function PersonalPerfil() {
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>{p.bairro}{p.sinal_verde_local ? ` · agora em ${p.sinal_verde_local}` : ''}</Text>
 
         <SectionTitle>{`Avaliações (${p.total_avaliacoes})`}</SectionTitle>
+        {avs.length > 0 && (
+          <View style={{ marginBottom: 14, gap: 6 }}>
+            {[5, 4, 3, 2, 1].map((n) => {
+              const q = avs.filter((a) => a.nota === n).length;
+              return (
+                <View key={n} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, width: 14 }}>{n}</Text>
+                  <Icon name="star" size={11} color={accents.gold} fill strokeWidth={1.6} />
+                  <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, marginHorizontal: 10, overflow: 'hidden' }}>
+                    <View style={{ width: `${(q / avs.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: accents.gold }} />
+                  </View>
+                  <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, width: 22, textAlign: 'right' }}>{q}</Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
         {avs.length === 0 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular }}>Ainda sem avaliações.</Text> : avs.map((a, i) => (
           <Reveal key={a.id} i={i}><Card style={{ marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>

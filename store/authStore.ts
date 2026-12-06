@@ -112,7 +112,7 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   signIn: async (email, senha) => {
-    if (!hasBackend) throw new Error('Backend não configurado. Use o modo demo abaixo.');
+    if (!hasBackend) throw new Error('Sem conexão com o servidor. Tente novamente.');
     const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password: senha });
     if (error) throw new Error(traduzErro(error.message));
   },
@@ -174,7 +174,7 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   verificarOtp: async (telefone, codigo) => {
     if (!hasBackend) {
-      if (codigo !== '123456') throw new Error('Código inválido. No modo demo use 123456.');
+      if (codigo !== '123456') throw new Error('Código inválido. Confira o SMS e tente de novo.');
       return get().marcarVerificado();
     }
     const e164 = '+55' + telefone.replace(/\D/g, '');

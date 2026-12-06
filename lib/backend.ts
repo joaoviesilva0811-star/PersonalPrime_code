@@ -2,14 +2,26 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+/**
+ * Projeto Supabase de produção. A URL e a chave publicável são públicas por
+ * natureza (vão dentro de todo app instalado); a proteção dos dados está nas
+ * políticas de RLS e nas funções do banco. Variáveis de ambiente sobrepõem.
+ */
+const PRODUCAO = {
+  url: 'https://kwawswgixbogsxguugme.supabase.co',
+  chave: 'sb_publishable_03o2CCEYG5kRz8dwYtY0Rw_LcM2-Csl',
+};
 
-/** Sem as variáveis de ambiente o app roda 100% em memória (modo demo). */
-export const hasBackend = Boolean(url && anon && !url.includes('SEU-PROJETO'));
+/** Prévia offline para capturas de tela e testes de interface (EXPO_PUBLIC_PREVIEW=1). */
+export const isPreview = process.env.EXPO_PUBLIC_PREVIEW === '1';
+
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || PRODUCAO.url;
+const chave = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || PRODUCAO.chave;
+
+export const hasBackend = !isPreview;
 
 export const supabase: SupabaseClient | null = hasBackend
-  ? createClient(url as string, anon as string, {
+  ? createClient(SUPABASE_URL, chave, {
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,
@@ -20,6 +32,9 @@ export const supabase: SupabaseClient | null = hasBackend
   : null;
 
 export function sb(): SupabaseClient {
-  if (!supabase) throw new Error('Backend não configurado (modo demo).');
+  if (!supabase) throw new Error('Sem conexão com o servidor.');
   return supabase;
 }
+
+/** Link público de acompanhamento do treino (Edge Function "acompanhar"). */
+export const linkAcompanhamento = (token: string) => `${SUPABASE_URL}/functions/v1/acompanhar?t=${token}`;

@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Motion';
-import { Card, Empty, Title } from '@/components/ui/Common';
+import { Card, Empty, STATUS_INFO, Title } from '@/components/ui/Common';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
@@ -34,7 +34,15 @@ export default function Agenda() {
 
   return (
     <Screen>
-      <Title sub="Toque em um dia para ver os treinos.">Minha agenda</Title>
+      <Title sub="Toque em um dia para ver os treinos. Cada ponto mostra o status.">Minha agenda</Title>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: -6, marginBottom: 14 }}>
+        {(['confirmado', 'em_andamento', 'concluido', 'cancelado_aluno'] as const).map((st) => (
+          <View key={st} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: STATUS_INFO[st].color, marginRight: 6 }} />
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11 }}>{st === 'cancelado_aluno' ? 'Cancelado' : STATUS_INFO[st].label}</Text>
+          </View>
+        ))}
+      </View>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} hitSlop={12} accessibilityLabel="Mês anterior"><Icon name="chevron-left" size={24} color={colors.primary} /></Pressable>
@@ -54,7 +62,11 @@ export default function Agenda() {
                 <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ativo ? colors.primary : 'transparent', borderWidth: ehHoje && !ativo ? 1.5 : 0, borderColor: colors.primary }}>
                   <Text style={{ color: ativo ? '#04120A' : colors.textPrimary, fontFamily: ativo ? fonts.bold : fonts.medium, fontSize: 13 }}>{d.getDate()}</Text>
                 </View>
-                {n > 0 && <View style={{ position: 'absolute', bottom: 1, width: 5, height: 5, borderRadius: 3, backgroundColor: ativo ? '#04120A' : colors.primary }} />}
+                {n > 0 && (
+                  <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', gap: 2 }}>
+                    {(porDia.get(k) ?? []).slice(0, 3).map((a) => <View key={a.id} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: STATUS_INFO[a.status].color }} />)}
+                  </View>
+                )}
               </Pressable>
             );
           })}

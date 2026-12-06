@@ -3,7 +3,7 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { colors, fonts } from '@/theme/colors';
 import { Chip, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
-import { ESPECIALIDADES } from '@/lib/mockPersonals';
+import { ESPECIALIDADES } from '@/lib/modalidades';
 import { brl } from '@/lib/format';
 import type { Filtros } from '@/types';
 

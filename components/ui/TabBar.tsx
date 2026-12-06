@@ -8,11 +8,12 @@ import { colors, fonts } from '@/theme/colors';
 export interface TabDef { name: string; title: string; icon: IconName }
 
 function TabIcon({ name, color, focused }: { name: IconName; color: import("react-native").ColorValue; focused: boolean }) {
-  const a = useAnimatedStyle(() => ({ transform: [{ scale: withSpring(focused ? 1.18 : 1, { damping: 9, stiffness: 220 }) }, { translateY: withSpring(focused ? -2 : 0) }] }));
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: withSpring(focused ? 1.08 : 1, { damping: 12, stiffness: 220 }) }] }));
+  const pill = useAnimatedStyle(() => ({ opacity: withSpring(focused ? 1 : 0), transform: [{ scaleX: withSpring(focused ? 1 : 0.4, { damping: 14 }) }] }));
   return (
-    <View style={{ alignItems: 'center' }}>
-      <Animated.View style={a}><Icon name={name} size={22} color={color as string} /></Animated.View>
-      <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: focused ? colors.primary : 'transparent' }} />
+    <View style={{ alignItems: 'center', justifyContent: 'center', width: 56, height: 32 }}>
+      <Animated.View style={[{ position: 'absolute', width: 56, height: 32, borderRadius: 16, backgroundColor: 'rgba(62,207,110,0.14)' }, pill]} />
+      <Animated.View style={a}><Icon name={name} size={21} color={color as string} strokeWidth={focused ? 2.2 : 1.9} /></Animated.View>
     </View>
   );
 }
@@ -24,8 +25,8 @@ export function AppTabs({ tabs }: { tabs: TabDef[] }) {
         headerShown: false,
         animation: 'fade', tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 11 },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: Platform.OS === 'ios' ? 88 : 66, paddingTop: 6, paddingBottom: Platform.OS === 'ios' ? 28 : 8 },
+        tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 11, marginTop: 2 },
+        tabBarStyle: { backgroundColor: '#050806', borderTopColor: colors.border, height: Platform.OS === 'ios' ? 92 : 76, paddingTop: 8, paddingBottom: Platform.OS === 'ios' ? 28 : 12 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

@@ -36,6 +36,9 @@ export interface PersonalResumo {
   sinal_verde_ate?: string | null;
   rating: number;
   total_avaliacoes: number;
+  /** Só no perfil do próprio personal. */
+  cref_validado?: boolean;
+  no_catalogo?: boolean;
 }
 
 export type AgendamentoStatus =
@@ -73,7 +76,7 @@ export interface Agendamento {
 
 export interface Avaliacao {
   id: string;
-  aluno_id: string;
+  aluno_id?: string;
   aluno_nome: string;
   personal_id: string;
   agendamento_id: string;

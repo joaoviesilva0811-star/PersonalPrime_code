@@ -9,10 +9,10 @@ import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
-import { colors, fonts } from '@/theme/colors';
+import { accents, colors, fonts } from '@/theme/colors';
+import { Pilar, Tile } from '@/components/brand/Tile';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
-import { hasBackend } from '@/lib/backend';
 
 export default function PerfilAluno() {
   const { user, updateProfile, signOut } = useAuth();
@@ -40,15 +40,23 @@ export default function PerfilAluno() {
 
   return (
     <Screen>
-      <View style={{ alignItems: 'center', marginVertical: 12 }}>
-        <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
-          <Avatar uri={user.avatar_url} nome={user.nome} size={96} />
-          <View style={{ position: 'absolute', right: -4, bottom: -4, width: 32, height: 32, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={15} color="#04120A" /></View>
-        </Pressable>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginBottom: 8 }}>{user.email}</Text>
-        {user.telefoneVerificado ? <Badge label="Telefone verificado" icon="check-circle" /> : <Badge label="Telefone não verificado" color={colors.warning} icon="alert-triangle" />}
-      </View>
+      <Tile cor="prime" style={{ marginTop: 4, marginBottom: 14, padding: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
+            <Avatar uri={user.avatar_url} nome={user.nome} size={76} />
+            <View style={{ position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#07140C' }}><Icon name="camera" size={14} color="#071009" /></View>
+          </Pressable>
+          <View style={{ flex: 1, marginLeft: 16 }}>
+            <Text style={{ color: accents.prime, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>ALUNO PRIME</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, letterSpacing: -0.4, marginTop: 2 }} numberOfLines={1}>{user.nome}</Text>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }} numberOfLines={1}>{user.email}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+          {user.telefoneVerificado ? <Pilar icon="check-circle" cor="prime" label="Telefone verificado" /> : <Pilar icon="alert-triangle" cor="gold" label="Telefone não verificado" />}
+          {user.telefone_emergencia ? <Pilar icon="heart" cor="rose" label="Contato de emergência" /> : <Pilar icon="heart" cor="flare" label="Sem contato de emergência" />}
+        </View>
+      </Tile>
       {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}
 
       <SectionTitle>Contato de emergência</SectionTitle>
@@ -62,10 +70,6 @@ export default function PerfilAluno() {
 
       <PrivacidadeDados />
       <SectionTitle>Conta</SectionTitle>
-      <Card style={{ marginBottom: 14 }}>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Ambiente</Text>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, marginTop: 2 }}>{hasBackend ? 'Conectado ao Supabase' : 'Modo demo (dados em memória)'}</Text>
-      </Card>
       <Button title="Sair" variant="danger" icon="log-out" onPress={() => Alert.alert('Sair', 'Deseja sair da sua conta?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: async () => { await signOut(); router.replace('/(auth)/login'); } }])} />
     </Screen>
   );

@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResp
 import { Icon, type IconName } from '@/components/ui/Icon';
 import * as Haptics from 'expo-haptics';
 import { PulseDot, Tap } from '@/components/ui/Motion';
-import { colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
 import { iniciais } from '@/lib/format';
 import { senhaForte } from '@/lib/rules';
 import type { AgendamentoStatus } from '@/types';
@@ -32,13 +32,22 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   return <Tap onPress={onPress} scaleTo={0.98} style={[styles.card, style]}>{children}</Tap>;
 }
 
+const CORES_AVATAR = [accents.prime, accents.aqua, accents.gold, accents.ember, accents.rose, accents.sky, accents.lime];
+/** Cor estável por nome: cada pessoa tem sempre a mesma cor nas iniciais. */
+export function corDoNome(nome: string) {
+  let h = 0;
+  for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0;
+  return CORES_AVATAR[h % CORES_AVATAR.length];
+}
+
 export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: string; size?: number }) {
   const [erro, setErro] = useState(false);
   const s = { width: size, height: size, borderRadius: Math.round(size * 0.3) };
   if (!uri || erro) {
+    const cor = corDoNome(nome);
     return (
-      <View style={[s, styles.avatarFallback]}>
-        <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: size * 0.36 }}>{iniciais(nome)}</Text>
+      <View style={[s, styles.avatarFallback, { backgroundColor: alpha(cor, 0.14), borderColor: alpha(cor, 0.35) }]}>
+        <Text style={{ color: cor, fontFamily: fonts.bold, fontSize: size * 0.36 }}>{iniciais(nome)}</Text>
       </View>
     );
   }
@@ -55,12 +64,12 @@ export function Badge({ label, color = colors.primary, icon }: { label: string; 
 }
 
 export const STATUS_INFO: Record<AgendamentoStatus, { label: string; color: string }> = {
-  pendente_pagamento: { label: 'Aguardando pagamento', color: colors.warning },
-  confirmado: { label: 'Confirmado', color: colors.info },
-  em_andamento: { label: 'Em andamento', color: colors.primary },
-  concluido: { label: 'Concluído', color: colors.textSecondary },
-  cancelado_aluno: { label: 'Cancelado', color: colors.error },
-  cancelado_personal: { label: 'Cancelado pelo personal', color: colors.error },
+  pendente_pagamento: { label: 'Aguardando pagamento', color: accents.gold },
+  confirmado: { label: 'Confirmado', color: accents.sky },
+  em_andamento: { label: 'Em andamento', color: accents.prime },
+  concluido: { label: 'Concluído', color: accents.aqua },
+  cancelado_aluno: { label: 'Cancelado', color: accents.flare },
+  cancelado_personal: { label: 'Cancelado pelo personal', color: accents.flare },
 };
 export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   const i = STATUS_INFO[status];
@@ -72,10 +81,12 @@ export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   );
 }
 
-export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
+export function Chip({ label, active, onPress, color, icon }: { label: string; active?: boolean; onPress?: () => void; color?: string; icon?: IconName }) {
+  const c = color ?? colors.primary;
   return (
-    <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.93} style={[styles.chip, active && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
-      <Text style={[styles.chipTxt, active && { color: '#04120A', fontFamily: fonts.bold }]}>{label}</Text>
+    <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.93} style={[styles.chip, { flexDirection: 'row', alignItems: 'center' }, active && { backgroundColor: c, borderColor: c }]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
+      {icon && <Icon name={icon} size={14} color={active ? '#071009' : c} style={{ marginRight: 6 }} />}
+      <Text style={[styles.chipTxt, active && { color: '#071009', fontFamily: fonts.bold }]}>{label}</Text>
     </Tap>
   );
 }

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button';
 import { InlineAlert, OtpInput, Title } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
-import { hasBackend } from '@/lib/backend';
 
 export default function VerificarTelefone() {
   const { telefone } = useLocalSearchParams<{ telefone?: string }>();
@@ -30,7 +29,6 @@ export default function VerificarTelefone() {
   return (
     <Screen>
       <Title sub={`Enviamos um código de 6 dígitos por SMS para ${tel}.`}>Verifique seu telefone</Title>
-      {!hasBackend && <InlineAlert kind="info">Modo demo: use o código 123456.</InlineAlert>}
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <OtpInput value={codigo} onChange={setCodigo} />
       <Button title="Confirmar" onPress={confirmar} loading={busy} disabled={codigo.length < 6} />

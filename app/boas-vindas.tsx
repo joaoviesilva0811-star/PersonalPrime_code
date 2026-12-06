@@ -1,0 +1,129 @@
+import React, { useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BrandBurst } from '@/components/brand/BrandBurst';
+import { IlustraEscudo, IlustraMapa, IlustraPix } from '@/components/brand/Ilustracoes';
+import { Wordmark } from '@/components/brand/Wordmark';
+import { Button } from '@/components/ui/Button';
+import { Float } from '@/components/ui/Motion';
+import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
+import { CHECKIN_RAIO_M } from '@/lib/rules';
+import { marcarIntroVista } from '@/lib/intro';
+
+interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto: string; arte: (w: number) => React.ReactNode }
+
+const SLIDES: Slide[] = [
+  {
+    id: 'marca', cor: 'prime', kicker: 'BEM-VINDO AO', titulo: 'O personal certo, onde você estiver.',
+    texto: 'Treinos presenciais com profissionais de CREF validado, agenda em tempo real e pagamento protegido.',
+    arte: (w) => <BrandBurst size={Math.min(w, 320)} />,
+  },
+  {
+    id: 'mapa', cor: 'lime', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
+    texto: 'Personais avisam quando estão prontos num parque, academia ou condomínio perto de você. Escolha pelo mapa, pela nota ou pelo preço.',
+    arte: (w) => <IlustraMapa width={Math.min(w, 340)} />,
+  },
+  {
+    id: 'pix', cor: 'aqua', kicker: 'PIX NA HORA', titulo: 'Pagou, confirmou.',
+    texto: 'Reserve o horário, pague por Pix e o treino é confirmado na hora. Cancelou com 2 horas ou mais de antecedência? Reembolso integral.',
+    arte: (w) => <IlustraPix width={Math.min(w, 340)} />,
+  },
+  {
+    id: 'seguranca', cor: 'sky', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
+    texto: `O treino só começa com os dois no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
+    arte: (w) => <IlustraEscudo width={Math.min(w, 340)} />,
+  },
+];
+
+function Ponto({ ativo, cor }: { ativo: boolean; cor: string }) {
+  const a = useAnimatedStyle(() => ({ width: withSpring(ativo ? 26 : 8, { damping: 16 }), backgroundColor: ativo ? cor : colors.border }));
+  return <Animated.View style={[styles.ponto, a]} />;
+}
+
+export default function BoasVindas() {
+  const { width } = useWindowDimensions();
+  const [i, setI] = useState(0);
+  const lista = useRef<FlatList<Slide>>(null);
+  const ultimo = i === SLIDES.length - 1;
+  const cor = accents[SLIDES[i].cor];
+
+  const ir = (n: number) => { lista.current?.scrollToIndex({ index: n, animated: true }); setI(n); };
+  const sair = async (destino: '/(auth)/cadastro' | '/(auth)/login') => { await marcarIntroVista(); router.replace(destino); };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <LinearGradient pointerEvents="none" colors={[alpha(cor, 0.16), 'rgba(0,0,0,0)']} style={styles.topo} />
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+        <View style={styles.barra}>
+          {i > 0 ? <Wordmark size={18} /> : <View />}
+          {!ultimo && (
+            <Pressable onPress={() => ir(SLIDES.length - 1)} hitSlop={12} accessibilityRole="button">
+              <Text style={styles.pular}>Pular</Text>
+            </Pressable>
+          )}
+        </View>
+
+        <FlatList
+          ref={lista}
+          data={SLIDES}
+          keyExtractor={(s) => s.id}
+          horizontal
+          pagingEnabled
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          getItemLayout={(_d, n) => ({ length: width, offset: width * n, index: n })}
+          onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / width))}
+          onScroll={(e) => { const n = Math.round(e.nativeEvent.contentOffset.x / width); if (n !== i && n >= 0 && n < SLIDES.length) setI(n); }}
+          scrollEventThrottle={64}
+          renderItem={({ item }) => (
+            <View style={{ width, paddingHorizontal: 24, flex: 1, justifyContent: 'center' }}>
+              <View style={[styles.arte, { height: Math.min(width - 48, 340) * 0.86 }]}>
+                <View style={[styles.brilho, { backgroundColor: alpha(accents[item.cor], 0.07) }]} />
+                <Float amp={item.id === 'marca' ? 0 : 5}>{item.arte(width - 48)}</Float>
+              </View>
+              <Text style={[styles.kicker, { color: accents[item.cor] }]}>{item.kicker}</Text>
+              {item.id === 'marca' ? <View style={{ marginBottom: 12 }}><Wordmark size={40} /></View> : null}
+              <Text style={styles.titulo}>{item.titulo}</Text>
+              <Text style={styles.texto}>{item.texto}</Text>
+            </View>
+          )}
+        />
+
+        <View style={styles.rodape}>
+          <View style={styles.pontos}>
+            {SLIDES.map((s, n) => <Ponto key={s.id} ativo={n === i} cor={accents[s.cor]} />)}
+          </View>
+          {ultimo ? (
+            <Animated.View entering={FadeInDown.duration(320)}>
+              <Button title="Criar minha conta" icon="arrow-right" onPress={() => sair('/(auth)/cadastro')} />
+              <Pressable onPress={() => sair('/(auth)/login')} style={styles.entrar} accessibilityRole="button">
+                <Text style={styles.entrarT}>Já tenho conta  <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Entrar</Text></Text>
+              </Pressable>
+            </Animated.View>
+          ) : (
+            <Button title="Continuar" onPress={() => ir(i + 1)} />
+          )}
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topo: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
+  barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 4 },
+  pular: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
+  arte: { alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
+  brilho: { position: 'absolute', width: 300, height: 300, borderRadius: 150 },
+  kicker: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.8 },
+  texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 12, marginBottom: 8 },
+  rodape: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
+  pontos: { flexDirection: 'row', gap: 6, marginBottom: 18 },
+  ponto: { height: 8, borderRadius: 4 },
+  entrar: { alignSelf: 'center', paddingVertical: 14 },
+  entrarT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },
+});

@@ -3,12 +3,12 @@ import type { Agendamento, Avaliacao, Mensagem, PersonalResumo, AppUser } from '
 import { MOCK_PERSONALS, SP_CENTRO } from '@/lib/mockPersonals';
 
 export const DEMO_ALUNO: AppUser = {
-  id: 'demo-aluno', role: 'aluno', nome: 'Lucas Almeida', email: 'lucas@demo.com',
+  id: 'demo-aluno', role: 'aluno', nome: 'Lucas Almeida', email: 'lucas.almeida@personalprime.com.br',
   telefone: '(11) 98888-7777', avatar_url: 'https://i.pravatar.cc/300?img=33',
   nome_emergencia: 'Marina Almeida', telefone_emergencia: '(11) 97777-6666', telefoneVerificado: true, contratoAceitoEm: '2026-11-01T12:00:00.000Z',
 };
 export const DEMO_PERSONAL: AppUser = {
-  id: 'u-p1', role: 'personal', nome: 'Rafael Mendes', email: 'rafael@demo.com',
+  id: 'u-p1', role: 'personal', nome: 'Rafael Mendes', email: 'rafael.mendes@personalprime.com.br',
   telefone: '(11) 99999-1111', avatar_url: 'https://i.pravatar.cc/400?img=12',
   nome_emergencia: 'Carla Mendes', telefone_emergencia: '(11) 96666-5555', personalId: 'p1', telefoneVerificado: true, contratoAceitoEm: '2026-11-01T12:00:00.000Z',
 };

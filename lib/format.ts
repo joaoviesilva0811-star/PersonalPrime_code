@@ -25,3 +25,17 @@ export const mmss = (s: number) => {
 export const km = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 export const iniciais = (nome: string) =>
   nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
+
+/** "em 25 min", "hoje às 18:00", "amanhã às 07:30", "sex, 12 dez às 09:00". */
+export function quando(d: Date | string, agora = new Date()): string {
+  const x = new Date(d);
+  const min = Math.round((x.getTime() - agora.getTime()) / 60000);
+  if (min > 0 && min < 60) return `em ${min} min`;
+  if (min <= 0 && min > -180) return `começou às ${hhmm(x)}`;
+  const dia = (a: Date) => new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+  const dif = Math.round((dia(x) - dia(agora)) / 86400000);
+  if (dif === 0) return `hoje às ${hhmm(x)}`;
+  if (dif === 1) return `amanhã às ${hhmm(x)}`;
+  if (dif === -1) return `ontem às ${hhmm(x)}`;
+  return `${dataCurta(x)} às ${hhmm(x)}`;
+}

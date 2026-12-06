@@ -5,6 +5,8 @@ import { PulseDot, Tap } from '@/components/ui/Motion';
 import { Icon } from '@/components/ui/Icon';
 import { colors, fonts, radius } from '@/theme/colors';
 import { Avatar } from '@/components/ui/Common';
+import { TagCor } from '@/components/brand/Tile';
+import { modalidade } from '@/lib/modalidades';
 import { brl, km } from '@/lib/format';
 import type { PersonalResumo } from '@/types';
 
@@ -14,7 +16,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
   const status = p.sinal_verde_ativo
     ? { cor: colors.primary, txt: p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Sinal Verde ativo', pulse: true }
     : p.disponivel
-      ? { cor: colors.info, txt: 'Aceitando alunos', pulse: false }
+      ? { cor: '#5AAEFF', txt: 'Aceitando alunos', pulse: false }
       : { cor: colors.textMuted, txt: 'Agenda fechada', pulse: false };
 
   return (
@@ -34,7 +36,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
         <View style={{ flex: 1, marginLeft: 14 }}>
           <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
           <View style={styles.metaRow}>
-            <Icon name="star" size={13} color={colors.warning} fill strokeWidth={1.6} />
+            <Icon name="star" size={13} color="#FFC24B" fill strokeWidth={1.6} />
             <Text style={styles.nota}>{p.rating ? p.rating.toFixed(1) : 'Novo'}</Text>
             {p.total_avaliacoes > 0 && <Text style={styles.meta}>({p.total_avaliacoes})</Text>}
             <View style={styles.sep} />
@@ -48,7 +50,9 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
       </View>
 
       {p.especialidades.length > 0 && (
-        <Text style={styles.esp} numberOfLines={1}>{p.especialidades.slice(0, 3).join('   ·   ')}</Text>
+        <View style={styles.tags}>
+          {p.especialidades.slice(0, 3).map((e) => { const m = modalidade(e); return <TagCor key={e} label={m.curto} cor={m.cor} icon={m.icon} />; })}
+        </View>
       )}
 
       <View style={styles.foot}>
@@ -83,7 +87,7 @@ const styles = StyleSheet.create({
   sep: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.textMuted, marginHorizontal: 8 },
   preco: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.4 },
   hora: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 1 },
-  esp: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 14 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
   foot: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   dot: { width: 7, height: 7, borderRadius: 4 },
   status: { fontFamily: fonts.semi, fontSize: 12, marginLeft: 8, flexShrink: 1, marginRight: 10 },

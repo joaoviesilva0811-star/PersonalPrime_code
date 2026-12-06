@@ -1,35 +1,69 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { Card, Title } from '@/components/ui/Common';
-import { Button } from '@/components/ui/Button';
-import { colors, fonts } from '@/theme/colors';
+import { Reveal } from '@/components/ui/Motion';
+import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Wordmark } from '@/components/brand/Wordmark';
+import { accents, colors, fonts, type Accent } from '@/theme/colors';
 
-function Opcao({ icon, titulo, texto, onPress }: { icon: IconName; titulo: string; texto: string; onPress: () => void }) {
+function Perfil({ cor, icon, titulo, texto, itens, onPress }: { cor: Accent; icon: IconName; titulo: string; texto: string; itens: string[]; onPress: () => void }) {
+  const c = accents[cor];
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-      <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(62,207,110,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
-        <Icon name={icon} size={24} color={colors.primary} />
+    <Tile cor={cor} onPress={onPress} accessibilityLabel={titulo} style={{ padding: 20, marginBottom: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <AccentIcon name={icon} cor={cor} size={52} solid />
+        <View style={{ flex: 1, marginLeft: 14 }}>
+          <Text style={styles.t}>{titulo}</Text>
+          <Text style={styles.s}>{texto}</Text>
+        </View>
+        <Icon name="arrow-right" size={22} color={c} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 }}>{titulo}</Text>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 2 }}>{texto}</Text>
+      <View style={{ marginTop: 16, gap: 8 }}>
+        {itens.map((x) => (
+          <View key={x} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Icon name="check" size={15} color={c} />
+            <Text style={styles.item}>{x}</Text>
+          </View>
+        ))}
       </View>
-      <Icon name="chevron-right" size={20} color={colors.textSecondary} />
-    </Card>
+    </Tile>
   );
 }
 
 export default function Cadastro() {
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
-      <Title sub="Escolha como você quer usar o Personal Prime.">Bem-vindo(a)!</Title>
-      <Opcao icon="user" titulo="Sou aluno" texto="Quero encontrar um personal e treinar com segurança." onPress={() => router.push('/(auth)/cadastro-aluno')} />
-      <Opcao icon="award" titulo="Sou personal trainer" texto="Quero receber alunos, gerenciar agenda e ganhos." onPress={() => router.push('/(auth)/cadastro-personal')} />
-      <View style={{ marginTop: 10 }}><Button title="Já tenho conta" variant="ghost" onPress={() => router.replace('/(auth)/login')} /></View>
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/login'))} hitSlop={12} style={{ marginBottom: 22 }} accessibilityLabel="Voltar">
+        <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+      </Pressable>
+      <Reveal i={0}><Wordmark size={20} /></Reveal>
+      <Reveal i={1}>
+        <Text style={styles.h}>Como você vai usar o app?</Text>
+        <Text style={styles.sub}>Cada perfil tem seu contrato e suas ferramentas. Você escolhe uma vez.</Text>
+      </Reveal>
+      <Reveal i={2}>
+        <Perfil cor="prime" icon="runner" titulo="Quero treinar" texto="Sou aluno"
+          itens={['Encontre personais perto de você', 'Pague por Pix com confirmação na hora', 'Check-in, SOS e sessão compartilhada']}
+          onPress={() => router.push('/(auth)/cadastro-aluno')} />
+      </Reveal>
+      <Reveal i={3}>
+        <Perfil cor="gold" icon="trophy" titulo="Quero dar aulas" texto="Sou personal trainer"
+          itens={['Perfil profissional com CREF validado', 'Agenda, Sinal Verde e chat com alunos', 'Repasse de 85% de cada treino']}
+          onPress={() => router.push('/(auth)/cadastro-personal')} />
+      </Reveal>
+      <Pressable onPress={() => router.replace('/(auth)/login')} style={{ alignSelf: 'center', paddingVertical: 14 }} accessibilityRole="button">
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Já tenho conta  <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Entrar</Text></Text>
+      </Pressable>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, marginTop: 22 },
+  sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 22 },
+  t: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.3 },
+  s: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 2 },
+  item: { color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 13, marginLeft: 10, flex: 1 },
+});

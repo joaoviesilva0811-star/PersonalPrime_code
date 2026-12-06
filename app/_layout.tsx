@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -32,13 +32,14 @@ export default function RootLayout() {
   useEffect(() => { if (recuperando) router.replace('/(auth)/nova-senha'); }, [recuperando]);
 
   if (!loaded || loading) {
-    return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>;
+    return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   }
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade', animationDuration: 260, gestureEnabled: true }}>
+          <Stack.Screen name="boas-vindas" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="contrato" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="legal/index" options={{ animation: 'slide_from_bottom', animationDuration: 320 }} />
           <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_bottom', animationDuration: 320, presentation: 'card' }} />

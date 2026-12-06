@@ -3,7 +3,7 @@
  * As telas nunca falam direto com Supabase.
  */
 import type { Agendamento, Avaliacao, Cobranca, LatLng, LocalTipo, Mensagem, PersonalResumo } from '@/types';
-import { hasBackend, sb } from '@/lib/backend';
+import { hasBackend, linkAcompanhamento, sb } from '@/lib/backend';
 import { useAuth } from '@/store/authStore';
 import { useDemoStore } from '@/store/demoStore';
 import {
@@ -63,7 +63,7 @@ export const api = {
   // ───────────── catálogo ─────────────
   async listPersonals(): Promise<PersonalResumo[]> {
     if (!hasBackend) { await wait(); return demo().personals; }
-    const { data, error } = await sb().from('public_personal_trainers').select('*').limit(300);
+    const { data, error } = await sb().rpc('personais_publicos').select('*').limit(300);
     if (error) throw new Error(error.message);
     return (data ?? []).map((p: any) => ({ ...p, preco_hora: Number(p.preco_hora), latitude: Number(p.latitude), longitude: Number(p.longitude), rating: Number(p.rating ?? 0), total_avaliacoes: Number(p.total_avaliacoes ?? 0), galeria_urls: p.galeria_urls ?? [], especialidades: p.especialidades ?? [] }));
   },
@@ -75,7 +75,7 @@ export const api = {
 
   async listAvaliacoes(personalId: string): Promise<Avaliacao[]> {
     if (!hasBackend) return demo().avaliacoes.filter((a) => a.personal_id === personalId).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const { data, error } = await sb().from('avaliacoes_detalhe').select('*').eq('personal_id', personalId).order('created_at', { ascending: false });
+    const { data, error } = await sb().rpc('avaliacoes_do_personal', { p_personal: personalId }).select('*').order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []) as Avaliacao[];
   },
@@ -126,7 +126,7 @@ export const api = {
   async criarCobranca(ag: Agendamento): Promise<Cobranca> {
     if (!hasBackend) {
       await wait(500);
-      const code = `00020126580014BR.GOV.BCB.PIX0136demo-${ag.id}5204000053039865406${ag.valor.toFixed(2)}5802BR5913PERSONAL PRIME6009SAO PAULO62070503***6304ABCD`;
+      const code = `00020126580014BR.GOV.BCB.PIX0136pp-${ag.id}5204000053039865406${ag.valor.toFixed(2)}5802BR5913PERSONAL PRIME6009SAO PAULO62070503***6304ABCD`;
       return { codigoPix: code, expiraEm: ag.expira_em ?? expiracaoReserva().toISOString() };
     }
     const { data, error } = await sb().functions.invoke('criar-cobranca', {
@@ -143,14 +143,14 @@ export const api = {
     const a = demo().agendamentos.find((x) => x.id === id);
     if (a) {
       demo().patch((s) => ({
-        mensagens: { ...s.mensagens, [id]: [{ id: demo().novoId(), agendamento_id: id, autor_id: demo().personals.find((p) => p.id === a.personal_id)?.profile_id ?? 'x', texto: 'Pagamento confirmado! Qualquer dúvida é só chamar por aqui 💚', criado_em: new Date().toISOString() }] },
+        mensagens: { ...s.mensagens, [id]: [{ id: demo().novoId(), agendamento_id: id, autor_id: demo().personals.find((p) => p.id === a.personal_id)?.profile_id ?? 'x', texto: 'Pagamento confirmado! Qualquer dúvida é só chamar por aqui.', criado_em: new Date().toISOString() }] },
       }));
     }
   },
 
   async getAgendamento(id: string): Promise<Agendamento | null> {
     if (!hasBackend) return expirarPendentes(demo().agendamentos).find((a) => a.id === id) ?? null;
-    const { data, error } = await sb().from('agendamentos_detalhe').select('*').eq('id', id).maybeSingle();
+    const { data, error } = await sb().rpc('meus_agendamentos').select('*').eq('id', id).maybeSingle();
     if (error) throw new Error(error.message);
     return data ? normAg(data) : null;
   },
@@ -164,7 +164,7 @@ export const api = {
     }
     const col = u.role === 'aluno' ? 'aluno_id' : 'personal_id';
     const val = u.role === 'aluno' ? u.id : u.personalId;
-    const { data, error } = await sb().from('agendamentos_detalhe').select('*').eq(col, val as string).order('inicio');
+    const { data, error } = await sb().rpc('meus_agendamentos').select('*').eq(col, val as string).order('inicio');
     if (error) throw new Error(error.message);
     return (data ?? []).map(normAg);
   },
@@ -324,11 +324,11 @@ export const api = {
     if (!hasBackend) {
       const token = demo().novoId() + demo().novoId();
       demo().patch((s) => ({ compartilhamentos: [...s.compartilhamentos, { token, agendamento_id: a.id, expira_em: expira }] }));
-      return { url: `https://personalprime.app/s/${token}`, expiraEm: expira };
+      return { url: linkAcompanhamento(token.replace(/[^a-f0-9]/g, '').padEnd(32, '0').slice(0, 32)), expiraEm: expira };
     }
     const { data, error } = await sb().rpc('criar_compartilhamento', { p_agendamento: a.id });
     if (error) throw new Error(error.message);
-    return { url: `https://personalprime.app/s/${data as string}`, expiraEm: expira };
+    return { url: linkAcompanhamento(data as string), expiraEm: expira };
   },
 
   /** Posição do personal (mapa ao vivo). */
@@ -339,7 +339,7 @@ export const api = {
       demo().posicaoPersonal[a.id] = next;
       return next;
     }
-    const { data } = await sb().from('public_personal_trainers').select('latitude,longitude,sinal_verde_ativo').eq('id', a.personal_id).maybeSingle();
+    const { data } = await sb().rpc('personais_publicos').select('latitude,longitude,sinal_verde_ativo').eq('id', a.personal_id).maybeSingle();
     return data ? { latitude: Number(data.latitude), longitude: Number(data.longitude) } : null;
   },
 
@@ -357,9 +357,29 @@ export const api = {
     if (error) throw new Error(error.message);
   },
 
+  /** Perfil profissional do próprio personal, inclusive antes da validação do CREF. */
   async meuPersonal(): Promise<PersonalResumo | null> {
     const u = me();
-    return u.personalId ? api.getPersonal(u.personalId) : null;
+    if (!u.personalId) return null;
+    if (!hasBackend) { const p = await api.getPersonal(u.personalId); return p && { ...p, cref_validado: true }; }
+    const { data: r, error } = await sb()
+      .from('personal_trainers')
+      .select('id,profile_id,cref,cref_validado,especialidades,preco_hora,bio,galeria_urls,disponivel,mensagem_disponibilidade,latitude,longitude,bairro,sinal_verde_ativo,sinal_verde_local,sinal_verde_ate')
+      .eq('id', u.personalId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!r) return null;
+    const publico = r.cref_validado ? (await api.listPersonals()).find((x) => x.id === r.id) : undefined;
+    return {
+      id: r.id, profile_id: r.profile_id, nome: u.nome, avatar_url: u.avatar_url ?? '', cref: r.cref,
+      especialidades: r.especialidades ?? [], preco_hora: Number(r.preco_hora), bio: r.bio ?? '', galeria_urls: r.galeria_urls ?? [],
+      disponivel: r.disponivel, mensagem_disponibilidade: r.mensagem_disponibilidade ?? '',
+      latitude: Number(r.latitude), longitude: Number(r.longitude), bairro: r.bairro,
+      sinal_verde_ativo: r.sinal_verde_ativo && (!r.sinal_verde_ate || new Date(r.sinal_verde_ate) > new Date()),
+      sinal_verde_local: r.sinal_verde_local, sinal_verde_ate: r.sinal_verde_ate,
+      rating: publico?.rating ?? 0, total_avaliacoes: publico?.total_avaliacoes ?? 0,
+      cref_validado: r.cref_validado, no_catalogo: !!publico,
+    };
   },
 
   async dashboard(): Promise<DashboardMetrics> {

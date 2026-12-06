@@ -1,15 +1,16 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, Switch, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '@/components/ui/Screen';
 import { CountUp, GrowBar, Reveal } from '@/components/ui/Motion';
-import { Card, Empty, InlineAlert, SectionTitle, StarRating } from '@/components/ui/Common';
+import { Avatar, Card, Empty, InlineAlert, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { SinalVerdeSheet } from '@/components/personal/SinalVerdeSheet';
-import { colors, fonts, radius, shadow } from '@/theme/colors';
+import { accents, alpha, colors, fonts } from '@/theme/colors';
+import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Icon } from '@/components/ui/Icon';
 import { api, DashboardMetrics } from '@/lib/api';
 import { brl } from '@/lib/format';
 import { useAuth } from '@/store/authStore';
@@ -37,37 +38,68 @@ export default function Dashboard() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
-      <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26, marginBottom: 16 }}>Seu painel</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: -0.7 }}>Seu painel</Text>
+        </View>
+        <Avatar uri={user.avatar_url} nome={user.nome} size={46} />
+      </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
-        <LinearGradient colors={['#10301C', '#08180F']} style={[{ borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: 'rgba(62,207,110,0.3)' }, shadow]}>
-          <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 }}>Ganhos do mês (líquido · 85%)</Text>
-          <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 36, marginVertical: 4 }} />
-          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Bruto: {brl(m.brutoMes)} · Plataforma 15%: {brl(m.brutoMes - m.liquidoMes)}</Text>
-        </LinearGradient>
+        {p.cref_validado === false && (
+          <Tile cor="gold" onPress={() => router.push('/(personal)/(tabs)/minha-conta')} accessibilityLabel="CREF em análise" style={{ marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+              <AccentIcon name="award" cor="gold" size={44} />
+              <View style={{ flex: 1, marginLeft: 14 }}>
+                <Text style={{ color: accents.gold, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>CREF EM ANÁLISE</Text>
+                <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, lineHeight: 20, marginTop: 4 }}>Seu perfil aparece para os alunos assim que validarmos o registro {p.cref || 'informado'}.</Text>
+                <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Enquanto isso, deixe bio, fotos, modalidades e preço prontos em Minha conta.</Text>
+              </View>
+            </View>
+          </Tile>
+        )}
+        <Tile cor={p.sinal_verde_ativo ? 'lime' : 'sand'} onPress={() => setSheet(true)} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <AccentIcon name="radio" cor={p.sinal_verde_ativo ? 'lime' : 'sand'} size={48} solid={p.sinal_verde_ativo} />
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={{ color: p.sinal_verde_ativo ? accents.lime : colors.textSecondary, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
+              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 3 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
+            </View>
+            <Icon name="chevron-right" size={20} color={p.sinal_verde_ativo ? accents.lime : colors.textSecondary} />
+          </View>
+        </Tile>
+
+        <Tile cor="prime">
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ color: accents.prime, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>GANHOS DO MÊS</Text>
+            <AccentIcon name="wallet" cor="prime" size={34} />
+          </View>
+          <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Seu repasse (85%) de {brl(m.brutoMes)} em treinos pagos</Text>
+        </Tile>
 
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
-          <Card style={{ flex: 1 }}>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginBottom: 6 }}>Avaliação</Text>
-            <CountUp value={m.rating} format={(n) => n.toFixed(1)} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26 }} />
+          <Tile cor="gold" style={{ flex: 1 }}>
+            <AccentIcon name="star" cor="gold" size={34} />
+            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, marginTop: 10 }} />
             <StarRating value={m.rating} size={11} />
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} avaliações</Text>
-          </Card>
-          <Card style={{ flex: 1.3 }}>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginBottom: 8 }}>Treinos por semana</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 70, gap: 8 }}>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
+          </Tile>
+          <Tile cor="aqua" style={{ flex: 1.35 }}>
+            <Text style={{ color: accents.aqua, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, marginBottom: 8 }}>TREINOS / SEMANA</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 74, gap: 8 }}>
               {m.treinosPorSemana.map((n, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 11, marginBottom: 2 }}>{n}</Text>
-                  <GrowBar height={Math.max(4, (n / max) * 46)} delay={i * 120} color={i === 3 ? colors.primary : colors.primaryDark + '88'} />
+                  <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 11, marginBottom: 3 }}>{n}</Text>
+                  <GrowBar height={Math.max(4, (n / max) * 48)} delay={i * 120} color={i === 3 ? accents.aqua : alpha(accents.aqua, 0.35)} />
                 </View>
               ))}
             </View>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-              {['-3s', '-2s', '-1s', 'Atual'].map((l) => <Text key={l} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.regular, fontSize: 9 }}>{l}</Text>)}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 5 }}>
+              {['-3s', '-2s', '-1s', 'Atual'].map((l) => <Text key={l} style={{ flex: 1, textAlign: 'center', color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 9 }}>{l}</Text>)}
             </View>
-          </Card>
+          </Tile>
         </View>
 
         <SectionTitle>Disponibilidade</SectionTitle>
@@ -76,11 +108,7 @@ export default function Dashboard() {
             <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Disponível agora</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Aparece como disponível no catálogo.</Text></View>
             <Switch value={p.disponivel} onValueChange={toggleDisp} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#FFFFFF" />
           </View>
-          <Input label="Mensagem para os alunos" value={msg} onChangeText={setMsg} onEndEditing={() => api.atualizarPersonal({ mensagem_disponibilidade: msg }).catch(() => {})} placeholder="Ex.: Aceito alunos agora!" />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Sinal Verde {p.sinal_verde_ativo ? '· ativo' : ''}</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{p.sinal_verde_ativo ? `Ativo em ${p.sinal_verde_local}` : 'Indique que está num local pronto para treinar.'}</Text></View>
-            <Button title={p.sinal_verde_ativo ? 'Editar' : 'Ativar'} small variant="secondary" onPress={() => setSheet(true)} />
-          </View>
+          <Input label="Mensagem para os alunos" value={msg} onChangeText={setMsg} onEndEditing={() => api.atualizarPersonal({ mensagem_disponibilidade: msg }).catch(() => {})} placeholder="Recado curto que aparece no seu perfil" />
         </Card>
 
         <SectionTitle>Treinos de hoje</SectionTitle>
