@@ -13,7 +13,7 @@ export const PersonalCard = React.memo(PersonalCardImpl);
 function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: number; onPress: () => void }) {
   return (
     <Tap onPress={onPress} scaleTo={0.975} style={styles.card} accessibilityRole="button" accessibilityLabel={`Ver perfil de ${p.nome}`}>
-      <LinearGradient colors={['#0E3A0B', '#061A05']} style={styles.cover} />
+      <LinearGradient colors={['#10301C', '#08180F']} style={styles.cover} />
       {p.galeria_urls[0] ? <Image source={{ uri: p.galeria_urls[0] }} style={styles.cover} contentFit="cover" transition={300} cachePolicy="memory-disk" />  : null}
       <View style={styles.coverFade} />
       <View style={styles.topBadges}>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   preco: { color: colors.primary, fontFamily: fonts.bold, fontSize: 18, marginTop: 28 },
   hora: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  tag: { backgroundColor: 'rgba(61,255,46,0.1)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  tag: { backgroundColor: 'rgba(62,207,110,0.1)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   tagTxt: { color: colors.primary, fontFamily: fonts.medium, fontSize: 11 },
   local: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 6 },
 });

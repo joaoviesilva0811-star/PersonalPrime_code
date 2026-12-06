@@ -25,7 +25,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
     onPress?.();
   };
   const h = small ? 42 : 54;
-  const txtColor = variant === 'primary' ? '#021402' : variant === 'danger' ? colors.error : variant === 'secondary' ? colors.primary : colors.textSecondary;
+  const txtColor = variant === 'primary' ? '#04120A' : variant === 'danger' ? colors.error : variant === 'secondary' ? colors.primary : colors.textSecondary;
   const content = loading ? (
     <ActivityIndicator color={txtColor} />
   ) : (
@@ -55,7 +55,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 
 const styles = StyleSheet.create({
   base: { borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  outline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'rgba(61,255,46,0.06)' },
+  outline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'rgba(62,207,110,0.06)' },
   danger: { borderWidth: 1.5, borderColor: colors.error, backgroundColor: 'rgba(255,68,68,0.08)' },
   row: { flexDirection: 'row', alignItems: 'center' },
   txt: { fontFamily: fonts.bold, letterSpacing: 0.3 },

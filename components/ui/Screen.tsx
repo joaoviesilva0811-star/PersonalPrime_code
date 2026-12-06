@@ -8,8 +8,8 @@ import { colors } from '@/theme/colors';
 export function GlowBackdrop() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={['rgba(61,255,46,0.13)', 'rgba(61,255,46,0)']} style={styles.glowTop} />
-      <LinearGradient colors={['rgba(0,192,96,0)', 'rgba(0,192,96,0.07)']} style={styles.glowBottom} />
+      <LinearGradient colors={['rgba(62,207,110,0.13)', 'rgba(62,207,110,0)']} style={styles.glowTop} />
+      <LinearGradient colors={['rgba(39,165,88,0)', 'rgba(39,165,88,0.07)']} style={styles.glowBottom} />
     </View>
   );
 }

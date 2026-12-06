@@ -6,7 +6,7 @@ export const darkMapStyle = [
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
   { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#112218' }] },
   { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1c1f1d' }] },
-  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#0A0E0A' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#0B0F0D' }] },
   { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#2a2e2b' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
   { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#08140e' }] },

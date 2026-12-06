@@ -10,7 +10,7 @@ import { colors, fonts } from '@/theme/colors';
 function Opcao({ icon, titulo, texto, onPress }: { icon: keyof typeof Feather.glyphMap; titulo: string; texto: string; onPress: () => void }) {
   return (
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-      <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(61,255,46,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
+      <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(62,207,110,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
         <Feather name={icon} size={24} color={colors.primary} />
       </View>
       <View style={{ flex: 1 }}>

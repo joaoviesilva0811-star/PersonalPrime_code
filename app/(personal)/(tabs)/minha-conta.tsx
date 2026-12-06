@@ -69,7 +69,7 @@ export default function MinhaConta() {
       <View style={{ alignItems: 'center', marginVertical: 8 }}>
         <Pressable onPress={() => escolher('avatar')} accessibilityLabel="Trocar foto de perfil">
           <Avatar uri={user.avatar_url} nome={user.nome} size={100} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Feather name="camera" size={15} color="#021402" /></View>
+          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Feather name="camera" size={15} color="#04120A" /></View>
         </Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13 }}>{user.email}</Text>

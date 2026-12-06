@@ -112,7 +112,7 @@ export default function Agendar() {
         <SectionTitle>Onde será o treino?</SectionTitle>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {LOCAIS.map((l) => (
-            <Pressable key={l.tipo} onPress={() => setLocal(l.tipo)} style={{ width: '47.5%', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: local === l.tipo ? colors.primary : colors.border, backgroundColor: local === l.tipo ? 'rgba(61,255,46,0.08)' : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
+            <Pressable key={l.tipo} onPress={() => setLocal(l.tipo)} style={{ width: '47.5%', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: local === l.tipo ? colors.primary : colors.border, backgroundColor: local === l.tipo ? 'rgba(62,207,110,0.08)' : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
               <Feather name={l.icon} size={18} color={local === l.tipo ? colors.primary : colors.textSecondary} />
               <Text style={{ color: local === l.tipo ? colors.primary : colors.textPrimary, fontFamily: fonts.semi, marginLeft: 10 }}>{l.label}</Text>
             </Pressable>

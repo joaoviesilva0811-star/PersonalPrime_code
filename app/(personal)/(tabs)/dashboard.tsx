@@ -41,7 +41,7 @@ export default function Dashboard() {
       <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26, marginBottom: 16 }}>Seu painel</Text>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
-        <LinearGradient colors={['#0E3A0B', '#061A05']} style={[{ borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: 'rgba(61,255,46,0.3)' }, shadow]}>
+        <LinearGradient colors={['#10301C', '#08180F']} style={[{ borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: 'rgba(62,207,110,0.3)' }, shadow]}>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 }}>GANHOS DO MÊS (líquido · 85%)</Text>
           <CountUp value={m.liquidoMes} format={brl} style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 36, marginVertical: 4 }} />
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Bruto: {brl(m.brutoMes)} · Plataforma 15%: {brl(m.brutoMes - m.liquidoMes)}</Text>

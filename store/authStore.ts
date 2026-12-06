@@ -24,6 +24,8 @@ interface AuthState {
   user: AppUser | null;
   session: Session | null;
   loading: boolean;
+  recuperando: boolean;
+  atualizarSenha: (nova: string) => Promise<void>;
   init: () => Promise<void>;
   /** Retorna false quando o projeto exige confirmar o e-mail antes de ter sessão. */
   signUp: (d: SignUpData) => Promise<boolean>;
@@ -57,6 +59,7 @@ export const useAuth = create<AuthState>((set, get) => ({
   user: null,
   session: null,
   loading: true,
+  recuperando: false,
 
   init: async () => {
     if (!hasBackend || !supabase) return set({ loading: false });
@@ -67,7 +70,8 @@ export const useAuth = create<AuthState>((set, get) => ({
       /* sessão inválida: segue deslogado */
     }
     set({ loading: false });
-    supabase.auth.onAuthStateChange(async (_e, session) => {
+    supabase.auth.onAuthStateChange(async (e, session) => {
+      if (e === 'PASSWORD_RECOVERY') { set({ recuperando: true }); }
       if (!session) return set({ session: null, user: null });
       try {
         set({ session, user: await carregarUsuario(session) });
@@ -132,6 +136,13 @@ export const useAuth = create<AuthState>((set, get) => ({
       if (error) throw new Error(error.message);
     }
     set({ user: { ...u, ...d } });
+  },
+
+  atualizarSenha: async (nova) => {
+    if (!hasBackend) return;
+    const { error } = await sb().auth.updateUser({ password: nova });
+    if (error) throw new Error(traduzErro(error.message));
+    set({ recuperando: false });
   },
 
   recuperarSenha: async (email) => {

@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
@@ -16,9 +16,12 @@ export default function RootLayout() {
   const [loaded] = useFonts({ Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold });
   const init = useAuth((s) => s.init);
   const loading = useAuth((s) => s.loading);
+  const recuperando = useAuth((s) => s.recuperando);
 
   useEffect(() => { init(); }, [init]);
   useEffect(() => { if (loaded && !loading) SplashScreen.hideAsync().catch(() => {}); }, [loaded, loading]);
+
+  useEffect(() => { if (recuperando) router.replace('/(auth)/nova-senha'); }, [recuperando]);
 
   if (!loaded || loading) {
     return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>;

@@ -56,7 +56,7 @@ export default function Busca() {
           <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome ou especialidade" placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, paddingVertical: 14, marginLeft: 10 }} accessibilityLabel="Buscar personal" />
         </View>
         <Pressable onPress={() => setSheet(true)} style={{ width: 52, borderRadius: radius.md, backgroundColor: ativos ? colors.primary : colors.surface, borderWidth: 1.5, borderColor: ativos ? colors.primary : colors.border, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Abrir filtros">
-          <Feather name="sliders" size={20} color={ativos ? '#021402' : colors.primary} />
+          <Feather name="sliders" size={20} color={ativos ? '#04120A' : colors.primary} />
         </Pressable>
       </View>
 
