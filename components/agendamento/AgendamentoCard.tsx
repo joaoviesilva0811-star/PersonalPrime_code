@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Avatar, Card, StatusBadge, STATUS_INFO } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { brl, dataHora, hhmm } from '@/lib/format';
@@ -24,7 +24,7 @@ export function AgendamentoCard({ a, onPress }: { a: Agendamento; onPress: () =>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
         <StatusBadge status={a.status} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Feather name="map-pin" size={12} color={colors.textSecondary} />
+          <Icon name="map-pin" size={12} color={colors.textSecondary} />
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 4, maxWidth: 170 }} numberOfLines={1}>{a.local_nome}</Text>
         </View>
       </View>

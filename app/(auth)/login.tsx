@@ -55,7 +55,7 @@ export default function Login() {
         <Link href="/(auth)/cadastro"><Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Criar conta</Text></Link>
       </View>
 
-      {(!hasBackend || __DEV__) && <Reveal i={4} style={{ marginTop: 30, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.border }}>
+      {!hasBackend && <Reveal i={4} style={{ marginTop: 30, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.border }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, textAlign: 'center', marginBottom: 12, letterSpacing: 1 }}>EXPLORAR SEM CADASTRO (DEV)</Text>
         <Button title="Entrar como Aluno (Demo)" variant="secondary" icon="user" onPress={() => demo('aluno')} style={{ marginBottom: 10 }} />
         <Button title="Entrar como Personal (Demo)" variant="secondary" icon="award" onPress={() => demo('personal')} />

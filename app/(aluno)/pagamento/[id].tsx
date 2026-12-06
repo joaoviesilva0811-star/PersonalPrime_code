@@ -95,7 +95,7 @@ export default function Pagamento() {
             <View style={{ backgroundColor: '#fff', padding: 14, borderRadius: radius.md }}><QRCode value={cob.codigoPix} size={190} /></View>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, textAlign: 'center', marginTop: 14 }}>Abra o app do seu banco → Pix → Ler QR Code{'\n'}ou use o Pix copia e cola:</Text>
             <Text numberOfLines={2} style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginVertical: 10, textAlign: 'center' }}>{cob.codigoPix}</Text>
-            <Button title={copiado ? 'Código copiado ✓' : 'Copiar código Pix'} icon="copy" variant="secondary" style={{ alignSelf: 'stretch' }}
+            <Button title={copiado ? 'Código copiado' : 'Copiar código Pix'} icon="copy" variant="secondary" style={{ alignSelf: 'stretch' }}
               onPress={async () => { await Clipboard.setStringAsync(cob.codigoPix); setCopiado(true); setTimeout(() => setCopiado(false), 2500); }} />
           </>
         ) : <ActivityIndicator color={colors.primary} style={{ margin: 40 }} />}

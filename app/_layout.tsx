@@ -30,7 +30,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade_from_bottom' }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade', animationDuration: 260, gestureEnabled: true }}>
+          <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_bottom', animationDuration: 320, presentation: 'card' }} />
+          <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />
+          <Stack.Screen name="treino/[id]" options={{ animation: 'slide_from_bottom', animationDuration: 340 }} />
+        </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

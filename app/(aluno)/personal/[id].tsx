@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Image } from 'expo-image';
 import { Reveal } from '@/components/ui/Motion';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, Empty, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -39,7 +39,7 @@ export default function PersonalPerfil() {
         <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330, backgroundColor: colors.surfaceAlt }} contentFit="cover" transition={400} />
         <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(11,13,12,0.35)' } as any} />
         <Pressable onPress={() => router.back()} style={{ position: 'absolute', top: 54, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(11,13,12,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Voltar">
-          <Feather name="arrow-left" size={22} color="#fff" />
+          <Icon name="arrow-left" size={22} color="#fff" />
         </Pressable>
       </View>
 
@@ -78,7 +78,7 @@ export default function PersonalPerfil() {
 
         <SectionTitle>Região de atuação</SectionTitle>
         <MiniMap latitude={p.latitude} longitude={p.longitude} />
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>📍 {p.bairro}{p.sinal_verde_local ? ` · agora em ${p.sinal_verde_local}` : ''}</Text>
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>{p.bairro}{p.sinal_verde_local ? ` · agora em ${p.sinal_verde_local}` : ''}</Text>
 
         <SectionTitle>{`Avaliações (${p.total_avaliacoes})`}</SectionTitle>
         {avs.length === 0 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular }}>Ainda sem avaliações.</Text> : avs.map((a, i) => (

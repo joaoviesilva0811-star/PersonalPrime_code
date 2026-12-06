@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { colors, fonts, radius } from '@/theme/colors';
 
 interface Props extends TextInputProps {
   label: string;
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: IconName;
   error?: string | null;
 }
 
@@ -15,7 +15,7 @@ export function Input({ label, icon, error, style, ...rest }: Props) {
     <View style={{ marginBottom: 14 }}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.box, focus && styles.focus, !!error && styles.err]}>
-        {icon && <Feather name={icon} size={18} color={focus ? colors.primary : colors.textSecondary} style={{ marginRight: 10 }} />}
+        {icon && <Icon name={icon} size={18} color={focus ? colors.primary : colors.textSecondary} style={{ marginRight: 10 }} />}
         <TextInput
           {...rest}
           placeholderTextColor={colors.textMuted}

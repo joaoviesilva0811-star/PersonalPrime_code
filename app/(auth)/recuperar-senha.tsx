@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -25,7 +25,7 @@ export default function RecuperarSenha() {
   };
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
       <Title sub="Enviaremos um link para você criar uma nova senha.">Recuperar senha</Title>
       {ok && <InlineAlert kind="success">Se o e-mail existir, o link já está a caminho. Confira também o spam.</InlineAlert>}
       {!!erro && <InlineAlert>{erro}</InlineAlert>}

@@ -35,8 +35,7 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "CAMERA",
-        "SEND_SMS"
+        "CAMERA"
       ]
     },
     "plugins": [

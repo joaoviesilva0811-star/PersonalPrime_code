@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Motion';
 import { Card, Empty, Title } from '@/components/ui/Common';
@@ -37,9 +37,9 @@ export default function Agenda() {
       <Title sub="Toque em um dia para ver os treinos.">Minha agenda</Title>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} hitSlop={12} accessibilityLabel="Mês anterior"><Feather name="chevron-left" size={24} color={colors.primary} /></Pressable>
+          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} hitSlop={12} accessibilityLabel="Mês anterior"><Icon name="chevron-left" size={24} color={colors.primary} /></Pressable>
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 }}>{MESES_LONGOS[mes.getMonth()]} {mes.getFullYear()}</Text>
-          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} hitSlop={12} accessibilityLabel="Próximo mês"><Feather name="chevron-right" size={24} color={colors.primary} /></Pressable>
+          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} hitSlop={12} accessibilityLabel="Próximo mês"><Icon name="chevron-right" size={24} color={colors.primary} /></Pressable>
         </View>
         <View style={{ flexDirection: 'row' }}>{DOW.map((d, i) => <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.semi, fontSize: 11, marginBottom: 6 }}>{d}</Text>)}</View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>

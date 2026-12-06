@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PulseDot, Tap } from '@/components/ui/Motion';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { colors, fonts, radius } from '@/theme/colors';
 import { Avatar, Badge, StarRating } from '@/components/ui/Common';
 import { brl, km } from '@/lib/format';
@@ -38,7 +38,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
           ))}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-          <Feather name="map-pin" size={13} color={colors.textSecondary} />
+          <Icon name="map-pin" size={13} color={colors.textSecondary} />
           <Text style={styles.local}>{p.bairro}{distM !== undefined ? ` · ${km(distM)}` : ''}</Text>
         </View>
       </View>

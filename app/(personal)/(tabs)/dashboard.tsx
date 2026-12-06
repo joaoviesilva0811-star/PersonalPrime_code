@@ -37,7 +37,7 @@ export default function Dashboard() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]} 💪</Text>
+      <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
       <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26, marginBottom: 16 }}>Seu painel</Text>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
@@ -78,7 +78,7 @@ export default function Dashboard() {
           </View>
           <Input label="Mensagem para os alunos" value={msg} onChangeText={setMsg} onEndEditing={() => api.atualizarPersonal({ mensagem_disponibilidade: msg }).catch(() => {})} placeholder="Ex.: Aceito alunos agora!" />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Sinal Verde {p.sinal_verde_ativo ? '🟢' : ''}</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{p.sinal_verde_ativo ? `Ativo em ${p.sinal_verde_local}` : 'Indique que está num local pronto para treinar.'}</Text></View>
+            <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Sinal Verde {p.sinal_verde_ativo ? '· ativo' : ''}</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{p.sinal_verde_ativo ? `Ativo em ${p.sinal_verde_local}` : 'Indique que está num local pronto para treinar.'}</Text></View>
             <Button title={p.sinal_verde_ativo ? 'Editar' : 'Ativar'} small variant="secondary" onPress={() => setSheet(true)} />
           </View>
         </Card>

@@ -257,7 +257,7 @@ export const api = {
       const ag = demo().agendamentos.find((x) => x.id === agId);
       setTimeout(() => {
         const autor = u.role === 'aluno' ? (demo().personals.find((p) => p.id === ag?.personal_id)?.profile_id ?? 'x') : (ag?.aluno_id ?? 'x');
-        const r: Mensagem = { id: demo().novoId(), agendamento_id: agId, autor_id: autor, texto: 'Combinado! Te vejo lá 👊', criado_em: new Date().toISOString() };
+        const r: Mensagem = { id: demo().novoId(), agendamento_id: agId, autor_id: autor, texto: 'Combinado! Te vejo lá', criado_em: new Date().toISOString() };
         demo().patch((s) => ({ mensagens: { ...s.mensagens, [agId]: [...(s.mensagens[agId] ?? []), r] } }));
       }, 1600);
       return;

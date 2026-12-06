@@ -38,12 +38,12 @@ function seed(): { agendamentos: Agendamento[]; avaliacoes: Avaliacao[]; mensage
     { id: 'r1', aluno_id: 'x1', aluno_nome: 'Ana Beatriz', personal_id: 'p1', agendamento_id: 'x', nota: 5, comentario: 'Treino excelente, muito atencioso com a técnica!', created_at: at(-12, 9) },
     { id: 'r2', aluno_id: 'x2', aluno_nome: 'Pedro H.', personal_id: 'p1', agendamento_id: 'y', nota: 5, comentario: 'Mudou minha forma de treinar. Recomendo.', created_at: at(-20, 9) },
     { id: 'r3', aluno_id: 'x3', aluno_nome: 'Marcos V.', personal_id: 'p1', agendamento_id: 'z', nota: 4, comentario: 'Ótimo profissional, pontual.', created_at: at(-30, 9) },
-    { id: 'r4', aluno_id: 'x4', aluno_nome: 'Fernanda L.', personal_id: 'p2', agendamento_id: 'w', nota: 5, comentario: 'Aula de yoga super acolhedora 🧘‍♀️', created_at: at(-9, 9) },
+    { id: 'r4', aluno_id: 'x4', aluno_nome: 'Fernanda L.', personal_id: 'p2', agendamento_id: 'w', nota: 5, comentario: 'Aula de yoga super acolhedora', created_at: at(-9, 9) },
     { id: 'r5', aluno_id: DEMO_ALUNO.id, aluno_nome: DEMO_ALUNO.nome, personal_id: 'p4', agendamento_id: 'a3', nota: 5, comentario: 'Corrida incrível!', created_at: at(-7, 9) },
   ];
   const mensagens: Record<string, Mensagem[]> = {
     a1: [
-      { id: 'm1', agendamento_id: 'a1', autor_id: 'u-p1', texto: 'Fala, Lucas! Amanhã às 7h vamos de peito e tríceps. Traga uma toalha 😉', criado_em: at(0, 8) },
+      { id: 'm1', agendamento_id: 'a1', autor_id: 'u-p1', texto: 'Fala, Lucas! Amanhã às 7h vamos de peito e tríceps. Traga uma toalha', criado_em: at(0, 8) },
     ],
   };
   return { agendamentos: [a1, a2, a3, a4], avaliacoes, mensagens };

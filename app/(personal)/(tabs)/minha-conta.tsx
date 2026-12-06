@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, InlineAlert, SectionTitle, TagInput } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -69,7 +69,7 @@ export default function MinhaConta() {
       <View style={{ alignItems: 'center', marginVertical: 8 }}>
         <Pressable onPress={() => escolher('avatar')} accessibilityLabel="Trocar foto de perfil">
           <Avatar uri={user.avatar_url} nome={user.nome} size={100} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Feather name="camera" size={15} color="#04120A" /></View>
+          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={15} color="#04120A" /></View>
         </Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13 }}>{user.email}</Text>
@@ -82,10 +82,10 @@ export default function MinhaConta() {
         {galeria.map((u, i) => (
           <View key={u + i}>
             <Image source={{ uri: u }} style={{ width: 120, height: 120, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt }} />
-            <Pressable onPress={async () => { const g = galeria.filter((_, j) => j !== i); setGaleria(g); await api.atualizarPersonal({ galeria_urls: g }); }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remover foto"><Feather name="trash-2" size={13} color={colors.error} /></Pressable>
+            <Pressable onPress={async () => { const g = galeria.filter((_, j) => j !== i); setGaleria(g); await api.atualizarPersonal({ galeria_urls: g }); }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remover foto"><Icon name="trash-2" size={13} color={colors.error} /></Pressable>
           </View>
         ))}
-        <Pressable onPress={() => escolher('galeria')} style={{ width: 120, height: 120, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Adicionar foto"><Feather name="plus" size={26} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => escolher('galeria')} style={{ width: 120, height: 120, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Adicionar foto"><Icon name="plus" size={26} color={colors.primary} /></Pressable>
       </ScrollView>
 
       <SectionTitle>Perfil profissional</SectionTitle>

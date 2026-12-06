@@ -4,7 +4,7 @@ import MapView, { Marker } from '@/lib/maps';
 import * as Location from 'expo-location';
 import * as SMS from 'expo-sms';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Card, Empty, InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -72,7 +72,7 @@ export default function Treino() {
     if (user.telefone_emergencia && (await SMS.isAvailableAsync())) {
       const dest = user.telefone_emergencia.replace(/\D/g, '');
       const loc = p ? linkMapa(p) : 'localização indisponível';
-      await SMS.sendSMSAsync([dest], `🚨 SOS Personal Prime: ${user.nome} acionou emergência durante um treino. Localização: ${loc}`);
+      await SMS.sendSMSAsync([dest], `SOS Personal Prime: ${user.nome} acionou emergência durante um treino. Localização: ${loc}`);
     }
   };
 
@@ -84,7 +84,7 @@ export default function Treino() {
       setVerde(true);
       setAviso({ k: 'success', t: `Sinal Verde ativo! Link válido até ${hhmm(expiraEm)}.` });
       if (user.telefone_emergencia && (await SMS.isAvailableAsync())) {
-        await SMS.sendSMSAsync([user.telefone_emergencia.replace(/\D/g, '')], `🟢 ${user.nome} está treinando e compartilhou a localização ao vivo: ${url}`);
+        await SMS.sendSMSAsync([user.telefone_emergencia.replace(/\D/g, '')], `${user.nome} está treinando e compartilhou a localização ao vivo: ${url}`);
       }
     } catch (e: any) { setAviso({ k: 'error', t: e.message }); }
   };
@@ -96,7 +96,7 @@ export default function Treino() {
   return (
     <Screen scroll>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginLeft: 14, flex: 1 }}>Central de segurança</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(62,207,110,0.12)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 }} /><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 11 }}>AO VIVO</Text>
@@ -121,7 +121,7 @@ export default function Treino() {
 
       <View style={{ gap: 10 }}>
         <Card onPress={alternarVerde} style={{ flexDirection: 'row', alignItems: 'center', borderColor: verde ? colors.primary : colors.border }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : 'rgba(62,207,110,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Feather name="radio" size={22} color={verde ? '#04120A' : colors.primary} /></View>
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : 'rgba(62,207,110,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? '#04120A' : colors.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 }}>Sinal Verde {verde ? 'ativo' : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>
@@ -133,7 +133,7 @@ export default function Treino() {
 
       <ReportSheet visible={report} onClose={() => setReport(false)} onSubmit={async (m, d) => { await api.denunciar(a, m, d); setReport(false); setAviso({ k: 'success', t: 'Denúncia enviada. Nossa equipe vai analisar com prioridade.' }); }} />
 
-      <Sheet visible={sosSheet} onClose={() => setSosSheet(false)} title="🚨 SOS acionado">
+      <Sheet visible={sosSheet} onClose={() => setSosSheet(false)} title="SOS acionado">
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginBottom: 16 }}>
           {user.telefone_emergencia ? `Avisamos ${user.nome_emergencia || 'seu contato de emergência'} com sua localização.` : 'Você não tem contato de emergência cadastrado.'} Se estiver em perigo, ligue agora:
         </Text>

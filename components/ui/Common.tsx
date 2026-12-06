@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import * as Haptics from 'expo-haptics';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -45,10 +45,10 @@ export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: st
   return <Image source={{ uri }} style={[s, { backgroundColor: colors.surfaceAlt }]} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={() => setErro(true)} />;
 }
 
-export function Badge({ label, color = colors.primary, icon }: { label: string; color?: string; icon?: keyof typeof Feather.glyphMap }) {
+export function Badge({ label, color = colors.primary, icon }: { label: string; color?: string; icon?: IconName }) {
   return (
     <View style={[styles.badge, { backgroundColor: color + '22', borderColor: color + '55' }]}>
-      {icon && <Feather name={icon} size={11} color={color} style={{ marginRight: 4 }} />}
+      {icon && <Icon name={icon} size={11} color={color} style={{ marginRight: 4 }} />}
       <Text style={[styles.badgeTxt, { color }]}>{label}</Text>
     </View>
   );
@@ -84,7 +84,14 @@ export function StarRating({ value, size = 14, count }: { value: number; size?: 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Ionicons key={i} name={value >= i ? 'star' : value >= i - 0.5 ? 'star-half' : 'star-outline'} size={size} color={colors.warning} />
+        <View key={i} style={{ width: size, height: size }}>
+          <Icon name="star" size={size} color={colors.textMuted} strokeWidth={1.6} />
+          {value >= i - 0.5 && (
+            <View style={{ position: 'absolute', left: 0, top: 0, height: size, width: value >= i ? size : size / 2, overflow: 'hidden' }}>
+              <Icon name="star" size={size} color={colors.warning} fill strokeWidth={1.6} />
+            </View>
+          )}
+        </View>
       ))}
       <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: size - 1, marginLeft: 6 }}>{value.toFixed(1)}</Text>
       {count !== undefined && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: size - 2, marginLeft: 4 }}>({count})</Text>}
@@ -111,7 +118,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
   return (
     <View onLayout={(e: LayoutChangeEvent) => { w.current = e.nativeEvent.layout.width; }} {...pan.panHandlers} style={{ flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' }} accessibilityRole="adjustable" accessibilityLabel={`Nota ${value} de 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Ionicons key={i} name={value >= i ? 'star' : 'star-outline'} size={46} color={value >= i ? colors.warning : colors.textMuted} pointerEvents="none" />
+        <View key={i} pointerEvents="none"><Icon name="star" size={46} color={value >= i ? colors.warning : colors.textMuted} fill={value >= i} strokeWidth={1.6} /></View>
       ))}
     </View>
   );
@@ -122,16 +129,16 @@ export function InlineAlert({ kind = 'error', children }: { kind?: 'error' | 'su
   const icon = kind === 'error' ? 'alert-circle' : kind === 'success' ? 'check-circle' : kind === 'info' ? 'info' : 'alert-triangle';
   return (
     <View style={[styles.alert, { backgroundColor: c + '14', borderColor: c + '55' }]} accessibilityRole="alert">
-      <Feather name={icon} size={18} color={c} style={{ marginRight: 10, marginTop: 1 }} />
+      <Icon name={icon} size={18} color={c} style={{ marginRight: 10, marginTop: 1 }} />
       <Text style={{ color: c, fontFamily: fonts.medium, fontSize: 13, flex: 1, lineHeight: 19 }}>{children}</Text>
     </View>
   );
 }
 
-export function Empty({ icon = 'activity', title, text }: { icon?: keyof typeof Feather.glyphMap; title: string; text?: string }) {
+export function Empty({ icon = 'prime', title, text }: { icon?: IconName; title: string; text?: string }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}>
-      <View style={styles.emptyIcon}><Feather name={icon} size={30} color={colors.primary} /></View>
+      <View style={styles.emptyIcon}><Icon name={icon} size={30} color={colors.primary} /></View>
       <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
       {!!text && <Text style={[styles.sub, { textAlign: 'center', marginTop: 6 }]}>{text}</Text>}
     </View>
@@ -146,7 +153,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
         <View style={styles.grabber} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <Text style={styles.h2}>{title}</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Fechar"><Feather name="x" size={22} color={colors.textSecondary} /></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Fechar"><Icon name="x" size={22} color={colors.textSecondary} /></Pressable>
         </View>
         {children}
       </View>
@@ -179,7 +186,7 @@ export function PasswordStrengthMeter({ senha }: { senha: string }) {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {req.map(([l, ok]) => (
-          <Text key={l} style={{ color: ok ? colors.primary : colors.textMuted, fontFamily: fonts.medium, fontSize: 11 }}>{ok ? '✓' : '○'} {l}</Text>
+          <Text key={l} style={{ color: ok ? colors.primary : colors.textMuted, fontFamily: fonts.medium, fontSize: 11 }}>{ok ? '+' : '-'} {l}</Text>
         ))}
         {!!txt && <Text style={{ color: cor, fontFamily: fonts.bold, fontSize: 11 }}>{txt}</Text>}
       </View>
@@ -216,13 +223,13 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
         {tags.map((t) => (
           <Pressable key={t} onPress={() => onChange(tags.filter((x) => x !== t))} style={[styles.chip, styles.chipOn, { flexDirection: 'row', alignItems: 'center' }]}>
             <Text style={[styles.chipTxt, { color: '#04120A' }]}>{t}</Text>
-            <Feather name="x" size={12} color="#04120A" style={{ marginLeft: 6 }} />
+            <Icon name="x" size={12} color="#04120A" style={{ marginLeft: 6 }} />
           </Pressable>
         ))}
       </View>
       <View style={styles.tagBox}>
         <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={() => add(txt)} placeholder="Adicionar e tocar em OK" placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, paddingVertical: 12 }} returnKeyType="done" />
-        <Pressable onPress={() => add(txt)} hitSlop={10}><Feather name="plus-circle" size={22} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => add(txt)} hitSlop={10}><Icon name="plus-circle" size={22} color={colors.primary} /></Pressable>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
         {sugestoes.filter((s) => !tags.includes(s)).slice(0, 6).map((s) => <Chip key={s} label={`+ ${s}`} onPress={() => add(s)} />)}
@@ -234,16 +241,16 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
 export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: React.ReactNode }) {
   return (
     <Pressable onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }} accessibilityRole="checkbox" accessibilityState={{ checked }}>
-      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Feather name="check" size={14} color="#04120A" />}</View>
+      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Icon name="check" size={14} color="#04120A" />}</View>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 }}>{label}</Text>
     </Pressable>
   );
 }
 
-export function Row({ icon, label, value, color }: { icon: keyof typeof Feather.glyphMap; label: string; value: string; color?: string }) {
+export function Row({ icon, label, value, color }: { icon: IconName; label: string; value: string; color?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 }}>
-      <View style={styles.rowIcon}><Feather name={icon} size={16} color={colors.primary} /></View>
+      <View style={styles.rowIcon}><Icon name={icon} size={16} color={colors.primary} /></View>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 }}>{label}</Text>
       <Text style={{ color: color ?? colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>{value}</Text>
     </View>

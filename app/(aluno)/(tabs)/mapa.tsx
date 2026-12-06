@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from '@/lib/maps';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts, radius } from '@/theme/colors';
 import { darkMapStyle } from '@/components/mapa/darkMapStyle';
@@ -31,6 +31,7 @@ export default function Mapa() {
         customMapStyle={darkMapStyle}
         initialRegion={{ ...referencia, latitudeDelta: 0.09, longitudeDelta: 0.09 }}
         showsUserLocation
+        userInterfaceStyle="dark"
         showsMyLocationButton={false}
         onPress={() => setSel(null)}
       >
@@ -44,9 +45,9 @@ export default function Mapa() {
       </MapView>
 
       <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.top}>
-        <View style={styles.titleBox}><Feather name="map-pin" size={16} color={colors.primary} /><Text style={styles.titleTxt}>{lista.length} personals na região</Text></View>
+        <View style={styles.titleBox}><Icon name="map-pin" size={16} color={colors.primary} /><Text style={styles.titleTxt}>{lista.length} personals na região</Text></View>
         <Pressable style={styles.locBtn} accessibilityLabel="Centralizar na minha posição" onPress={async () => { const p = pos ?? (await atualizar()); if (p) ref.current?.animateToRegion({ ...p, latitudeDelta: 0.03, longitudeDelta: 0.03 }, 500); }}>
-          <Feather name="crosshair" size={20} color={colors.primary} />
+          <Icon name="crosshair" size={20} color={colors.primary} />
         </Pressable>
       </SafeAreaView>
 

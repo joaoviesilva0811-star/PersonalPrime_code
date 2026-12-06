@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -57,7 +57,7 @@ export default function CadastroAluno() {
 
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
       <Title sub="Leva menos de um minuto. Depois é só escolher seu personal.">Criar conta de aluno</Title>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Input label="Nome completo" icon="user" value={f.nome} onChangeText={up('nome')} autoCapitalize="words" />

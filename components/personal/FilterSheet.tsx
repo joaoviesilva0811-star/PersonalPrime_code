@@ -44,7 +44,7 @@ export function FilterSheet({ visible, onClose, filtros, onChange }: { visible: 
       </View>
       <Stepper label="Preço máximo" value={filtros.precoMax} fmt={brl} step={20} min={40} max={400} onChange={(v) => set('precoMax', v)} />
       <Stepper label="Distância máxima" value={filtros.distanciaMaxKm} fmt={(v) => `${v} km`} step={5} min={5} max={100} onChange={(v) => set('distanciaMaxKm', v)} />
-      <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${v.toFixed(1)} ★`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
+      <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${v.toFixed(1)}+ estrelas`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Apenas disponíveis agora</Text>
         <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} trackColor={{ true: colors.primaryDark, false: colors.border }} thumbColor={filtros.apenasDisponiveis ? colors.primary : '#888'} />

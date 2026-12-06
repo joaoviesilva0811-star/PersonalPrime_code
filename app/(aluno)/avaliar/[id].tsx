@@ -5,13 +5,14 @@ import { Screen } from '@/components/ui/Screen';
 import { Confetti } from '@/components/ui/Confetti';
 import { Pop } from '@/components/ui/Motion';
 import { Avatar, Card, Empty, InlineAlert, StarInput, Title } from '@/components/ui/Common';
+import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { colors, fonts } from '@/theme/colors';
 import { api } from '@/lib/api';
 import type { Agendamento } from '@/types';
 
-const FRASES = ['', 'Poxa, o que aconteceu?', 'Pode melhorar', 'Foi bom', 'Muito bom!', 'Excelente! 🔥'];
+const FRASES = ['', 'Poxa, o que aconteceu?', 'Pode melhorar', 'Foi bom', 'Muito bom!', 'Excelente!'];
 
 export default function Avaliar() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +31,7 @@ export default function Avaliar() {
     <Screen>
       <Confetti n={28} />
       <View style={{ alignItems: 'center', marginTop: 70 }}>
-        <Pop><Text style={{ fontSize: 60 }}>💚</Text></Pop>
+        <Pop><Icon name="heart" size={60} color={colors.primary} fill /></Pop>
         <Title sub="Sua avaliação ajuda outros alunos a escolher com confiança.">Obrigado!</Title>
         <Button title="Voltar aos treinos" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} style={{ alignSelf: 'stretch' }} />
       </View>

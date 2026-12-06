@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, Card, Empty, InlineAlert, Row, SectionTitle, StatusBadge } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -60,7 +60,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
 
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 14 }}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 14 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
 
       <Card style={{ marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -97,7 +97,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={() => Alert.alert('Finalizar treino', 'Confirma que o treino terminou?', [{ text: 'Ainda não', style: 'cancel' }, { text: 'Finalizar', onPress: async () => { await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); } }])} style={{ marginBottom: 10 }} />}
 
       {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
-      {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação! 💚</InlineAlert>}
+      {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação!</InlineAlert>}
 
       {ausente && (
         <View style={{ marginBottom: 10 }}>

@@ -11,7 +11,7 @@ export const MOCK_PERSONALS: PersonalResumo[] = [
     cref: '012345-G/SP', especialidades: ['Musculação', 'Hipertrofia'], preco_hora: 150,
     bio: 'Especialista em hipertrofia e força há 9 anos. Treinos objetivos, progressão de carga acompanhada e foco em técnica para você evoluir sem lesões.',
     galeria_urls: [g('photo-1534438327276-14e5300c3a48'), g('photo-1571019613454-1cb2f99b2d8b'), g('photo-1517836357463-d25dfeac3438')],
-    disponivel: true, mensagem_disponibilidade: 'Aceito alunos agora! 💪', latitude: -23.5632, longitude: -46.6542,
+    disponivel: true, mensagem_disponibilidade: 'Aceito alunos agora!', latitude: -23.5632, longitude: -46.6542,
     bairro: 'Bela Vista', sinal_verde_ativo: true, sinal_verde_local: 'Smart Fit — Av. Paulista', rating: 4.9, total_avaliacoes: 87,
   },
   {
@@ -19,7 +19,7 @@ export const MOCK_PERSONALS: PersonalResumo[] = [
     cref: '045678-G/SP', especialidades: ['Yoga', 'Pilates'], preco_hora: 120,
     bio: 'Yoga e respiração para corpo e mente. Aulas leves e acolhedoras no parque, em casa ou online — para todos os níveis.',
     galeria_urls: [g('photo-1544367567-0f2fcb009e0b'), g('photo-1506126613408-eca07ce68773')],
-    disponivel: true, mensagem_disponibilidade: 'Horários livres à tarde 🧘', latitude: -23.5874, longitude: -46.6576,
+    disponivel: true, mensagem_disponibilidade: 'Horários livres à tarde', latitude: -23.5874, longitude: -46.6576,
     bairro: 'Parque Ibirapuera', sinal_verde_ativo: false, rating: 4.8, total_avaliacoes: 54,
   },
   {
@@ -35,7 +35,7 @@ export const MOCK_PERSONALS: PersonalResumo[] = [
     cref: '091122-G/SP', especialidades: ['Corrida', 'Emagrecimento'], preco_hora: 90,
     bio: 'Assessoria de corrida para iniciantes e maratonistas. Treinos no Ibirapuera, Villa-Lobos e esteira.',
     galeria_urls: [g('photo-1552674605-db6ffd4facb5'), g('photo-1571008887538-b36bb32f4571')],
-    disponivel: true, mensagem_disponibilidade: 'Corrida amanhã cedo 🏃‍♀️', latitude: -23.5466, longitude: -46.7283,
+    disponivel: true, mensagem_disponibilidade: 'Corrida amanhã cedo', latitude: -23.5466, longitude: -46.7283,
     bairro: 'Villa-Lobos', sinal_verde_ativo: true, sinal_verde_local: 'Parque Villa-Lobos', rating: 4.7, total_avaliacoes: 42,
   },
   {

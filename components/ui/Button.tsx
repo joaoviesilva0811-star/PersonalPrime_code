@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-nati
 import { Tap } from '@/components/ui/Motion';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { colors, fonts, radius, shadow } from '@/theme/colors';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   loading?: boolean;
   disabled?: boolean;
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: IconName;
   style?: ViewStyle;
   small?: boolean;
 }
@@ -30,7 +30,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
     <ActivityIndicator color={txtColor} />
   ) : (
     <View style={styles.row}>
-      {icon && <Feather name={icon} size={small ? 16 : 18} color={txtColor} style={{ marginRight: 8 }} />}
+      {icon && <Icon name={icon} size={small ? 16 : 18} color={txtColor} style={{ marginRight: 8 }} />}
       <Text style={[styles.txt, { color: txtColor, fontSize: small ? 13 : 15 }]}>{title}</Text>
     </View>
   );

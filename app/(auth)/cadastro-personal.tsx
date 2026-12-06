@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -55,7 +55,7 @@ export default function CadastroPersonal() {
 
   return (
     <Screen>
-      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 16 }}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
       <StepIndicator total={3} atual={passo} labels={['Seus dados', 'Perfil profissional', 'Segurança']} />
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
 

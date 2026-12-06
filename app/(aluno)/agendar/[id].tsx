@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Card, Chip, Empty, InlineAlert, Row, SectionTitle, StepIndicator, Title } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +14,7 @@ import { MAX_PARTICIPANTES, dividirValor, gerarSlots, proximosDias } from '@/lib
 import { useAuth } from '@/store/authStore';
 import type { LocalTipo, PersonalResumo } from '@/types';
 
-const LOCAIS: { tipo: LocalTipo; label: string; icon: keyof typeof Feather.glyphMap }[] = [
+const LOCAIS: { tipo: LocalTipo; label: string; icon: IconName }[] = [
   { tipo: 'academia', label: 'Academia', icon: 'activity' },
   { tipo: 'parque', label: 'Parque', icon: 'sun' },
   { tipo: 'domicilio', label: 'Domicílio', icon: 'home' },
@@ -76,7 +76,7 @@ export default function Agendar() {
 
   return (
     <Screen>
-      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 14 }}><Feather name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 14 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
       <Title sub={`com ${p.nome}`}>Agendar treino</Title>
       <StepIndicator total={4} atual={passo} labels={['Data', 'Horário', 'Participantes', 'Resumo']} />
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
@@ -84,7 +84,7 @@ export default function Agendar() {
       {passo === 0 && (<>
         <SectionTitle>Em qual dia?</SectionTitle>
         <DatePickerStrip dias={dias} selecionado={dia} onSelect={setDia} />
-        {dia && <Text style={{ color: colors.primary, fontFamily: fonts.semi, marginTop: 16 }}>{dataCurta(dia)} selecionado ✓</Text>}
+        {dia && <Text style={{ color: colors.primary, fontFamily: fonts.semi, marginTop: 16 }}>{dataCurta(dia)} selecionado</Text>}
       </>)}
 
       {passo === 1 && (<>
@@ -97,12 +97,12 @@ export default function Agendar() {
         <SectionTitle>Quantas pessoas vão treinar?</SectionTitle>
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-            <Pressable onPress={() => setN(Math.max(1, n - 1))} style={btn} accessibilityLabel="Menos um participante"><Feather name="minus" size={22} color={colors.primary} /></Pressable>
+            <Pressable onPress={() => setN(Math.max(1, n - 1))} style={btn} accessibilityLabel="Menos um participante"><Icon name="minus" size={22} color={colors.primary} /></Pressable>
             <View style={{ alignItems: 'center' }}>
               <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 44 }}>{n}</Text>
               <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{n === 1 ? 'participante' : 'participantes'}</Text>
             </View>
-            <Pressable onPress={() => setN(Math.min(MAX_PARTICIPANTES, n + 1))} style={btn} accessibilityLabel="Mais um participante"><Feather name="plus" size={22} color={colors.primary} /></Pressable>
+            <Pressable onPress={() => setN(Math.min(MAX_PARTICIPANTES, n + 1))} style={btn} accessibilityLabel="Mais um participante"><Icon name="plus" size={22} color={colors.primary} /></Pressable>
           </View>
           <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 16 }} />
           <Row icon="users" label="Valor da sessão" value={brl(p.preco_hora)} />
@@ -113,7 +113,7 @@ export default function Agendar() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {LOCAIS.map((l) => (
             <Pressable key={l.tipo} onPress={() => setLocal(l.tipo)} style={{ width: '47.5%', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: local === l.tipo ? colors.primary : colors.border, backgroundColor: local === l.tipo ? 'rgba(62,207,110,0.08)' : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
-              <Feather name={l.icon} size={18} color={local === l.tipo ? colors.primary : colors.textSecondary} />
+              <Icon name={l.icon} size={18} color={local === l.tipo ? colors.primary : colors.textSecondary} />
               <Text style={{ color: local === l.tipo ? colors.primary : colors.textPrimary, fontFamily: fonts.semi, marginLeft: 10 }}>{l.label}</Text>
             </Pressable>
           ))}
