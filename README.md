@@ -91,8 +91,8 @@ O alvo oficial continua sendo Android e iOS.
 4. No iOS o mapa usa Apple Maps (sem chave); no Android, Google Maps com a chave acima (lida por `app.config.js`).
 
 ## Identidade visual
-- Três cores principais (`theme/colors.ts`): **verde** `#3ECF6E` (ação, Sinal Verde, estado ativo), **preto** `#000000` (base) e **branco** `#FFFFFF` (texto, preços, selos e contraste).
-- Tons de apoio derivados delas (`accents`): menta `#A9EEC4` (verde claro) e prata `#A3ADA6` (branco atenuado). Vermelho `#FF4D4F` só para SOS, cancelamento e erro.
+- Três cores principais (`theme/colors.ts`): **verde** `#22B15A` (ação, Sinal Verde, estado ativo), **preto** `#000000` (base) e **branco** `#FFFFFF` (texto, preços, selos e contraste).
+- Tom de apoio (`accents`): prata `#A3ADA6` (branco atenuado) para estados neutros. Vermelho `#FF4D4F` só para SOS, cancelamento e erro.
 - Blocos de destaque em três versões: escuro, verde sólido e branco sólido (`Tile` com `solido`); sobre os sólidos o texto é sempre preto (`sobreSolido`).
 - Assinatura: feixe de luz diagonal a 45° (da logo); avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones).

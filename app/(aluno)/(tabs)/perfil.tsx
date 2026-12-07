@@ -54,7 +54,7 @@ export default function PerfilAluno() {
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
           {user.telefoneVerificado ? <Pilar icon="check-circle" cor="verde" label="Telefone verificado" /> : <Pilar icon="alert-triangle" cor="branco" label="Telefone não verificado" />}
-          {user.telefone_emergencia ? <Pilar icon="heart" cor="menta" label="Contato de emergência" /> : <Pilar icon="heart" cor="perigo" label="Sem contato de emergência" />}
+          {user.telefone_emergencia ? <Pilar icon="heart" cor="branco" label="Contato de emergência" /> : <Pilar icon="heart" cor="perigo" label="Sem contato de emergência" />}
         </View>
       </Tile>
       {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}

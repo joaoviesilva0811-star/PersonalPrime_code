@@ -24,7 +24,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
       {/* corte diagonal de luz, eco da logo */}
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(62,207,110,0)', p.sinal_verde_ativo ? 'rgba(62,207,110,0.14)' : 'rgba(62,207,110,0.06)', 'rgba(62,207,110,0)']}
+        colors={['rgba(34,177,90,0)', p.sinal_verde_ativo ? 'rgba(34,177,90,0.14)' : 'rgba(34,177,90,0.06)', 'rgba(34,177,90,0)']}
         start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
         style={styles.beam}
       />
@@ -74,7 +74,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, marginBottom: 14, padding: 16, overflow: 'hidden' },
-  cardLive: { borderColor: 'rgba(62,207,110,0.35)' },
+  cardLive: { borderColor: 'rgba(34,177,90,0.35)' },
   beam: { position: 'absolute', top: -30, right: -70, width: 240, height: 54, transform: [{ rotate: '-45deg' }] },
   foto: { height: 132, borderRadius: radius.md, marginBottom: 14, backgroundColor: colors.surfaceAlt },
   head: { flexDirection: 'row', alignItems: 'center' },
@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4 },
   status: { fontFamily: fonts.semi, fontSize: 12, marginLeft: 8, flexShrink: 1, marginRight: 10 },
   dist: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12, marginLeft: 5 },
-  go: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(62,207,110,0.10)', alignItems: 'center', justifyContent: 'center' },
+  go: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(34,177,90,0.10)', alignItems: 'center', justifyContent: 'center' },
 });

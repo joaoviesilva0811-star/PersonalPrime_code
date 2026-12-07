@@ -30,7 +30,7 @@ export default function CentralLegal() {
         Versão de {VERSAO_DOCS.split('-').reverse().join('/')}.
       </Text>
       {user?.contratoAceitoEm && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(62,207,110,0.35)', backgroundColor: 'rgba(62,207,110,0.06)' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(34,177,90,0.35)', backgroundColor: 'rgba(34,177,90,0.06)' }}>
           <Icon name="check-circle" size={18} color={colors.primary} />
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginLeft: 10, flex: 1 }}>
             Você aceitou o {user.role === 'aluno' ? 'Contrato de Uso do Aluno' : 'Contrato de Parceria do Personal'} em {dataBR(user.contratoAceitoEm)}.

@@ -4,8 +4,8 @@
  * O vermelho existe só para SOS, cancelamento e erro.
  */
 export const colors = {
-  primary: '#3ECF6E',
-  primaryDark: '#27A558',
+  primary: '#22B15A',
+  primaryDark: '#178A45',
   onPrimary: '#04120A',
   white: '#FFFFFF',
   black: '#000000',
@@ -20,16 +20,15 @@ export const colors = {
   warning: '#FFFFFF',
   info: '#FFFFFF',
   star: '#FFFFFF',
-  glow: 'rgba(62,207,110,0.15)',
+  glow: 'rgba(34,177,90,0.15)',
 } as const;
 
 /**
  * Tons de destaque, todos derivados das três cores da marca:
- * verde, menta (verde claro), branco e prata (branco atenuado). Perigo só para SOS e erros.
+ * verde, branco e prata (branco atenuado). Perigo só para SOS e erros.
  */
 export const accents = {
-  verde: '#3ECF6E',
-  menta: '#A9EEC4',
+  verde: '#22B15A',
   branco: '#FFFFFF',
   prata: '#A3ADA6',
   perigo: '#FF4D4F',
@@ -38,14 +37,13 @@ export type Accent = keyof typeof accents;
 
 /** Fundo escuro de cada tom (cards, blocos e banners). */
 export const deep: Record<Accent, [string, string]> = {
-  verde: ['#0F2E1B', '#07140C'],
-  menta: ['#132A1E', '#08130D'],
+  verde: ['#0C2717', '#06120A'],
   branco: ['#1B1F1D', '#0B0D0C'],
   prata: ['#151917', '#090B0A'],
   perigo: ['#350F11', '#180708'],
 };
 
-/** Texto sobre um tom sólido (verde, menta, branco ou prata): sempre preto. */
+/** Texto sobre um tom sólido (verde, branco ou prata): sempre preto. */
 export const sobreSolido = { forte: '#050806', suave: 'rgba(5,8,6,0.64)' } as const;
 
 /** Cor translúcida a partir de um hex (#RRGGBB). */

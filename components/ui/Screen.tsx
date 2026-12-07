@@ -9,12 +9,12 @@ export function GlowBackdrop() {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
       <LinearGradient
-        colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.10)', 'rgba(62,207,110,0)']}
+        colors={['rgba(34,177,90,0)', 'rgba(34,177,90,0.10)', 'rgba(34,177,90,0)']}
         start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
         style={styles.beam}
       />
       <LinearGradient
-        colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.05)', 'rgba(62,207,110,0)']}
+        colors={['rgba(34,177,90,0)', 'rgba(34,177,90,0.05)', 'rgba(34,177,90,0)']}
         start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
         style={styles.beam2}
       />

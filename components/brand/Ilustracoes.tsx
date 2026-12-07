@@ -28,8 +28,8 @@ export function IlustraMapa({ width = 300 }: P) {
       <SvgText x={76} y={64} fill="#041412" fontSize={13} fontFamily={fonts.bold} textAnchor="middle">R$ 120</SvgText>
       <Rect x={198} y={160} width={72} height={30} rx={15} fill={accents.branco} />
       <SvgText x={234} y={180} fill="#171205" fontSize={13} fontFamily={fonts.bold} textAnchor="middle">R$ 95</SvgText>
-      <Circle cx={252} cy={52} r={14} fill={accents.menta} opacity={0.18} />
-      <Circle cx={252} cy={52} r={7} fill={accents.menta} />
+      <Circle cx={252} cy={52} r={14} fill={accents.branco} opacity={0.18} />
+      <Circle cx={252} cy={52} r={7} fill={accents.branco} />
       <Rect x={146} y={132} width={96} height={24} rx={12} fill="#000" stroke={accents.verde} strokeWidth={1.5} />
       <Circle cx={160} cy={144} r={4} fill={accents.verde} />
       <SvgText x={170} y={148.5} fill={accents.verde} fontSize={11} fontFamily={fonts.bold}>Sinal Verde</SvgText>
@@ -105,8 +105,8 @@ export function IlustraEscudo({ width = 300 }: P) {
 /** Agenda do personal: horários vendidos, Sinal Verde e repasse. */
 export function IlustraAgenda({ width = 300 }: P) {
   const blocos: [number, number, number, string][] = [
-    [0, 0, 2, accents.verde], [1, 1, 1, accents.branco], [2, 0, 1, accents.branco], [3, 2, 2, accents.menta],
-    [4, 1, 2, accents.menta], [1, 3, 1, accents.branco], [2, 2, 2, accents.verde], [0, 3, 1, accents.branco],
+    [0, 0, 2, accents.verde], [1, 1, 1, accents.branco], [2, 0, 1, accents.branco], [3, 2, 2, accents.branco],
+    [4, 1, 2, accents.branco], [1, 3, 1, accents.branco], [2, 2, 2, accents.verde], [0, 3, 1, accents.branco],
   ];
   return (
     <Svg width={width} height={H(width)} viewBox="0 0 300 240">

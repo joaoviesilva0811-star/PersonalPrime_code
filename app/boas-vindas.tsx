@@ -13,28 +13,29 @@ import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
 import { CHECKIN_RAIO_M } from '@/lib/rules';
 import { marcarIntroVista } from '@/lib/intro';
 
-interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto: string; arte: (w: number) => React.ReactNode }
+/** `lado` é o maior quadrado que cabe na área da arte sem cortar nada. */
+interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto: string; arte: (lado: number, largura: number) => React.ReactNode }
 
 const SLIDES: Slide[] = [
   {
     id: 'marca', cor: 'verde', kicker: 'BEM-VINDO AO', titulo: 'O personal certo, onde você estiver.',
     texto: 'Treinos presenciais com profissionais de CREF validado, agenda em tempo real e pagamento protegido.',
-    arte: (w) => <BrandBurst size={Math.min(w, 320)} />,
+    arte: (lado) => <BrandBurst size={lado} />,
   },
   {
     id: 'mapa', cor: 'verde', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
     texto: 'Personais avisam quando estão prontos num parque, academia ou condomínio perto de você. Escolha pelo mapa, pela nota ou pelo preço.',
-    arte: (w) => <IlustraMapa width={Math.min(w, 340)} />,
+    arte: (_lado, largura) => <IlustraMapa width={largura} />,
   },
   {
     id: 'pix', cor: 'branco', kicker: 'PIX NA HORA', titulo: 'Pagou, confirmou.',
     texto: 'Reserve o horário, pague por Pix e o treino é confirmado na hora. Cancelou com 2 horas ou mais de antecedência? Reembolso integral.',
-    arte: (w) => <IlustraPix width={Math.min(w, 340)} />,
+    arte: (_lado, largura) => <IlustraPix width={largura} />,
   },
   {
-    id: 'seguranca', cor: 'menta', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
+    id: 'seguranca', cor: 'verde', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
     texto: `O treino só começa com os dois no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
-    arte: (w) => <IlustraEscudo width={Math.min(w, 340)} />,
+    arte: (_lado, largura) => <IlustraEscudo width={largura} />,
   },
 ];
 
@@ -44,7 +45,10 @@ function Ponto({ ativo, cor }: { ativo: boolean; cor: string }) {
 }
 
 export default function BoasVindas() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // A arte encolhe em telas baixas para o texto e o botão nunca empurrarem nada para fora.
+  const lado = Math.round(Math.min(width - 48, 300, height * 0.34));
+  const largura = Math.min(width - 48, lado * 1.25); // ilustrações 5:4
   const [i, setI] = useState(0);
   const lista = useRef<FlatList<Slide>>(null);
   const ultimo = i === SLIDES.length - 1;
@@ -80,9 +84,9 @@ export default function BoasVindas() {
           scrollEventThrottle={64}
           renderItem={({ item }) => (
             <View style={{ width, paddingHorizontal: 24, flex: 1, justifyContent: 'center' }}>
-              <View style={[styles.arte, { height: Math.min(width - 48, 340) * 0.86 }]}>
-                <View style={[styles.brilho, { backgroundColor: alpha(accents[item.cor], 0.07) }]} />
-                <Float amp={item.id === 'marca' ? 0 : 5}>{item.arte(width - 48)}</Float>
+              <View style={[styles.arte, { height: lado + 12 }]}>
+                <View style={[styles.brilho, { width: lado, height: lado, borderRadius: lado / 2, backgroundColor: alpha(accents[item.cor], 0.07) }]} />
+                <Float amp={item.id === 'marca' ? 0 : 5}>{item.arte(lado, largura)}</Float>
               </View>
               <Text style={[styles.kicker, { color: accents[item.cor] }]}>{item.kicker}</Text>
               {item.id === 'marca' ? <View style={{ marginBottom: 12 }}><Wordmark size={40} /></View> : null}
@@ -114,10 +118,10 @@ export default function BoasVindas() {
 
 const styles = StyleSheet.create({
   topo: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
-  barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 4 },
+  barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8, minHeight: 52 },
   pular: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
   arte: { alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-  brilho: { position: 'absolute', width: 300, height: 300, borderRadius: 150 },
+  brilho: { position: 'absolute' },
   kicker: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
   titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.8 },
   texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 12, marginBottom: 8 },

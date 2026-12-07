@@ -8,9 +8,9 @@ import { colors } from '@/theme/colors';
 export function BrandCover({ style, mark = true }: { style?: ViewStyle; mark?: boolean }) {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: '#050806', overflow: 'hidden' }, style]} pointerEvents="none">
-      <LinearGradient colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.16)', 'rgba(62,207,110,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[s.beam, { top: '18%', left: '-30%' }]} />
-      <LinearGradient colors={['rgba(62,207,110,0)', 'rgba(62,207,110,0.08)', 'rgba(62,207,110,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[s.beam, { top: '55%', left: '-10%', height: 40 }]} />
-      {mark && <View style={s.mark}><Icon name="prime" size={140} color="rgba(62,207,110,0.10)" strokeWidth={1.4} /></View>}
+      <LinearGradient colors={['rgba(34,177,90,0)', 'rgba(34,177,90,0.16)', 'rgba(34,177,90,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[s.beam, { top: '18%', left: '-30%' }]} />
+      <LinearGradient colors={['rgba(34,177,90,0)', 'rgba(34,177,90,0.08)', 'rgba(34,177,90,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[s.beam, { top: '55%', left: '-10%', height: 40 }]} />
+      {mark && <View style={s.mark}><Icon name="prime" size={140} color="rgba(34,177,90,0.10)" strokeWidth={1.4} /></View>}
       <LinearGradient colors={['rgba(0,0,0,0)', colors.background]} style={s.fade} />
     </View>
   );

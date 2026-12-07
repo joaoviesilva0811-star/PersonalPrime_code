@@ -32,7 +32,7 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   return <Tap onPress={onPress} scaleTo={0.98} style={[styles.card, style]}>{children}</Tap>;
 }
 
-const CORES_AVATAR = [accents.verde, accents.branco, accents.menta, accents.prata];
+const CORES_AVATAR = [accents.verde, accents.branco, accents.prata];
 /** Cor estável por nome: cada pessoa tem sempre a mesma cor nas iniciais. */
 export function corDoNome(nome: string) {
   let h = 0;
@@ -64,8 +64,8 @@ export function Badge({ label, color = colors.primary, icon }: { label: string; 
 }
 
 export const STATUS_INFO: Record<AgendamentoStatus, { label: string; color: string }> = {
-  pendente_pagamento: { label: 'Aguardando pagamento', color: accents.branco },
-  confirmado: { label: 'Confirmado', color: accents.menta },
+  pendente_pagamento: { label: 'Aguardando pagamento', color: accents.prata },
+  confirmado: { label: 'Confirmado', color: accents.branco },
   em_andamento: { label: 'Em andamento', color: accents.verde },
   concluido: { label: 'Concluído', color: accents.prata },
   cancelado_aluno: { label: 'Cancelado', color: accents.perigo },
@@ -282,7 +282,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   alert: { flexDirection: 'row', padding: 12, borderRadius: radius.md, borderWidth: 1, marginBottom: 14 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(62,207,110,0.35)', backgroundColor: 'rgba(62,207,110,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyIcon: { width: 68, height: 68, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(34,177,90,0.35)', backgroundColor: 'rgba(34,177,90,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 34, borderTopWidth: 1, borderColor: colors.border, maxHeight: '88%' },
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },
@@ -291,5 +291,5 @@ export const styles = StyleSheet.create({
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   tagBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14 },
   cb: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, marginRight: 10, alignItems: 'center', justifyContent: 'center' },
-  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(62,207,110,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(34,177,90,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
 });

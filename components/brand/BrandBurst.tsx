@@ -15,8 +15,9 @@ export function BrandBurst({ size = 300 }: { size?: number }) {
   const contra = useAnimatedStyle(() => ({ transform: [{ rotate: `${-giro.value * 360}deg` }] }));
 
   const itens = MODALIDADES.slice(0, 8);
-  const r = size * 0.42;
-  const bolha = size * 0.17;
+  // Órbita + metade da bolha ficam dentro do quadrado: nada é cortado nas bordas.
+  const bolha = size * 0.16;
+  const r = size / 2 - bolha / 2 - 4;
   const logo = size * 0.36;
 
   return (
