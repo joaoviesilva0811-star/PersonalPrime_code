@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -15,6 +15,7 @@ import { useAuth } from '@/store/authStore';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { ESPECIALIDADES } from '@/lib/modalidades';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
+import { confirmar } from '@/components/ui/Dialogo';
 
 export default function MinhaConta() {
   const { user, updateProfile, signOut } = useAuth();
@@ -101,7 +102,7 @@ export default function MinhaConta() {
 
       <Button title="Salvar alterações" onPress={salvar} loading={busy} />
       <PrivacidadeDados />
-      <Button title="Sair" variant="danger" icon="log-out" style={{ marginTop: 12 }} onPress={() => Alert.alert('Sair', 'Deseja sair da sua conta?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: async () => { await signOut(); router.replace('/(auth)/login'); } }])} />
+      <Button title="Sair" variant="danger" icon="log-out" style={{ marginTop: 12 }} onPress={async () => { if (await confirmar({ titulo: 'Sair da conta?', texto: 'Você precisará entrar de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair', perigo: true })) { await signOut(); router.replace('/(auth)/login'); } }} />
     </Screen>
   );
 }

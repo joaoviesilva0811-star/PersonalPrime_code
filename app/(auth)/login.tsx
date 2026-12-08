@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Float, Reveal } from '@/components/ui/Motion';
+import { Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
-import { Wordmark } from '@/components/brand/Wordmark';
-import { Pilar } from '@/components/brand/Tile';
+import { LogoAnimada } from '@/components/brand/LogoAnimada';
+import { Icon } from '@/components/ui/Icon';
 import { colors, fonts, radius } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { isPreview } from '@/lib/backend';
@@ -34,17 +33,20 @@ export default function Login() {
 
   return (
     <Screen>
-      <Reveal i={0} style={styles.marca}>
-        <Float amp={3}><Image source={require('../../assets/logo.png')} style={styles.logo} contentFit="cover" accessibilityLabel="Logo Personal Prime" /></Float>
-        <View style={{ marginLeft: 14 }}><Wordmark size={24} /></View>
-      </Reveal>
+      <View style={styles.marca}>
+        <LogoAnimada largura={128} />
+      </View>
 
       <Reveal i={1}>
         <Text style={styles.titulo}>Seu próximo treino{'\n'}começa aqui.</Text>
         <View style={styles.pilares}>
-          <Pilar icon="award" cor="branco" label="CREF validado" />
-          <Pilar icon="qr" cor="verde" label="Pix na hora" />
-          <Pilar icon="shield" cor="branco" label="Check-in seguro" />
+          {([['award', 'CREF', 'validado'], ['qr', 'Pix', 'na hora'], ['shield', 'Check-in', 'seguro']] as const).map(([icon, a, b]) => (
+            <View key={icon} style={styles.pilar}>
+              <View style={styles.pilarIcone}><Icon name={icon} size={18} color={colors.primary} /></View>
+              <Text style={styles.pilarT}>{a}</Text>
+              <Text style={styles.pilarS}>{b}</Text>
+            </View>
+          ))}
         </View>
       </Reveal>
 
@@ -81,10 +83,13 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  marca: { flexDirection: 'row', alignItems: 'center', marginTop: 18, marginBottom: 34 },
-  logo: { width: 60, height: 60 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
-  pilares: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 18, marginBottom: 26 },
+  marca: { alignItems: 'center', marginTop: 10, marginBottom: 26 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, textAlign: 'center' },
+  pilares: { flexDirection: 'row', gap: 10, marginTop: 18, marginBottom: 22 },
+  pilar: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(11,15,13,0.7)' },
+  pilarIcone: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(58,180,108,0.12)', marginBottom: 8 },
+  pilarT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 13 },
+  pilarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 1 },
   form: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: 18, paddingTop: 20 },
   link: { color: colors.primary, fontFamily: fonts.semi, fontSize: 13 },
   criar: { flexDirection: 'row', alignItems: 'center', marginTop: 16, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },

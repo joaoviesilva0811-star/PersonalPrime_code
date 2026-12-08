@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -16,6 +16,7 @@ import { dividirValor, personalAusente, previewRepasse, CHECKIN_RAIO_M } from '@
 import { useAuth } from '@/store/authStore';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import type { Agendamento } from '@/types';
+import { confirmar } from '@/components/ui/Dialogo';
 
 export function AgendamentoDetalhe({ id }: { id: string }) {
   const user = useAuth((s) => s.user)!;
@@ -102,7 +103,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       {a.status === 'em_andamento' && (
         <Button title="Abrir central de segurança" icon="shield" onPress={() => router.push(`/treino/${a.id}`)} style={{ marginBottom: 10 }} />
       )}
-      {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={() => Alert.alert('Finalizar treino', 'Confirma que o treino terminou?', [{ text: 'Ainda não', style: 'cancel' }, { text: 'Finalizar', onPress: async () => { await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); } }])} style={{ marginBottom: 10 }} />}
+      {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={async () => { if (!(await confirmar({ titulo: 'Finalizar o treino?', texto: 'Confirme só depois que a sessão terminou.', icone: 'flag', confirmar: 'Finalizar', cancelar: 'Ainda não' }))) return; await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); }} style={{ marginBottom: 10 }} />}
 
       {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
       {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação!</InlineAlert>}

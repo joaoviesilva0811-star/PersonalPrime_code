@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Avatar, Empty } from '@/components/ui/Common';
+import { semContorno } from '@/components/ui/Input';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
@@ -67,7 +68,7 @@ export default function Chat() {
             />
             {!!erro && <Text style={{ color: colors.error, textAlign: 'center', fontFamily: fonts.regular, fontSize: 12 }}>{erro}</Text>}
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', padding: 12, gap: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface }}>
-              <TextInput value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline style={{ flex: 1, maxHeight: 110, backgroundColor: colors.surfaceAlt, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 10, color: colors.textPrimary, fontFamily: fonts.regular }} accessibilityLabel="Escrever mensagem" />
+              <TextInput value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline style={{ flex: 1, maxHeight: 110, backgroundColor: colors.surfaceAlt, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 10, color: colors.textPrimary, fontFamily: fonts.regular, ...semContorno }} accessibilityLabel="Escrever mensagem" />
               <Pressable onPress={enviar} disabled={!txt.trim()} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: txt.trim() ? colors.primary : colors.border, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Enviar"><Icon name="send" size={20} color="#04120A" /></Pressable>
             </View>
           </KeyboardAvoidingView>

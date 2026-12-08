@@ -25,12 +25,12 @@ export default function CentralLegal() {
       <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityLabel="Voltar" style={{ marginBottom: 20 }}>
         <Icon name="arrow-left" size={24} />
       </Pressable>
-      <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: -0.5 }}>Termos e políticas</Text>
+      <Text style={{ color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, letterSpacing: -0.5 }}>Termos e políticas</Text>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8 }}>
         Versão de {VERSAO_DOCS.split('-').reverse().join('/')}.
       </Text>
       {user?.contratoAceitoEm && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(34,177,90,0.35)', backgroundColor: 'rgba(34,177,90,0.06)' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(58,180,108,0.35)', backgroundColor: 'rgba(58,180,108,0.06)' }}>
           <Icon name="check-circle" size={18} color={colors.primary} />
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginLeft: 10, flex: 1 }}>
             Você aceitou o {user.role === 'aluno' ? 'Contrato de Uso do Aluno' : 'Contrato de Parceria do Personal'} em {dataBR(user.contratoAceitoEm)}.

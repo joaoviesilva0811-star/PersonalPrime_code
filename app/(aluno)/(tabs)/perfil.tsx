@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/ui/Icon';
 import { api } from '@/lib/api';
@@ -13,6 +13,7 @@ import { accents, colors, fonts } from '@/theme/colors';
 import { Pilar, Tile } from '@/components/brand/Tile';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
+import { confirmar } from '@/components/ui/Dialogo';
 
 export default function PerfilAluno() {
   const { user, updateProfile, signOut } = useAuth();
@@ -70,7 +71,7 @@ export default function PerfilAluno() {
 
       <PrivacidadeDados />
       <SectionTitle>Conta</SectionTitle>
-      <Button title="Sair" variant="danger" icon="log-out" onPress={() => Alert.alert('Sair', 'Deseja sair da sua conta?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: async () => { await signOut(); router.replace('/(auth)/login'); } }])} />
+      <Button title="Sair" variant="danger" icon="log-out" onPress={async () => { if (await confirmar({ titulo: 'Sair da conta?', texto: 'Você precisará entrar de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair', perigo: true })) { await signOut(); router.replace('/(auth)/login'); } }} />
     </Screen>
   );
 }

@@ -62,6 +62,7 @@ interface DemoState {
   denuncias: { id: string; agendamento_id: string; motivo: string; descricao: string }[];
   compartilhamentos: { token: string; agendamento_id: string; expira_em: string }[];
   posicaoPersonal: Record<string, { latitude: number; longitude: number }>;
+  favoritos: string[];
   patch: (fn: (s: DemoState) => Partial<DemoState>) => void;
   novoId: () => string;
   reset: () => void;
@@ -74,10 +75,11 @@ export const useDemoStore = create<DemoState>((set, get) => ({
   denuncias: [],
   compartilhamentos: [],
   posicaoPersonal: {},
+  favoritos: ['p2'],
   patch: (fn) => set(fn(get())),
   novoId: uid,
   reset: () =>
-    set({ personals: MOCK_PERSONALS.map((p) => ({ ...p })), ...seed(), sosEventos: [], denuncias: [], compartilhamentos: [], posicaoPersonal: {} }),
+    set({ personals: MOCK_PERSONALS.map((p) => ({ ...p })), ...seed(), sosEventos: [], denuncias: [], compartilhamentos: [], posicaoPersonal: {}, favoritos: ['p2'] }),
 }));
 
 export const DEMO_CENTRO = SP_CENTRO;

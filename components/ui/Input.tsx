@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { colors, fonts, radius } from '@/theme/colors';
+
+/** Tira o anel de foco do navegador; o campo já marca o foco com a borda verde. */
+export const semContorno: TextStyle = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : {};
 
 interface Props extends TextInputProps {
   label: string;
@@ -21,7 +24,7 @@ export function Input({ label, icon, error, style, ...rest }: Props) {
           placeholderTextColor={colors.textMuted}
           onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
-          style={[styles.input, rest.multiline && { minHeight: 90, textAlignVertical: 'top', paddingTop: 12 }, style]}
+          style={[styles.input, semContorno, rest.multiline && { minHeight: 90, textAlignVertical: 'top', paddingTop: 12 }, style]}
           accessibilityLabel={label}
         />
       </View>

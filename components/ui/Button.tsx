@@ -55,7 +55,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 const styles = StyleSheet.create({
   base: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   primary: { backgroundColor: colors.primary, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  outline: { borderWidth: 1, borderColor: 'rgba(34,177,90,0.45)', backgroundColor: 'rgba(34,177,90,0.06)' },
+  outline: { borderWidth: 1, borderColor: 'rgba(58,180,108,0.45)', backgroundColor: 'rgba(58,180,108,0.06)' },
   danger: { borderWidth: 1, borderColor: colors.error, backgroundColor: 'rgba(255,68,68,0.08)' },
   row: { flexDirection: 'row', alignItems: 'center' },
   txt: { fontFamily: fonts.bold, letterSpacing: 0.3 },

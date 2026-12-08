@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, InlineAlert } from '@/components/ui/Common';
 import { GlowBackdrop } from '@/components/ui/Screen';
+import { Marca } from '@/components/brand/Marca';
 import { colors, fonts, radius } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { CONTROLADOR, VERSAO_DOCS, contratoDe, docsDoAceite, getDoc } from '@/lib/legal';
@@ -43,7 +44,7 @@ export default function Contrato() {
       <GlowBackdrop />
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={s.top}>
-          <View style={s.mark}><Icon name="prime" size={22} color={colors.primary} /></View>
+          <View style={s.mark}><Marca altura={30} /></View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={s.kicker}>Antes de começar, {user.nome.split(' ')[0]}</Text>
             <Text style={s.titulo} numberOfLines={2}>{contrato.titulo}</Text>
@@ -110,7 +111,7 @@ export default function Contrato() {
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },
-  mark: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(34,177,90,0.45)', backgroundColor: '#050806', alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(58,180,108,0.45)', backgroundColor: '#050806', alignItems: 'center', justifyContent: 'center' },
   kicker: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, letterSpacing: -0.4, marginTop: 2 },
   track: { height: 2, backgroundColor: colors.border },

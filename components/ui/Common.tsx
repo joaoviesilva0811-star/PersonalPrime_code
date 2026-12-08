@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
+import { Marca } from '@/components/brand/Marca';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { semContorno } from '@/components/ui/Input';
 import * as Haptics from 'expo-haptics';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
@@ -146,12 +148,13 @@ export function InlineAlert({ kind = 'error', children }: { kind?: 'error' | 'su
   );
 }
 
-export function Empty({ icon = 'prime', title, text }: { icon?: IconName; title: string; text?: string }) {
+export function Empty({ icon, title, text, children }: { icon?: IconName; title: string; text?: string; children?: React.ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}>
-      <View style={styles.emptyIcon}><Icon name={icon} size={30} color={colors.primary} /></View>
+      <View style={styles.emptyIcon}>{icon ? <Icon name={icon} size={30} color={colors.primary} /> : <Marca altura={38} />}</View>
       <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
       {!!text && <Text style={[styles.sub, { textAlign: 'center', marginTop: 6 }]}>{text}</Text>}
+      {children ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}>{children}</View> : null}
     </View>
   );
 }
@@ -239,7 +242,7 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
         ))}
       </View>
       <View style={styles.tagBox}>
-        <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={() => add(txt)} placeholder="Adicionar e tocar em OK" placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, paddingVertical: 12 }} returnKeyType="done" />
+        <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={() => add(txt)} placeholder="Adicionar e tocar em OK" placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, paddingVertical: 12, ...semContorno }} returnKeyType="done" />
         <Pressable onPress={() => add(txt)} hitSlop={10}><Icon name="plus-circle" size={22} color={colors.primary} /></Pressable>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -269,7 +272,7 @@ export function Row({ icon, label, value, color }: { icon: IconName; label: stri
 }
 
 export const styles = StyleSheet.create({
-  h1: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  h1: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
   h2: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, marginBottom: 12 },
@@ -282,7 +285,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   alert: { flexDirection: 'row', padding: 12, borderRadius: radius.md, borderWidth: 1, marginBottom: 14 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(34,177,90,0.35)', backgroundColor: 'rgba(34,177,90,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyIcon: { width: 68, height: 68, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(58,180,108,0.35)', backgroundColor: 'rgba(58,180,108,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 34, borderTopWidth: 1, borderColor: colors.border, maxHeight: '88%' },
   grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },
@@ -291,5 +294,5 @@ export const styles = StyleSheet.create({
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   tagBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14 },
   cb: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, marginRight: 10, alignItems: 'center', justifyContent: 'center' },
-  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(34,177,90,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  rowIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(58,180,108,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
 });

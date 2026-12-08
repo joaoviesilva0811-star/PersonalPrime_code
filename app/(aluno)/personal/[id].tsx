@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, Share } from 'react-native';
 import { Image } from 'expo-image';
 import { BrandCover } from '@/components/ui/BrandCover';
+import { BotaoFavorito } from '@/components/personal/BotaoFavorito';
 import { Reveal } from '@/components/ui/Motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -16,6 +17,17 @@ import { modalidade } from '@/lib/modalidades';
 import { api } from '@/lib/api';
 import { brl, dataCurta } from '@/lib/format';
 import type { Avaliacao, PersonalResumo } from '@/types';
+
+const topo = { position: 'absolute' as const, top: 54, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', alignItems: 'center' as const, justifyContent: 'center' as const };
+
+/** Compartilha o perfil com um link que abre direto no app. */
+async function compartilhar(p: PersonalResumo) {
+  const mods = p.especialidades.slice(0, 2).map((e) => modalidade(e).nome).join(' e ');
+  const link = `personalprime://personal/${p.id}`;
+  try {
+    await Share.share({ title: `${p.nome} no Personal Prime`, message: `Treine com ${p.nome}${mods ? `, personal de ${mods}` : ''}, no Personal Prime (CREF ${p.cref}, nota ${p.rating.toFixed(1)}). ${brl(p.preco_hora)} a sessão. Abra no app: ${link}` });
+  } catch { /* a pessoa fechou o compartilhamento */ }
+}
 
 export default function PersonalPerfil() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,9 +58,15 @@ export default function PersonalPerfil() {
           {(p.avatar_url || p.galeria_urls[0]) ? <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330 }} contentFit="cover" transition={400} /> : null}
         </View>
         <LinearGradient pointerEvents="none" colors={[alpha(accents[mod.cor], 0.22), 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.85)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-        <Pressable onPress={() => router.back()} style={{ position: 'absolute', top: 54, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(11,13,12,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Voltar">
+        <Pressable onPress={() => router.back()} style={[topo, { left: 16 }]} accessibilityLabel="Voltar">
           <Icon name="arrow-left" size={22} color="#fff" />
         </Pressable>
+        <View style={{ position: 'absolute', top: 54, right: 16, flexDirection: 'row', gap: 10 }}>
+          <Pressable onPress={() => compartilhar(p)} style={[topo, { position: 'relative', top: 0 }]} accessibilityRole="button" accessibilityLabel={`Compartilhar o perfil de ${p.nome}`}>
+            <Icon name="share-2" size={20} color="#fff" />
+          </Pressable>
+          <BotaoFavorito personalId={p.id} nome={p.nome} tamanho={42} />
+        </View>
       </View>
 
       <View style={{ marginTop: -36, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.background, padding: 20 }}>

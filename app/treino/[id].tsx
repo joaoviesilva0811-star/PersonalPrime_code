@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from '@/lib/maps';
 import * as Location from 'expo-location';
 import * as SMS from 'expo-sms';
@@ -98,7 +98,7 @@ export default function Treino() {
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
         <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginLeft: 14, flex: 1 }}>Central de segurança</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(34,177,90,0.12)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(58,180,108,0.12)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 }} /><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 11 }}>AO VIVO</Text>
         </View>
       </View>
@@ -121,7 +121,7 @@ export default function Treino() {
 
       <View style={{ gap: 10 }}>
         <Card onPress={alternarVerde} style={{ flexDirection: 'row', alignItems: 'center', borderColor: verde ? colors.primary : colors.border }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : 'rgba(34,177,90,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? '#04120A' : colors.primary} /></View>
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : 'rgba(58,180,108,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? '#04120A' : colors.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 }}>Sinal Verde {verde ? 'ativo' : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>

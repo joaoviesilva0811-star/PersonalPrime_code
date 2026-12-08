@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { CardSkeleton, Reveal, Skeleton } from '@/components/ui/Motion';
 import { Avatar, Chip, Empty, InlineAlert } from '@/components/ui/Common';
+import { semContorno } from '@/components/ui/Input';
 import { PersonalCard } from '@/components/personal/PersonalCard';
 import { PersonalMini } from '@/components/personal/PersonalMini';
 import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
@@ -17,6 +18,8 @@ import { modalidade } from '@/lib/modalidades';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { useBairro } from '@/hooks/useBairro';
 import { useAuth } from '@/store/authStore';
+import { useFavoritos } from '@/store/favoritosStore';
+import { Marca } from '@/components/brand/Marca';
 import type { Filtros, PersonalResumo } from '@/types';
 
 type Item = { p: PersonalResumo; d: number };
@@ -85,6 +88,10 @@ export default function Inicio() {
 
   const aoVivo = useMemo(() => comDist.filter(({ p }) => p.sinal_verde_ativo).slice(0, 12), [comDist]);
   const topNota = useMemo(() => comDist.filter(({ p }) => p.total_avaliacoes > 0 && p.rating >= 4.5).sort((a, b) => b.p.rating - a.p.rating || b.p.total_avaliacoes - a.p.total_avaliacoes).slice(0, 12), [comDist]);
+  const favIds = useFavoritos((f) => f.ids);
+  const carregarFavoritos = useFavoritos((f) => f.carregar);
+  useEffect(() => { carregarFavoritos(); }, [carregarFavoritos]);
+  const favoritos = useMemo(() => favIds.map((id) => comDist.find((x) => x.p.id === id)).filter((x): x is Item => !!x), [favIds, comDist]);
 
   const banners: Banner[] = [
     { id: 'verde', cor: 'verde', solido: true, kicker: 'SINAL VERDE', titulo: 'Treine agora com quem já está no local', cta: 'Abrir o mapa', icon: 'radio', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
@@ -98,10 +105,10 @@ export default function Inicio() {
   const espAtiva = filtros.especialidade ? modalidade(filtros.especialidade) : null;
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar()]); setRefreshing(false); }} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar(), carregarFavoritos()]); setRefreshing(false); }} />}>
       <View style={styles.topo}>
         <Pressable onPress={tocarLocal} style={styles.local} accessibilityRole="button" accessibilityLabel={`Treinar em ${local}. Atualizar localização`}>
-          <View style={styles.pino}><Icon name="map-pin" size={16} color={accents.verde} /></View>
+          <View style={styles.pino}><Marca altura={24} /></View>
           <View style={{ marginLeft: 10, flexShrink: 1 }}>
             <Text style={styles.localK}>Treinar em</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -121,7 +128,7 @@ export default function Inicio() {
       <View style={styles.buscaLinha}>
         <View style={styles.busca}>
           <Icon name="search" size={18} color={colors.textSecondary} />
-          <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Personal, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={styles.buscaInput} accessibilityLabel="Buscar personal" returnKeyType="search" />
+          <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
           {!!filtros.busca && <Pressable onPress={() => setFiltros({ ...filtros, busca: '' })} hitSlop={10} accessibilityLabel="Limpar busca"><Icon name="x" size={16} color={colors.textSecondary} /></Pressable>}
         </View>
         <Pressable onPress={() => setSheet(true)} style={[styles.filtro, filtrosAtivos > 0 && { backgroundColor: colors.primary, borderColor: colors.primary }]} accessibilityLabel="Abrir filtros">
@@ -164,6 +171,11 @@ export default function Inicio() {
                   <Trilho itens={aoVivo} destaque="ao-vivo" />
                 </Secao>
               )}
+              {favoritos.length > 0 && (
+                <Secao titulo="Seus favoritos" sub="Quem você salvou para treinar de novo" cor={accents.verde}>
+                  <Trilho itens={favoritos} />
+                </Secao>
+              )}
               {topNota.length > 0 && (
                 <Secao titulo="Mais bem avaliados" sub="Nota de quem já treinou" cor={accents.branco} acao={{ label: 'Ver todos', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) }}>
                   <Trilho itens={topNota} destaque="nota" />
@@ -191,7 +203,7 @@ const styles = StyleSheet.create({
   localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11 },
   localT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15, flexShrink: 1 },
   ola: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },
-  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.7, marginTop: 2, marginBottom: 16 },
+  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 25, lineHeight: 31, letterSpacing: -0.6, marginTop: 2, marginBottom: 16 },
   buscaLinha: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   busca: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14 },
   buscaInput: { flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 14, marginLeft: 10 },

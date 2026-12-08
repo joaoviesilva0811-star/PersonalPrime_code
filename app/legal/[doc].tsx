@@ -21,7 +21,7 @@ export default function DocLegal() {
         <Text numberOfLines={1} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, marginLeft: 14 }}>{d.titulo}</Text>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: -0.5, lineHeight: 34 }}>{d.titulo}</Text>
+        <Text style={{ color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, letterSpacing: -0.5, lineHeight: 32 }}>{d.titulo}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.medium, fontSize: 12, marginTop: 8 }}>Vigente desde {VERSAO_DOCS.split('-').reverse().join('/')}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 14 }}>{d.resumo}</Text>
 

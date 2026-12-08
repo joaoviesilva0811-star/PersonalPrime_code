@@ -4,8 +4,8 @@
  * O vermelho existe só para SOS, cancelamento e erro.
  */
 export const colors = {
-  primary: '#22B15A',
-  primaryDark: '#178A45',
+  primary: '#3AB46C',
+  primaryDark: '#2A8F55',
   onPrimary: '#04120A',
   white: '#FFFFFF',
   black: '#000000',
@@ -20,7 +20,7 @@ export const colors = {
   warning: '#FFFFFF',
   info: '#FFFFFF',
   star: '#FFFFFF',
-  glow: 'rgba(34,177,90,0.15)',
+  glow: 'rgba(58,180,108,0.15)',
 } as const;
 
 /**
@@ -28,7 +28,7 @@ export const colors = {
  * verde, branco e prata (branco atenuado). Perigo só para SOS e erros.
  */
 export const accents = {
-  verde: '#22B15A',
+  verde: '#3AB46C',
   branco: '#FFFFFF',
   prata: '#A3ADA6',
   perigo: '#FF4D4F',
@@ -57,6 +57,9 @@ export const fonts = {
   medium: 'Sora_500Medium',
   semi: 'Sora_600SemiBold',
   bold: 'Sora_700Bold',
+  /** Tipografia da logo (Montserrat ExtraBold): nome da marca e títulos de destaque. */
+  marca: 'Montserrat_800ExtraBold',
+  marcaItalico: 'Montserrat_800ExtraBold_Italic',
 } as const;
 
 export const radius = { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 } as const;

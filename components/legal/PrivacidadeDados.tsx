@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Platform, Share, Text } from 'react-native';
+import { Platform, Share, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { colors, fonts } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
+import { confirmar } from '@/components/ui/Dialogo';
 
 export function PrivacidadeDados() {
   const { signOut } = useAuth();
@@ -49,7 +50,7 @@ export function PrivacidadeDados() {
             </Text>
             <Input label="Confirmação" value={conf} onChangeText={setConf} autoCapitalize="characters" />
             <Button title="Excluir definitivamente" variant="danger" small disabled={conf.trim().toUpperCase() !== 'EXCLUIR'} loading={busy}
-              onPress={() => Alert.alert('Excluir conta', 'Esta ação não pode ser desfeita.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Excluir', style: 'destructive', onPress: excluir }])} />
+              onPress={async () => { if (await confirmar({ titulo: 'Excluir sua conta?', texto: 'Seus dados pessoais serão apagados ou anonimizados. Esta ação não pode ser desfeita.', icone: 'trash-2', confirmar: 'Excluir conta', perigo: true })) excluir(); }} />
           </>
         )}
       </Card>

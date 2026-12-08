@@ -94,6 +94,28 @@ export const api = {
     return (data ?? []).map((r: { inicio: string }) => new Date(r.inicio));
   },
 
+  // ───────────── favoritos ─────────────
+  async listFavoritos(): Promise<string[]> {
+    me();
+    if (!hasBackend) { await wait(80); return [...demo().favoritos]; }
+    const { data, error } = await sb().rpc('meus_favoritos');
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as unknown[]).map((x) => (typeof x === 'string' ? x : String((x as Record<string, unknown>).meus_favoritos ?? x)));
+  },
+
+  /** Marca ou desmarca; devolve true quando passou a ser favorito. */
+  async alternarFavorito(personalId: string): Promise<boolean> {
+    me();
+    if (!hasBackend) {
+      const tem = demo().favoritos.includes(personalId);
+      demo().patch((st) => ({ favoritos: tem ? st.favoritos.filter((f) => f !== personalId) : [personalId, ...st.favoritos] }));
+      return !tem;
+    }
+    const { data, error } = await sb().rpc('alternar_favorito', { p_personal: personalId });
+    if (error) throw new Error(error.message);
+    return Boolean(data);
+  },
+
   // ───────────── agendamento ─────────────
   async criarAgendamento(n: NovoAgendamento): Promise<Agendamento> {
     const u = me();

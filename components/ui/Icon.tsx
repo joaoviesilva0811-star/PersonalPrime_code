@@ -40,6 +40,8 @@ const ICONS = {
   award: [c(12, 9, 5.5), 'M8.7 13.6L7.5 21l4.5-2.6 4.5 2.6-1.2-7.4'],
   zap: ['M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6l1-8z'],
   'trash-2': ['M4 7h16', 'M9 7V4.5h6V7', 'M6.5 7l.8 12.3a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9L17.5 7', 'M10 11v5.5M14 11v5.5'],
+  sunrise: ['M3 18.5h18', 'M7.2 18.5a4.8 4.8 0 0 1 9.6 0', 'M12 6.5v3.2M5.1 11.4l1.9 1.6M18.9 11.4 17 13M9.8 5.3 12 3.5l2.2 1.8'],
+  moon: ['M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z'],
   sun: [c(12, 12, 3.8), 'M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8'],
   star: [STAR],
   smartphone: ['M8 2.8h8a1.5 1.5 0 0 1 1.5 1.5v15.4A1.5 1.5 0 0 1 16 21.2H8a1.5 1.5 0 0 1-1.5-1.5V4.3A1.5 1.5 0 0 1 8 2.8z', 'M10.5 18h3'],
@@ -75,7 +77,7 @@ const ICONS = {
   flame: ['M12 21c-3.9 0-6.5-2.7-6.5-6.2 0-3 2-4.9 3.5-6.8.5 1.3 1.2 2 2 2.3C11 7.5 12.2 5 14 3c.5 3 4.5 5.3 4.5 11.8C18.5 18.3 15.9 21 12 21z'],
   info: [c(12, 12, 9), 'M12 11v5.5', dot(12, 7.8, 1)],
   // ── modalidades ──
-  kettlebell: ['M7.9 10.4V7.7a4.1 4.1 0 0 1 8.2 0v2.7', 'M7.3 20.2a6.7 6.7 0 1 1 9.4 0z'],
+  kettlebell: ['M7.1 12.4 6.6 8.2a3.2 3.2 0 0 1 3.2-3.5h4.4a3.2 3.2 0 0 1 3.2 3.5l-.5 4.2', 'M8.7 20.4a6 6 0 1 1 6.6 0z'],
   dumbbell: ['M6.5 7.5v9M17.5 7.5v9M3.8 10v4M20.2 10v4M6.5 12h11'],
   lotus: ['M12 4.5c2 2.2 3 4.6 3 7.2s-1.4 5.1-3 6.3c-1.6-1.2-3-3.7-3-6.3s1-5 3-7.2z', 'M12 18c-3.8 0-7-2.3-8-6.3 2.6-.3 5 .4 6.6 2', 'M12 18c3.8 0 7-2.3 8-6.3-2.6-.3-5 .4-6.6 2', 'M7 20.8h10'],
   runner: [dot(15, 4.6, 1.9), 'M12.6 7.6L11 13.2', 'M7.8 10.2l3.6-2.5 2.8 2.6 3.3.6', 'M11 13.2l2.8 2.9-1.1 4.9', 'M11 13.2l-2.4 3.4H5.2'],
@@ -95,7 +97,6 @@ const ICONS = {
   grid: ['M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'],
   repeat: ['M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19', 'M16 3l3 3-3 3', 'M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5', 'M8 21l-3-3 3-3'],
   pulse: ['M3 12h3.5l2-4.5 3.5 9 2.5-6 1.5 1.5H21'],
-  prime: [dot(14.6, 4.8, 1.9), 'M5.2 19.8l2.7-9.6a1.6 1.6 0 0 1 1-1.1c2.600-.9 4.900-.5 6.200 1', 'M4 20.2l7.200-6.200c1.300-1.100 2.300-1.100 3.400-1.300L20.200 9.400M16.600 8.800l3.700.6-.8 3.700'],
   spark: ['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z', 'M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z'],
 } as const;
 
@@ -107,7 +108,7 @@ export function Icon({ name, size = 24, color = colors.textPrimary, fill = false
     <Svg style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no">
       {parts.map((d, i) =>
         d.startsWith('F:') ? <Path key={i} d={d.slice(2)} fill={color} /> : (
-          <Path key={i} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" fill={fill && name === 'star' ? color : 'none'} />
+          <Path key={i} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" fill={fill && (name === 'star' || name === 'heart') ? color : 'none'} />
         ),
       )}
     </Svg>

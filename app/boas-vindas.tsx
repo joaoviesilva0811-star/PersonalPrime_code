@@ -4,9 +4,9 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BrandBurst } from '@/components/brand/BrandBurst';
+import { LogoAnimada } from '@/components/brand/LogoAnimada';
+import { Logo } from '@/components/brand/Marca';
 import { IlustraEscudo, IlustraMapa, IlustraPix } from '@/components/brand/Ilustracoes';
-import { Wordmark } from '@/components/brand/Wordmark';
 import { Button } from '@/components/ui/Button';
 import { Float } from '@/components/ui/Motion';
 import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
@@ -18,9 +18,9 @@ interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto
 
 const SLIDES: Slide[] = [
   {
-    id: 'marca', cor: 'verde', kicker: 'BEM-VINDO AO', titulo: 'O personal certo, onde você estiver.',
+    id: 'marca', cor: 'verde', kicker: 'BEM-VINDO', titulo: 'O personal certo, onde você estiver.',
     texto: 'Treinos presenciais com profissionais de CREF validado, agenda em tempo real e pagamento protegido.',
-    arte: (lado) => <BrandBurst size={lado} />,
+    arte: (lado) => <LogoAnimada largura={Math.round(lado * 0.86)} />,
   },
   {
     id: 'mapa', cor: 'verde', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
@@ -47,7 +47,7 @@ function Ponto({ ativo, cor }: { ativo: boolean; cor: string }) {
 export default function BoasVindas() {
   const { width, height } = useWindowDimensions();
   // A arte encolhe em telas baixas para o texto e o botão nunca empurrarem nada para fora.
-  const lado = Math.round(Math.min(width - 48, 300, height * 0.34));
+  const lado = Math.round(Math.min(width - 48, 320, height * 0.38));
   const largura = Math.min(width - 48, lado * 1.25); // ilustrações 5:4
   const [i, setI] = useState(0);
   const lista = useRef<FlatList<Slide>>(null);
@@ -62,7 +62,7 @@ export default function BoasVindas() {
       <LinearGradient pointerEvents="none" colors={[alpha(cor, 0.16), 'rgba(0,0,0,0)']} style={styles.topo} />
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={styles.barra}>
-          {i > 0 ? <Wordmark size={18} /> : <View />}
+          {i > 0 ? <Animated.View entering={FadeInDown.duration(260)}><Logo layout="horizontal" largura={128} /></Animated.View> : <View />}
           {!ultimo && (
             <Pressable onPress={() => ir(SLIDES.length - 1)} hitSlop={12} accessibilityRole="button">
               <Text style={styles.pular}>Pular</Text>
@@ -85,11 +85,10 @@ export default function BoasVindas() {
           renderItem={({ item }) => (
             <View style={{ width, paddingHorizontal: 24, flex: 1, justifyContent: 'center' }}>
               <View style={[styles.arte, { height: lado + 12 }]}>
-                <View style={[styles.brilho, { width: lado, height: lado, borderRadius: lado / 2, backgroundColor: alpha(accents[item.cor], 0.07) }]} />
+                {item.id === 'marca' ? null : <View style={[styles.brilho, { width: lado, height: lado, borderRadius: lado / 2, backgroundColor: alpha(accents[item.cor], 0.07) }]} />}
                 <Float amp={item.id === 'marca' ? 0 : 5}>{item.arte(lado, largura)}</Float>
               </View>
               <Text style={[styles.kicker, { color: accents[item.cor] }]}>{item.kicker}</Text>
-              {item.id === 'marca' ? <View style={{ marginBottom: 12 }}><Wordmark size={40} /></View> : null}
               <Text style={styles.titulo}>{item.titulo}</Text>
               <Text style={styles.texto}>{item.texto}</Text>
             </View>
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
   arte: { alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
   brilho: { position: 'absolute' },
   kicker: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.8 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, lineHeight: 33, letterSpacing: -0.6 },
   texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 12, marginBottom: 8 },
   rodape: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
   pontos: { flexDirection: 'row', gap: 6, marginBottom: 18 },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -9,6 +9,7 @@ import { InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Commo
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarEmail, validarTelefoneBR } from '@/lib/rules';
+import { avisar } from '@/components/ui/Dialogo';
 
 function formatarData(t: string) {
   const d = t.replace(/\D/g, '').slice(0, 8);
@@ -46,7 +47,7 @@ export default function CadastroAluno() {
     setBusy(true);
     try {
       const logado = await signUp({ role: 'aluno', nome: f.nome.trim(), email: f.email, senha: f.senha, telefone: f.telefone, data_nascimento: iso, nome_emergencia: f.ne, telefone_emergencia: f.te });
-      if (!logado) { setErro(''); Alert.alert('Confirme seu e-mail', 'Enviamos um link de confirmação. Depois de confirmar, entre com sua senha para verificar o telefone.'); return router.replace('/(auth)/login'); }
+      if (!logado) { setErro(''); avisar('Confirme seu e-mail', 'Enviamos um link de confirmação. Depois de confirmar, entre com sua senha para verificar o telefone.', 'mail'); return router.replace('/(auth)/login'); }
       router.replace('/contrato');
     } catch (e: any) { setErro(e.message); }
     finally { setBusy(false); }

@@ -41,7 +41,7 @@ export default function Dashboard() {
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
-          <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: -0.7 }}>Seu painel</Text>
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6 }}>Seu painel</Text>
         </View>
         <Avatar uri={user.avatar_url} nome={user.nome} size={46} />
       </View>

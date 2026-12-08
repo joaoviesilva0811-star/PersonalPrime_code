@@ -5,15 +5,17 @@ import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
+import { Montserrat_800ExtraBold, Montserrat_800ExtraBold_Italic } from '@expo-google-fonts/montserrat';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
+import { DialogoHost } from '@/components/ui/Dialogo';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold });
+  const [loaded] = useFonts({ Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold, Montserrat_800ExtraBold, Montserrat_800ExtraBold_Italic });
   const init = useAuth((s) => s.init);
   const loading = useAuth((s) => s.loading);
   const recuperando = useAuth((s) => s.recuperando);
@@ -46,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />
           <Stack.Screen name="treino/[id]" options={{ animation: 'slide_from_bottom', animationDuration: 340 }} />
         </Stack>
+        <DialogoHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

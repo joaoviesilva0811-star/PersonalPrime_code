@@ -1,7 +1,7 @@
 # Personal Prime
 
 Marketplace mobile (Android + iOS) de personal trainers: busca, agendamento, Pix, check-in por GPS,
-SOS, Sinal Verde, chat e avaliação. Expo SDK 58 · React Native · TypeScript · Supabase · Zustand.
+SOS, Sinal Verde, favoritos, chat e avaliação. Expo SDK 58 · React Native · TypeScript · Supabase · Zustand.
 
 ## Rodar
 ```bash
@@ -32,6 +32,7 @@ Já aplicado no projeto: todas as migrations de `supabase/migrations/` e as Edge
 | `20261206030000_contrato_aceite.sql` | Contrato obrigatório por perfil |
 | `20261206040000_endurecer_permissoes.sql` | Menor privilégio: `anon` sem acesso, escrita só por RPC |
 | `20261206050000_views_privadas.sql` | Views no schema `interno`, expostas só por funções (`personais_publicos`, `meus_agendamentos`, `avaliacoes_do_personal`) |
+| `20261208000000_favoritos.sql` | Personais favoritos do aluno (`meus_favoritos`, `alternar_favorito`), incluídos na exportação e na exclusão de dados |
 
 Falta configurar no painel do Supabase:
 1. **Auth → Phone (SMS)**: provedor de SMS (Twilio, MessageBird...). O telefone verificado é exigido para agendar (RN01).
@@ -57,7 +58,7 @@ supabase functions deploy acompanhar --no-verify-jwt          # link de sessão 
 | `lib/api.ts` | Camada de dados única: Supabase (produção) ou memória (pré-visualização) |
 | `lib/backend.ts` | Cliente Supabase, modo de pré-visualização e link de acompanhamento |
 | `lib/modalidades.ts` | Modalidades com ícone e cor próprios |
-| `store/` | `authStore`, `demoStore` (pré-visualização) |
+| `store/` | `authStore`, `favoritosStore`, `demoStore` (pré-visualização) |
 | `components/` | UI base, marca (`brand/`), início, agendamento, mapa, segurança |
 | `supabase/` | Migration (tabelas, RLS, RPCs, views, storage, realtime) e Edge Functions |
 
@@ -91,9 +92,15 @@ O alvo oficial continua sendo Android e iOS.
 4. No iOS o mapa usa Apple Maps (sem chave); no Android, Google Maps com a chave acima (lida por `app.config.js`).
 
 ## Identidade visual
-- Três cores principais (`theme/colors.ts`): **verde** `#22B15A` (ação, Sinal Verde, estado ativo), **preto** `#000000` (base) e **branco** `#FFFFFF` (texto, preços, selos e contraste).
+- Logo: pino de localização verde com a pessoa de braços erguidos, o halter branco no peito e o anel de chegada no chão; abaixo, **Personal** em branco e ***Prime*** em verde itálico.
+  - Matrizes em vetor: `assets/brand/personal-prime-logo.svg` (completa) e `assets/brand/personal-prime-marca.svg` (só o símbolo). Ícone, ícone adaptativo, splash e favicon em `assets/` saem dessas matrizes.
+  - No app: `components/brand/Marca.tsx` tem `Marca` (símbolo), `Logo` (vertical ou horizontal) e `NomeMarca` (só o nome). `components/brand/LogoAnimada.tsx` faz o pino descer e pousar enquanto o anel solta ondas; aparece na introdução e no login.
+- Tipografia: Montserrat ExtraBold (`fonts.marca`), a mesma do nome na logo, nos títulos; Sora no restante.
+- Três cores principais (`theme/colors.ts`): **verde** `#3AB46C`, o mesmo da logo, para ação, Sinal Verde e estado ativo; **preto** `#000000` como base; **branco** `#FFFFFF` para texto, preços, selos e contraste.
 - Tom de apoio (`accents`): prata `#A3ADA6` (branco atenuado) para estados neutros. Vermelho `#FF4D4F` só para SOS, cancelamento e erro.
 - Blocos de destaque em três versões: escuro, verde sólido e branco sólido (`Tile` com `solido`); sobre os sólidos o texto é sempre preto (`sobreSolido`).
-- Assinatura: feixe de luz diagonal a 45° (da logo); avatares em quadrado arredondado, como o ícone.
-- Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones).
-- Fluxo inspirado em apps de entrega e mobilidade: início em vitrines, mapa com tempo de chegada, agendamento em quatro passos e linha do tempo do treino (Reserva → Pix → Check-in → Treino → Feito).
+- Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`); avatares em quadrado arredondado, como o ícone.
+- Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones). Confirmações e avisos usam a janela do próprio app (`components/ui/Dialogo.tsx`), que também funciona na web.
+- Fluxo inspirado em apps de entrega e mobilidade: início em vitrines (Sinal Verde, favoritos, mais bem avaliados), mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Check-in → Treino → Feito).
+- Agendamento em três passos: **Quando** (dia e horários de manhã, tarde e noite), **Treino** (participantes e local: academia, parque ou casa/condomínio, com endereço digitado ou tirado da localização atual) e **Resumo** antes do Pix.
+- Perfil do personal com favoritar (coração) e compartilhar (link `personalprime://personal/<id>`).

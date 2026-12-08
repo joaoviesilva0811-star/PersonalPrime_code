@@ -124,7 +124,7 @@ export default function MeusTreinos() {
 }
 
 const styles = StyleSheet.create({
-  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: -0.7 },
+  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, marginTop: 4, marginBottom: 20 },
   kicker: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 },
   quando: { fontFamily: fonts.semi, fontSize: 12 },

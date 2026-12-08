@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { Wordmark } from '@/components/brand/Wordmark';
+import { Logo } from '@/components/brand/Marca';
 import { accents, colors, fonts, type Accent } from '@/theme/colors';
 
 function Perfil({ cor, icon, titulo, texto, itens, onPress }: { cor: Accent; icon: IconName; titulo: string; texto: string; itens: string[]; onPress: () => void }) {
@@ -38,7 +38,7 @@ export default function Cadastro() {
       <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/login'))} hitSlop={12} style={{ marginBottom: 22 }} accessibilityLabel="Voltar">
         <Icon name="arrow-left" size={24} color={colors.textPrimary} />
       </Pressable>
-      <Reveal i={0}><Wordmark size={20} /></Reveal>
+      <Reveal i={0}><Logo layout="horizontal" largura={150} /></Reveal>
       <Reveal i={1}>
         <Text style={styles.h}>Como você vai usar o app?</Text>
         <Text style={styles.sub}>Cada perfil tem seu contrato e suas ferramentas. Você escolhe uma vez.</Text>
@@ -61,7 +61,7 @@ export default function Cadastro() {
 }
 
 const styles = StyleSheet.create({
-  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, marginTop: 22 },
+  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, marginTop: 22 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 22 },
   t: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.3 },
   s: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 2 },

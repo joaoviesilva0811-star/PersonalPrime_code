@@ -12,7 +12,7 @@ function TabIcon({ name, color, focused }: { name: IconName; color: import("reac
   const pill = useAnimatedStyle(() => ({ opacity: withSpring(focused ? 1 : 0), transform: [{ scaleX: withSpring(focused ? 1 : 0.4, { damping: 14 }) }] }));
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: 56, height: 32 }}>
-      <Animated.View style={[{ position: 'absolute', width: 56, height: 32, borderRadius: 16, backgroundColor: 'rgba(34,177,90,0.14)' }, pill]} />
+      <Animated.View style={[{ position: 'absolute', width: 56, height: 32, borderRadius: 16, backgroundColor: 'rgba(58,180,108,0.14)' }, pill]} />
       <Animated.View style={a}><Icon name={name} size={21} color={color as string} strokeWidth={focused ? 2.2 : 1.9} /></Animated.View>
     </View>
   );
