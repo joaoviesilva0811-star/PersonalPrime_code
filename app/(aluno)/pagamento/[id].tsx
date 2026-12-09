@@ -1,117 +1,274 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import QRCode from 'react-native-qrcode-svg';
 import { Screen } from '@/components/ui/Screen';
 import { Confetti } from '@/components/ui/Confetti';
-import { Pop, PulseDot, Reveal } from '@/components/ui/Motion';
-import { Card, InlineAlert, Title } from '@/components/ui/Common';
+import { Pop, PulseDot, Reveal, Tap } from '@/components/ui/Motion';
+import { InlineAlert } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
 import { Icon } from '@/components/ui/Icon';
-import { api } from '@/lib/api';
+import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { accents, alpha, colors, fonts, radius, sobreSolido } from '@/theme/colors';
+import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
-import { brl, dataHora, mmss } from '@/lib/format';
+import { brl, diaRelativo, hhmm, restante } from '@/lib/format';
 import { useCountdown } from '@/hooks/useCountdown';
-import type { Agendamento, Cobranca } from '@/types';
+import type { Agendamento, Cobranca, Finalidade } from '@/types';
+
+const TITULO: Record<Finalidade, string> = {
+  reserva: 'Pague com Pix',
+  minha_cota: 'Pague a sua parte',
+  cobrir: 'Pagar as vagas abertas',
+  reduzir: 'Treinar com quem pagou',
+};
 
 export default function Pagamento() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, finalidade } = useLocalSearchParams<{ id: string; finalidade?: Finalidade }>();
   const [ag, setAg] = useState<Agendamento | null>(null);
   const [cob, setCob] = useState<Cobranca | null>(null);
   const [erro, setErro] = useState('');
   const [copiado, setCopiado] = useState(false);
   const [pago, setPago] = useState(false);
-  const iniciou = useRef(false);
-  const seg = useCountdown(ag?.expira_em);
+  const [simulando, setSimulando] = useState(false);
+  const pedido = useRef(false);
+  const seg = useCountdown(cob?.expiraEm ?? ag?.expira_em);
 
-  const carregar = useCallback(async () => {
+  const gerar = useCallback(async () => {
+    setErro('');
     try {
       const a = await api.getAgendamento(id);
-      if (!a) return setErro('Agendamento não encontrado.');
+      if (!a) return setErro('Treino não encontrado.');
       setAg(a);
-      if (a.status !== 'pendente_pagamento') return;
-      if (!iniciou.current) { iniciou.current = true; setCob(await api.criarCobranca(a)); }
+      const c = await api.criarCobranca(id, finalidade);
+      setCob(c);
+      if (c.pago) { setPago(true); setAg(await api.getAgendamento(id)); }
     } catch (e: any) { setErro(e.message); }
-  }, [id]);
-  useEffect(() => { carregar(); }, [carregar]);
+  }, [id, finalidade]);
 
-  // polling a cada 3 s (RN: detectar pagamento confirmado)
+  useEffect(() => { if (!pedido.current) { pedido.current = true; gerar(); } }, [gerar]);
+
+  // confere o pagamento a cada 3 s: a confirmação chega pelo webhook do banco
   useEffect(() => {
-    if (pago) return;
+    if (pago || !cob?.pagamentoId) return;
     const t = setInterval(async () => {
-      const a = await api.getAgendamento(id).catch(() => null);
-      if (!a) return;
-      setAg(a);
-      if (a.status === 'confirmado') { setPago(true); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); setTimeout(() => router.replace(`/(aluno)/agendamento/${id}`), 1400); }
+      const st = await api.statusPagamento(cob.pagamentoId).catch(() => null);
+      if (st === 'pago') {
+        setPago(true);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        setAg(await api.getAgendamento(id).catch(() => null));
+      }
     }, 3000);
     return () => clearInterval(t);
-  }, [id, pago]);
+  }, [cob?.pagamentoId, pago, id]);
 
-  const expirou = !!ag && ag.status === 'pendente_pagamento' && seg === 0 && !!ag.expira_em;
-  const cancelado = ag?.status.startsWith('cancelado');
-
-  if (!ag) return <Screen>{erro ? <InlineAlert>{erro}</InlineAlert> : <ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} />}</Screen>;
-
-  if (pago || ag.status === 'confirmado') {
+  if (!ag) {
     return (
       <Screen>
-        <Confetti />
-        <View style={{ alignItems: 'center', marginTop: 70 }}>
-          <Pop><View style={{ width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', marginBottom: 22, transform: [{ rotate: '-6deg' }] }}><Icon name="check" size={52} color="#111606" strokeWidth={3} /></View></Pop>
-          <Title sub="Seu treino está confirmado e o chat foi liberado.">Pagamento confirmado!</Title>
-          <Button title="Ver meu treino" onPress={() => router.replace(`/(aluno)/agendamento/${id}`)} style={{ alignSelf: 'stretch' }} />
+        <Topo />
+        {erro ? <InlineAlert>{erro}</InlineAlert> : <ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} />}
+      </Screen>
+    );
+  }
+
+  const fin: Finalidade = cob?.finalidade ?? finalidade ?? 'reserva';
+  if (pago) return <Sucesso a={ag} fin={fin} />;
+
+  const expirou = !!cob && !!cob.expiraEm && seg === 0;
+  if (expirou || ['cancelado_aluno', 'cancelado_personal', 'expirado'].includes(ag.status)) {
+    return (
+      <Screen>
+        <Topo />
+        <View style={{ alignItems: 'center', marginTop: 40 }}>
+          <AccentIcon name="clock" cor="prata" size={72} />
+          <Text style={[st.titulo, { textAlign: 'center', marginTop: 18 }]}>O tempo para pagar acabou</Text>
+          <Text style={[st.sub, { textAlign: 'center' }]}>{fin === 'reserva' ? 'O horário voltou para a agenda do personal. Nada foi cobrado.' : 'Este Pix não vale mais. Nada foi cobrado.'}</Text>
+        </View>
+        <View style={{ gap: 10, marginTop: 28 }}>
+          {fin !== 'reserva' && ag.status === 'aguardando_grupo' && <Button title="Gerar novo Pix" icon="rotate-ccw" onPress={() => { setCob(null); gerar(); }} />}
+          {fin === 'reserva' && <Button title="Escolher outro horário" icon="calendar" onPress={() => router.replace(`/(aluno)/agendar/${ag.personal_id}`)} />}
+          <Button title="Ver treino" variant="ghost" onPress={() => router.replace(`/(aluno)/agendamento/${ag.id}`)} />
         </View>
       </Screen>
     );
   }
 
-  if (expirou || cancelado) {
-    return (
-      <Screen>
-        <Title sub="O tempo para pagar acabou e o horário voltou ao catálogo.">Reserva expirada</Title>
-        <Button title="Escolher outro horário" onPress={() => router.replace(`/(aluno)/personal/${ag.personal_id}`)} />
-      </Screen>
-    );
-  }
+  const urgente = seg > 0 && seg < 120;
+  const corTempo = urgente ? accents.perigo : accents.branco;
+  const copiar = async () => {
+    if (!cob?.codigoPix) return;
+    await Clipboard.setStringAsync(cob.codigoPix);
+    Haptics.selectionAsync().catch(() => {});
+    setCopiado(true); setTimeout(() => setCopiado(false), 2500);
+  };
 
-  const urgente = seg < 120;
   return (
     <Screen>
-      <Title sub={`${ag.personal_nome} · ${dataHora(ag.inicio)}`}>Pague com Pix</Title>
-      {!!erro && <InlineAlert>{erro}</InlineAlert>}
-      <Card style={{ alignItems: 'center', marginBottom: 14 }}>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Valor total</Text>
-        <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 34, marginVertical: 4 }}>{brl(ag.valor)}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(urgente ? accents.perigo : accents.branco, 0.12), paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill }}>
-          <Icon name="stopwatch" size={15} color={urgente ? accents.perigo : accents.branco} style={{ marginRight: 6 }} /><Text style={{ color: urgente ? accents.perigo : accents.branco, fontFamily: fonts.bold }}>Expira em {mmss(seg)}</Text>
+      <Topo />
+      <Text style={st.titulo}>{TITULO[fin]}</Text>
+      <Text style={st.sub}>{ag.personal_nome} · {diaRelativo(ag.inicio)}, {hhmm(ag.inicio)}</Text>
+      {!!erro && <View style={{ marginTop: 14 }}><InlineAlert>{erro}</InlineAlert></View>}
+
+      <Reveal i={0}>
+        <Tile cor="verde" style={{ marginTop: 18, padding: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={st.over}>VALOR NO PIX</Text>
+            {cob?.expiraEm && seg > 0 ? (
+              <View style={[st.tempo, { backgroundColor: alpha(corTempo, 0.12), borderColor: alpha(corTempo, 0.3) }]}>
+                <Icon name="stopwatch" size={13} color={corTempo} />
+                <Text style={[st.tempoT, { color: corTempo }]}>{restante(seg)}</Text>
+              </View>
+            ) : null}
+          </View>
+          <Text style={st.valor}>{cob ? brl(cob.valorPix) : '—'}</Text>
+          {cob && cob.valorCredito > 0 && (
+            <Text style={st.detalhe}>{brl(cob.valor)} com {brl(cob.valorCredito)} do seu crédito</Text>
+          )}
+          {fin === 'reduzir' && <Text style={st.detalhe}>A diferença para o treino com {ag.vagas_pagas} {ag.vagas_pagas === 1 ? 'pessoa' : 'pessoas'}.</Text>}
+          {fin === 'cobrir' && <Text style={st.detalhe}>Você paga as vagas que ficaram abertas e a turma treina completa.</Text>}
+
+          <View style={st.qrCaixa}>
+            {cob?.qrCodeBase64 ? (
+              <Image source={{ uri: `data:image/png;base64,${cob.qrCodeBase64}` }} style={{ width: 196, height: 196 }} contentFit="contain" accessibilityLabel="QR Code do Pix" />
+            ) : cob?.codigoPix ? (
+              <QRCode value={cob.codigoPix} size={196} />
+            ) : (
+              <View style={{ width: 196, height: 196, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#000" /></View>
+            )}
+          </View>
+
+          <Text style={[st.over, { marginTop: 16 }]}>PIX COPIA E COLA</Text>
+          <View style={st.copia}>
+            <Text numberOfLines={1} style={st.copiaT} selectable>{cob?.codigoPix ?? 'gerando…'}</Text>
+            <Tap onPress={copiar} disabled={!cob?.codigoPix} style={[st.copiar, copiado && { backgroundColor: accents.verde }]} accessibilityRole="button" accessibilityLabel="Copiar código Pix">
+              <Icon name={copiado ? 'check' : 'copy'} size={15} color={copiado ? sobreSolido.forte : colors.textPrimary} />
+              <Text style={[st.copiarT, copiado && { color: sobreSolido.forte }]}>{copiado ? 'Copiado' : 'Copiar'}</Text>
+            </Tap>
+          </View>
+        </Tile>
+      </Reveal>
+
+      <Reveal i={1}>
+        <View style={st.passos}>
+          {['Abra o app do seu banco', 'Pix → ler QR Code ou copia e cola', 'Volte aqui: a confirmação é automática'].map((t, i) => (
+            <View key={t} style={st.passo}>
+              <View style={st.passoN}><Text style={st.passoNT}>{i + 1}</Text></View>
+              <Text style={st.passoT}>{t}</Text>
+            </View>
+          ))}
         </View>
-      </Card>
-
-      <Card style={{ alignItems: 'center' }}>
-        {cob ? (
-          <>
-            <View style={{ backgroundColor: '#fff', padding: 14, borderRadius: radius.md }}><QRCode value={cob.codigoPix} size={190} /></View>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, textAlign: 'center', marginTop: 14 }}>Abra o app do seu banco → Pix → Ler QR Code{'\n'}ou use o Pix copia e cola:</Text>
-            <Text numberOfLines={2} style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginVertical: 10, textAlign: 'center' }}>{cob.codigoPix}</Text>
-            <Button title={copiado ? 'Código copiado' : 'Copiar código Pix'} icon="copy" variant="secondary" style={{ alignSelf: 'stretch' }}
-              onPress={async () => { await Clipboard.setStringAsync(cob.codigoPix); setCopiado(true); setTimeout(() => setCopiado(false), 2500); }} />
-          </>
-        ) : <ActivityIndicator color={colors.primary} style={{ margin: 40 }} />}
-      </Card>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16 }}>
-        <PulseDot size={8} />
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 10 }}>Aguardando confirmação do pagamento…</Text>
-      </View>
-
-      {!hasBackend && (
-        <View style={{ marginTop: 20 }}>
-          <Button title="Confirmar pagamento" icon="check" onPress={() => api.simularPagamento(ag.id)} />
+        <View style={st.esperando}>
+          <PulseDot size={8} />
+          <Text style={st.esperandoT}>Aguardando o pagamento…</Text>
         </View>
+      </Reveal>
+
+      <Reveal i={2}>
+        <View style={st.aviso}>
+          <Icon name="shield" size={18} color={accents.verde} style={{ marginTop: 1 }} />
+          <Text style={st.avisoT}>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>Pague só por esta tela. </Text>
+            O recebedor é a Personal Prime, que guarda o valor até o treino acontecer. Nunca faça Pix direto para o personal nem por pedido no chat.
+          </Text>
+        </View>
+      </Reveal>
+
+      {!hasBackend && cob && (
+        <Button title="Prévia: simular o Pix pago" icon="zap" variant="secondary" loading={simulando}
+          onPress={async () => { setSimulando(true); try { await api.simularPagamento(cob.pagamentoId); } finally { setSimulando(false); } }} style={{ marginTop: 18 }} />
       )}
     </Screen>
   );
 }
+
+function Topo() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
+      <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={st.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
+        <Icon name="arrow-left" size={20} color={colors.textPrimary} />
+      </Tap>
+    </View>
+  );
+}
+
+/** Depois do Pix: treino confirmado ou turma se formando (com o convite pronto para mandar). */
+function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
+  const [copiado, setCopiado] = useState(false);
+  const grupo = a.status === 'aguardando_grupo';
+  const codigo = a.convite_token;
+  const titulo = fin === 'minha_cota' ? 'Sua parte está paga!' : grupo ? 'Reserva garantida!' : 'Treino confirmado!';
+  const texto = grupo
+    ? a.papel === 'organizador'
+      ? `Agora mande o convite. Cada pessoa paga ${brl(a.valor_por_pessoa)} pelo app${a.grupo_ate ? ` até ${hhmm(a.grupo_ate)}` : ''}.`
+      : 'Você está na turma. Assim que todo mundo pagar, o treino fica confirmado e você recebe um aviso.'
+    : `O dinheiro fica guardado até o treino. O chat com ${a.personal_nome.split(' ')[0]} já está aberto.`;
+
+  const compartilhar = async () => {
+    if (!codigo) return;
+    try {
+      await Share.share({ message: `Bora treinar junto? Treino com ${a.personal_nome} ${diaRelativo(a.inicio).toLowerCase()} às ${hhmm(a.inicio)}, em ${a.local_nome}. A sua parte é ${brl(a.valor_por_pessoa)}. No app Personal Prime, use o código ${codigoLegivel(codigo)} ou abra: ${linkConvite(codigo)}` });
+    } catch { /* fechou */ }
+  };
+
+  return (
+    <Screen>
+      <Confetti />
+      <View style={{ alignItems: 'center', marginTop: 56 }}>
+        <Pop>
+          <View style={st.check}><Icon name="check" size={52} color={sobreSolido.forte} strokeWidth={3} /></View>
+        </Pop>
+        <Text style={[st.titulo, { textAlign: 'center', marginTop: 24 }]}>{titulo}</Text>
+        <Text style={[st.sub, { textAlign: 'center', maxWidth: 320 }]}>{texto}</Text>
+      </View>
+
+      {grupo && a.papel === 'organizador' && codigo && (
+        <Reveal i={1}>
+          <Tile cor="branco" style={{ marginTop: 26, padding: 18 }}>
+            <Text style={st.over}>CÓDIGO DO CONVITE</Text>
+            <Text style={st.codigo} selectable>{codigoLegivel(codigo)}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+              <Button small variant="secondary" color={accents.branco} icon={copiado ? 'check' : 'copy'} title={copiado ? 'Copiado' : 'Copiar'} style={{ flex: 1 }}
+                onPress={async () => { await Clipboard.setStringAsync(codigoLegivel(codigo)); setCopiado(true); setTimeout(() => setCopiado(false), 2200); }} />
+              <Button small icon="share-2" title="Enviar convite" style={{ flex: 1.4 }} onPress={compartilhar} />
+            </View>
+          </Tile>
+        </Reveal>
+      )}
+
+      <View style={{ marginTop: 22, gap: 8 }}>
+        <Button title="Ver meu treino" variant={grupo && a.papel === 'organizador' ? 'secondary' : 'primary'} icon="arrow-right" onPress={() => router.replace(`/(aluno)/agendamento/${a.id}`)} />
+        <Button title="Voltar ao início" variant="ghost" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} />
+      </View>
+    </Screen>
+  );
+}
+
+const st = StyleSheet.create({
+  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7 },
+  sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 6 },
+  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1 },
+  tempo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
+  tempoT: { fontFamily: fonts.bold, fontSize: 13, fontVariant: ['tabular-nums'] },
+  valor: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 40, letterSpacing: -1, marginTop: 6 },
+  detalhe: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 2 },
+  qrCaixa: { alignSelf: 'center', marginTop: 18, padding: 14, borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
+  copia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 6, paddingLeft: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.4)', borderWidth: 1, borderColor: colors.border },
+  copiaT: { flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 11, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
+  copiarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12 },
+  passos: { marginTop: 18, gap: 10 },
+  passo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  passoN: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  passoNT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 12 },
+  passoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 },
+  esperando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 20 },
+  esperandoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
+  aviso: { flexDirection: 'row', gap: 10, marginTop: 20, padding: 14, borderRadius: radius.md, backgroundColor: alpha(accents.verde, 0.06), borderWidth: 1, borderColor: alpha(accents.verde, 0.22) },
+  avisoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 19, flex: 1 },
+  check: { width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
+  codigo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 34, letterSpacing: 3, marginTop: 6 },
+});

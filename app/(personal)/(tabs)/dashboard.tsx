@@ -12,7 +12,7 @@ import { accents, alpha, colors, fonts, sobreSolido } from '@/theme/colors';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { Icon } from '@/components/ui/Icon';
 import { api, DashboardMetrics } from '@/lib/api';
-import { brl } from '@/lib/format';
+import { brl, quando } from '@/lib/format';
 import { useAuth } from '@/store/authStore';
 import { useSinalVerdeTracking } from '@/hooks/useSinalVerdeTracking';
 import type { PersonalResumo } from '@/types';
@@ -72,16 +72,36 @@ export default function Dashboard() {
           </View>
         </Tile>
 
-        <Tile cor="branco" solido>
+        <Tile cor="branco" solido onPress={() => router.push('/(personal)/(tabs)/carteira')} accessibilityLabel="Abrir carteira">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: sobreSolido.suave, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>GANHOS DO MÊS</Text>
+            <Text style={{ color: sobreSolido.suave, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>DISPONÍVEL PARA SAQUE</Text>
             <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
               <Icon name="wallet" size={17} color={accents.verde} />
             </View>
           </View>
-          <CountUp value={m.liquidoMes} format={brl} style={{ color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
-          <Text style={{ color: sobreSolido.suave, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Seu repasse (85%) de {brl(m.brutoMes)} em treinos pagos</Text>
+          <CountUp value={m.carteira.disponivel} format={brl} style={{ color: sobreSolido.forte, fontFamily: fonts.marca, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            {[
+              { l: 'Guardado', v: m.carteira.em_garantia + m.carteira.a_liberar },
+              { l: 'Recebido no mês', v: m.carteira.recebido_mes },
+              ...(m.carteira.em_analise > 0 ? [{ l: 'Em análise', v: m.carteira.em_analise }] : []),
+            ].map((x) => (
+              <View key={x.l} style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.07)' }}>
+                <Text style={{ color: sobreSolido.suave, fontFamily: fonts.medium, fontSize: 10.5 }}>{x.l}</Text>
+                <Text style={{ color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 14, marginTop: 2 }}>{brl(x.v)}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={{ color: sobreSolido.suave, fontFamily: fonts.regular, fontSize: 12, marginTop: 10 }}>
+            {m.carteira.proxima_liberacao ? `Próxima liberação ${quando(m.carteira.proxima_liberacao)} · ` : ''}{m.carteira.treinos_mes} {m.carteira.treinos_mes === 1 ? 'treino' : 'treinos'} no mês
+          </Text>
         </Tile>
+
+        {m.contestacoesAbertas > 0 && (
+          <View style={{ marginTop: 12 }}>
+            <InlineAlert kind="warning">{m.contestacoesAbertas === 1 ? 'Um aluno contou um problema' : `${m.contestacoesAbertas} alunos contaram problemas`} depois do treino. O valor fica em análise até a nossa equipe responder.</InlineAlert>
+          </View>
+        )}
 
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
           <Tile cor="branco" style={{ flex: 1 }}>
@@ -117,6 +137,11 @@ export default function Dashboard() {
 
         <SectionTitle>Treinos de hoje</SectionTitle>
         {m.hoje.length === 0 ? <Empty icon="coffee" title="Dia livre por enquanto" text="Quando alguém agendar para hoje, aparece aqui." /> : m.hoje.map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
+
+        {m.proximos.length > 0 && (<>
+          <SectionTitle right={<Text onPress={() => router.push('/(personal)/(tabs)/agenda')} style={{ color: accents.verde, fontFamily: fonts.semi, fontSize: 13 }}>Ver agenda</Text>}>Próximos</SectionTitle>
+          {m.proximos.slice(0, 3).map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
+        </>)}
 
         <SinalVerdeSheet visible={sheet} onClose={() => setSheet(false)} ativo={p.sinal_verde_ativo} local={p.sinal_verde_local ?? ''} onSave={async (ativo, local) => { await api.atualizarPersonal({ sinal_verde_ativo: ativo, sinal_verde_local: ativo ? local : null }); await carregar(); }} />
       </>)}

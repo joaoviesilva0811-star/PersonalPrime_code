@@ -67,17 +67,21 @@ export function Badge({ label, color = colors.primary, icon }: { label: string; 
 
 export const STATUS_INFO: Record<AgendamentoStatus, { label: string; color: string }> = {
   pendente_pagamento: { label: 'Aguardando pagamento', color: accents.prata },
+  aguardando_grupo: { label: 'Grupo se formando', color: accents.prata },
   confirmado: { label: 'Confirmado', color: accents.branco },
   em_andamento: { label: 'Em andamento', color: accents.verde },
-  concluido: { label: 'Concluído', color: accents.prata },
+  concluido: { label: 'Concluído', color: accents.verde },
+  nao_compareceu: { label: 'Falta registrada', color: accents.perigo },
   cancelado_aluno: { label: 'Cancelado', color: accents.perigo },
   cancelado_personal: { label: 'Cancelado pelo personal', color: accents.perigo },
+  expirado: { label: 'Expirado', color: accents.prata },
+  nao_realizado: { label: 'Não realizado', color: accents.prata },
 };
 export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   const i = STATUS_INFO[status];
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {status === 'em_andamento' && <PulseDot size={8} />}
+      {(status === 'em_andamento' || status === 'aguardando_grupo') && <PulseDot size={8} color={status === 'aguardando_grupo' ? accents.prata : undefined} />}
       <Badge label={i.label} color={i.color} />
     </View>
   );

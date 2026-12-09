@@ -131,7 +131,7 @@ export default function Treino() {
         <Button title="Fazer denúncia" icon="flag" variant="ghost" onPress={() => setReport(true)} />
       </View>
 
-      <ReportSheet visible={report} onClose={() => setReport(false)} onSubmit={async (m, d) => { await api.denunciar(a, m, d); setReport(false); setAviso({ k: 'success', t: 'Denúncia enviada. Nossa equipe vai analisar com prioridade.' }); }} />
+      <ReportSheet visible={report} onClose={() => setReport(false)} nome={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} onSubmit={async (m, d, bloquear) => { await api.denunciar({ agendamentoId: a.id, motivo: m, descricao: d, bloquear }); setReport(false); setAviso({ k: 'success', t: bloquear ? 'Denúncia enviada e bloqueio feito. Nossa equipe vai analisar com prioridade.' : 'Denúncia enviada. Nossa equipe vai analisar com prioridade.' }); }} />
 
       <Sheet visible={sosSheet} onClose={() => setSosSheet(false)} title="SOS acionado">
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginBottom: 16 }}>

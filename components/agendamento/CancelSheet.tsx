@@ -1,33 +1,119 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { Chip, InlineAlert, Sheet } from '@/components/ui/Common';
+import { StyleSheet, Text, View } from 'react-native';
+import { Chip, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
-import { colors, fonts } from '@/theme/colors';
-import { brl } from '@/lib/format';
-import { reembolsoCancelamentoAluno, reembolsoCancelamentoPersonal } from '@/lib/rules';
-import type { Agendamento, Role } from '@/types';
+import { Icon } from '@/components/ui/Icon';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { brl, restante } from '@/lib/format';
+import { faixaCancelamento, CANCEL_PERSONAL_LIMITE_H, CREDITO_FALHA_PERSONAL } from '@/lib/rules';
+import { useCountdown } from '@/hooks/useCountdown';
+import type { Agendamento } from '@/types';
 
-const MOTIVOS = ['Imprevisto pessoal', 'Mudança de planos', 'Problema de saúde', 'Local inadequado', 'Outro'];
+const MOTIVOS_ALUNO = ['Imprevisto', 'Mudança de planos', 'Saúde', 'Clima', 'Outro'];
+const MOTIVOS_PERSONAL = ['Imprevisto', 'Saúde', 'Local indisponível', 'Clima', 'Outro'];
 
-export function CancelSheet({ visible, onClose, a, role, onConfirm }: { visible: boolean; onClose: () => void; a: Agendamento; role: Role; onConfirm: (motivo: string) => Promise<void> }) {
-  const [motivo, setMotivo] = useState(MOTIVOS[0]);
+/** Cancelar encerra o treino de todos? (personal, ou organizador antes de fechar / pagando tudo / em casa) */
+export function cancelamentoEncerraTudo(a: Agendamento) {
+  if (a.papel === 'personal') return true;
+  if (a.papel !== 'organizador') return false;
+  return a.status !== 'confirmado' || a.modo_pagamento === 'organizador' || a.local_tipo === 'domicilio';
+}
+
+const FAIXAS = [
+  { pct: 1, titulo: 'Até 2 h antes', valor: '100%' },
+  { pct: 0.5, titulo: '2 h a 30 min', valor: '50%' },
+  { pct: 0, titulo: 'Menos de 30 min', valor: 'Sem reembolso' },
+];
+
+export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }: {
+  visible: boolean; onClose: () => void; a: Agendamento; creditoUsado?: number; onConfirm: (motivo: string) => Promise<void>;
+}) {
+  const souPersonal = a.papel === 'personal';
+  const motivos = souPersonal ? MOTIVOS_PERSONAL : MOTIVOS_ALUNO;
+  const [motivo, setMotivo] = useState(motivos[0]);
   const [busy, setBusy] = useState(false);
-  const pago = a.status !== 'pendente_pagamento';
-  const r = role === 'aluno' ? reembolsoCancelamentoAluno(a.valor, new Date(a.inicio)) : reembolsoCancelamentoPersonal(a.valor);
+  const tudo = cancelamentoEncerraTudo(a);
+  const confirmado = a.status === 'confirmado';
+  const faixa = faixaCancelamento(new Date(a.inicio));
+  const pct = confirmado ? faixa.pct : 1;
+  const muda = useCountdown(confirmado && faixa.ate ? faixa.ate.toISOString() : null);
+  const alguemPagou = a.vagas_pagas > 0 || a.status === 'confirmado';
+  const tardio = new Date(a.inicio).getTime() - Date.now() < CANCEL_PERSONAL_LIMITE_H * 3_600_000;
+  const devolve = Math.round(a.meu_valor * pct * 100) / 100;
+  const titulo = tudo ? 'Cancelar treino' : 'Sair do treino';
+
   return (
-    <Sheet visible={visible} onClose={onClose} title="Cancelar treino">
-      {pago ? (
-        <InlineAlert kind={r.pct === 1 ? 'success' : 'warning'}>
-          {role === 'personal' ? 'Como o cancelamento é seu, o aluno recebe reembolso total.' : r.pct === 1 ? 'Cancelando com mais de 2h de antecedência: reembolso total.' : 'Faltam menos de 2h para o treino: reembolso de 50%.'}{' '}
-          Reembolso: {brl(r.valor)}.
-        </InlineAlert>
-      ) : <InlineAlert kind="info">Pagamento ainda não realizado — nada será cobrado.</InlineAlert>}
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginBottom: 8 }}>MOTIVO</Text>
+    <Sheet visible={visible} onClose={onClose} title={titulo}>
+      {souPersonal ? (
+        <View style={[styles.caixa, { borderColor: alpha(tardio && alguemPagou ? accents.perigo : accents.verde, 0.35) }]}>
+          <Text style={styles.rotulo}>{alguemPagou ? 'QUEM PAGOU RECEBE' : 'NINGUÉM PAGOU AINDA'}</Text>
+          <Text style={styles.grande}>{alguemPagou ? '100% de volta' : 'Sem cobrança'}</Text>
+          <Text style={styles.txt}>
+            {alguemPagou
+              ? tardio
+                ? `Faltam menos de ${CANCEL_PERSONAL_LIMITE_H} h: cada aluno também ganha ${brl(CREDITO_FALHA_PERSONAL)} em crédito, e o cancelamento conta como ocorrência no seu perfil. Três ocorrências em 30 dias suspendem o perfil por 7 dias.`
+                : 'O reembolso volta para o mesmo Pix de cada aluno. Com mais de 24 h de antecedência, não há penalidade.'
+              : 'O horário volta a ficar livre na sua agenda.'}
+          </Text>
+        </View>
+      ) : (
+        <>
+          <View style={[styles.caixa, { borderColor: alpha(pct === 1 ? accents.verde : pct > 0 ? accents.branco : accents.perigo, 0.35) }]}>
+            <Text style={styles.rotulo}>{a.meu_valor > 0 ? 'VOCÊ RECEBE DE VOLTA' : 'NADA FOI COBRADO'}</Text>
+            <Text style={[styles.grande, { color: pct === 0 && a.meu_valor > 0 ? colors.error : colors.textPrimary }]}>{brl(devolve)}</Text>
+            <Text style={styles.txt}>
+              {a.meu_valor > 0
+                ? `${Math.round(pct * 100)}% do que você pagou, no mesmo Pix${creditoUsado > 0 ? ' (a parte paga com crédito volta como crédito)' : ''}.`
+                : 'A reserva é desfeita e o Pix pendente deixa de valer.'}
+              {tudo && a.participantes > 1 && a.vagas_pagas > 1 ? ' Os outros participantes recebem tudo de volta.' : ''}
+              {!tudo && a.participantes > 1 ? ' O treino continua para o resto do grupo.' : ''}
+            </Text>
+          </View>
+          {confirmado && a.meu_valor > 0 && (
+            <View style={{ marginBottom: 18 }}>
+              <View style={styles.regua}>
+                {FAIXAS.map((f) => {
+                  const ativa = f.pct === pct;
+                  const c = f.pct === 1 ? accents.verde : f.pct > 0 ? accents.branco : accents.perigo;
+                  return (
+                    <View key={f.titulo} style={[styles.faixa, ativa && { borderColor: alpha(c, 0.6), backgroundColor: alpha(c, 0.1) }]}>
+                      <Text style={[styles.faixaV, { color: ativa ? c : colors.textSecondary }]}>{f.valor}</Text>
+                      <Text style={styles.faixaT}>{f.titulo}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+              {faixa.ate && muda > 0 && (
+                <View style={styles.muda}>
+                  <Icon name="clock" size={13} color={colors.textSecondary} />
+                  <Text style={styles.mudaT}>Passa para {faixa.depois === 0.5 ? '50%' : 'sem reembolso'} em {restante(muda)}</Text>
+                </View>
+              )}
+            </View>
+          )}
+        </>
+      )}
+
+      <Text style={styles.secao}>MOTIVO</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-        {MOTIVOS.map((m) => <Chip key={m} label={m} active={motivo === m} onPress={() => setMotivo(m)} />)}
+        {motivos.map((m) => <Chip key={m} label={m} active={motivo === m} onPress={() => setMotivo(m)} />)}
       </View>
-      <Button title="Confirmar cancelamento" variant="danger" loading={busy} onPress={async () => { setBusy(true); try { await onConfirm(motivo); } finally { setBusy(false); } }} />
+      <Button title={tudo ? 'Confirmar cancelamento' : 'Sair do treino'} variant="danger" loading={busy} onPress={async () => { setBusy(true); try { await onConfirm(motivo); } finally { setBusy(false); } }} />
       <Button title="Manter treino" variant="ghost" onPress={onClose} />
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({
+  caixa: { padding: 16, borderRadius: radius.lg, borderWidth: 1, backgroundColor: colors.surfaceAlt, marginBottom: 14 },
+  rotulo: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1 },
+  grande: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 30, letterSpacing: -0.6, marginTop: 4 },
+  txt: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  regua: { flexDirection: 'row', gap: 6 },
+  faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
+  faixaV: { fontFamily: fonts.bold, fontSize: 13 },
+  faixaT: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 2 },
+  muda: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  mudaT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 },
+  secao: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1, marginBottom: 8 },
+});

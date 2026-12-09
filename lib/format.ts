@@ -39,3 +39,30 @@ export function quando(d: Date | string, agora = new Date()): string {
   if (dif === -1) return `ontem às ${hhmm(x)}`;
   return `${dataCurta(x)} às ${hhmm(x)}`;
 }
+
+/** "Hoje", "Amanhã", "Ontem" ou "Sex, 12 dez". */
+export function diaRelativo(d: Date | string, agora = new Date()): string {
+  const x = new Date(d);
+  const dia = (a: Date) => new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+  const dif = Math.round((dia(x) - dia(agora)) / 86400000);
+  if (dif === 0) return 'Hoje';
+  if (dif === 1) return 'Amanhã';
+  if (dif === -1) return 'Ontem';
+  const s = dataCurta(x);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Tempo restante legível: "2 d 4 h", "3 h 05 min", "12:09". */
+export function restante(seg: number): string {
+  const s = Math.max(0, Math.floor(seg));
+  if (s >= 86400) { const d = Math.floor(s / 86400); const h = Math.floor((s % 86400) / 3600); return h ? `${d} d ${h} h` : `${d} d`; }
+  if (s >= 3600) { const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return `${h} h ${String(m).padStart(2, '0')} min`; }
+  return mmss(s);
+}
+
+/** "R$ 85" quando não há centavos; "R$ 85,50" quando há. */
+export const brlCurto = (v: number) => (Number.isInteger(Math.round(v * 100) / 100) ? brl(v).replace(/,00$/, '') : brl(v));
+
+export const LOCAL_TIPO: Record<'academia' | 'parque' | 'domicilio' | 'online', string> = {
+  academia: 'Academia', parque: 'Ao ar livre', domicilio: 'Em casa', online: 'Online',
+};

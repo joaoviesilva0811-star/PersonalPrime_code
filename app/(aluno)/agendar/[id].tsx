@@ -1,27 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Card, Empty, InlineAlert, Row, SectionTitle, StarRating, StepIndicator, Title } from '@/components/ui/Common';
+import { Avatar, Empty, InlineAlert, StarRating } from '@/components/ui/Common';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { Pop, Reveal, Tap } from '@/components/ui/Motion';
+import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { DatePickerStrip } from '@/components/agendamento/DatePickerStrip';
 import { TimeGrid } from '@/components/agendamento/TimeGrid';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius, sobreSolido } from '@/theme/colors';
 import { api } from '@/lib/api';
-import { brl, dataCurta, hhmm } from '@/lib/format';
-import { MAX_PARTICIPANTES, dividirValor, gerarSlots, proximosDias } from '@/lib/rules';
+import { brl, dataCurta, diaRelativo, hhmm } from '@/lib/format';
+import {
+  MAX_PARTICIPANTES, RESERVA_EXPIRA_MIN, CREDITO_FALHA_PERSONAL, gerarSlots, grupoAte, partesIndividuais, podePagamentoIndividual, precoSessao, proximosDias,
+  type Intervalo,
+} from '@/lib/rules';
 import { isPreview } from '@/lib/backend';
 import { useAuth } from '@/store/authStore';
-import type { LatLng, LocalTipo, PersonalResumo } from '@/types';
+import type { LatLng, LocalTipo, ModoPagamento, Parq, PersonalResumo } from '@/types';
 
-// Treinos presenciais: o check-in confere se os dois estão no ponto combinado.
-const LOCAIS: { tipo: LocalTipo; label: string; sub: string; icon: IconName; cor: string }[] = [
-  { tipo: 'academia', label: 'Academia', sub: 'onde o personal atende', icon: 'barbell', cor: accents.verde },
-  { tipo: 'parque', label: 'Parque', sub: 'ao ar livre, no bairro', icon: 'sun', cor: accents.verde },
-  { tipo: 'domicilio', label: 'Casa ou condomínio', sub: 'no seu endereço', icon: 'home', cor: accents.branco },
+const LOCAIS: { tipo: LocalTipo; label: string; sub: string; icon: IconName }[] = [
+  { tipo: 'academia', label: 'Academia', sub: 'onde o personal atende', icon: 'barbell' },
+  { tipo: 'parque', label: 'Ao ar livre', sub: 'parque ou praça do bairro', icon: 'sun' },
+  { tipo: 'domicilio', label: 'Em casa', sub: 'casa, prédio ou condomínio', icon: 'home' },
 ];
 const PASSOS = ['Quando', 'Treino', 'Resumo'];
 
@@ -32,24 +36,31 @@ export default function Agendar() {
   const [passo, setPasso] = useState(0);
   const [dia, setDia] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
-  const [ocupados, setOcupados] = useState<Date[]>([]);
+  const [ocupados, setOcupados] = useState<Intervalo[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [n, setN] = useState(1);
+  const [modo, setModo] = useState<ModoPagamento>('organizador');
   const [local, setLocal] = useState<LocalTipo>('academia');
   const [endereco, setEndereco] = useState('');
   const [pontoCasa, setPontoCasa] = useState<LatLng | null>(null);
   const [localizando, setLocalizando] = useState(false);
+  const [parq, setParq] = useState<Parq | null>(null);
+  const [credito, setCredito] = useState(0);
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
 
   const dias = useMemo(() => proximosDias(30), []);
   useEffect(() => { api.getPersonal(id).then(setP); }, [id]);
+  useEffect(() => { api.creditos().then((c) => setCredito(c.saldo)).catch(() => undefined); }, []);
+  // o PAR-Q pode ser respondido no meio do caminho: confere de novo ao voltar para a tela
+  useFocusEffect(useCallback(() => { api.parq().then(setParq).catch(() => undefined); }, []));
+
   // abre já no primeiro dia com horário livre (hoje, se ainda der)
   useEffect(() => {
     let vivo = true;
     (async () => {
       for (const d of dias.slice(0, 7)) {
-        const oc = await api.ocupados(id, d).catch(() => [] as Date[]);
+        const oc = await api.ocupados(id, d).catch(() => [] as Intervalo[]);
         if (!vivo) return;
         if (gerarSlots(d, oc).some((s) => s.livre)) { setDia(d); return; }
       }
@@ -63,12 +74,15 @@ export default function Agendar() {
     api.ocupados(id, dia).then(setOcupados).catch((e) => setErro(e.message)).finally(() => setLoadingSlots(false));
   }, [dia, id]);
 
+  const individualOk = !!hora && podePagamentoIndividual(hora);
+  useEffect(() => { if (n === 1 || !individualOk) setModo('organizador'); }, [n, individualOk]);
+
   // treino em casa: o ponto do check-in é a localização do aluno
   const usarMinhaLocalizacao = async () => {
     setErro(''); setLocalizando(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') throw new Error('Permita a localização: o check-in do treino em casa usa esse ponto.');
+      if (status !== 'granted') throw new Error('Permita a localização: o início do treino em casa é conferido nesse ponto.');
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       setPontoCasa({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
       try {
@@ -88,138 +102,282 @@ export default function Agendar() {
   if (!user.telefoneVerificado) {
     return (
       <Screen>
-        <Empty icon="smartphone" title="Verifique seu telefone" text="Para a segurança de todos, só usuários com telefone verificado podem agendar." />
-        <Button title="Verificar agora" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} />
+        <Empty icon="smartphone" title="Confirme seu telefone" text="Para a segurança de todos, só quem confirmou o telefone por SMS pode agendar." />
+        <Button title="Confirmar agora" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} />
       </Screen>
     );
   }
 
-  const porPessoa = dividirValor(p.preco_hora, n);
+  const total = precoSessao(p.preco_hora, p.preco_pessoa_extra, n);
+  const partes = partesIndividuais(total, n);
+  const minhaParte = modo === 'individual' ? partes.organizador : total;
+  const usaCredito = Math.min(credito, minhaParte);
+  const pixAgora = Math.round((minhaParte - usaCredito) * 100) / 100;
+  const prazoGrupo = hora ? grupoAte(new Date(), hora) : null;
   const localNome = local === 'domicilio' ? endereco.trim() : local === 'parque' ? `Parque — ${p.bairro}` : (p.sinal_verde_local ?? `Academia — ${p.bairro}`);
   const ponto: LatLng = local === 'domicilio' && pontoCasa ? pontoCasa : { latitude: p.latitude, longitude: p.longitude };
+  const parqOk = !!parq?.valido;
 
   const avancar = () => {
     setErro('');
     if (passo === 0 && !dia) return setErro('Escolha um dia.');
     if (passo === 0 && !hora) return setErro('Escolha um horário.');
     if (passo === 1 && local === 'domicilio') {
-      if (endereco.trim().length < 6) return setErro('Informe o endereço do treino (rua, número e complemento).');
-      if (!pontoCasa) return setErro('Toque em "Usar minha localização" para marcar o ponto do check-in.');
+      if (endereco.trim().length < 6) return setErro('Informe o endereço do treino: rua, número e complemento.');
+      if (!pontoCasa) return setErro('Toque em "Marcar minha localização": é nesse ponto que o treino começa.');
     }
     setPasso(passo + 1);
   };
 
-  const confirmar = async () => {
+  const reservar = async () => {
     if (!hora) return;
+    if (!parqOk) return setErro('Responda o questionário de saúde antes de reservar.');
     setErro(''); setBusy(true);
     try {
-      const ag = await api.criarAgendamento({ personal: p, inicio: hora, participantes: n, local_tipo: local, local_nome: localNome, ponto });
+      const ag = await api.criarAgendamento({ personal: p, inicio: hora, participantes: n, local_tipo: local, local_nome: localNome, ponto, modo });
       router.replace(`/(aluno)/pagamento/${ag.id}`);
     } catch (e: any) { setErro(e.message); setBusy(false); }
   };
 
   const rodape = (
-    <View style={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <View>
-          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{hora ? `${dataCurta(hora)} · ${hhmm(hora)}` : dia ? dataCurta(dia) : 'Sessão de 1 hora'}</Text>
-          <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginTop: 2 }}>{brl(p.preco_hora)}{n > 1 ? <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{`  ·  ${brl(porPessoa)} por pessoa`}</Text> : null}</Text>
+    <View style={s.rodape}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.rodapeR}>{hora ? `${diaRelativo(hora)} · ${hhmm(hora)}` : dia ? dataCurta(dia) : 'Sessão de 1 hora'}{n > 1 ? ` · ${n} pessoas` : ''}</Text>
+          <Text style={s.rodapeV}>{brl(passo === 2 ? pixAgora : minhaParte)}<Text style={s.rodapeS}>{passo === 2 ? '  no Pix agora' : modo === 'individual' ? '  sua parte' : n > 1 ? '  o treino todo' : ''}</Text></Text>
         </View>
-        <Text style={{ color: accents.verde, fontFamily: fonts.semi, fontSize: 12 }}>Passo {passo + 1} de {PASSOS.length}</Text>
+        <View style={s.passoPill}><Text style={s.passoPillT}>{passo + 1}/{PASSOS.length}</Text></View>
       </View>
-      {passo < PASSOS.length - 1 ? <Button title="Continuar" icon="arrow-right" onPress={avancar} disabled={passo === 0 && !hora} /> : <Button title="Confirmar e pagar com Pix" icon="qr" onPress={confirmar} loading={busy} />}
+      {passo < PASSOS.length - 1
+        ? <Button title="Continuar" icon="arrow-right" onPress={avancar} disabled={passo === 0 && !hora} />
+        : <Button title={pixAgora > 0 ? 'Reservar e pagar com Pix' : 'Reservar com meu crédito'} icon={pixAgora > 0 ? 'qr' : 'check'} onPress={reservar} loading={busy} disabled={!parqOk} />}
     </View>
   );
 
   return (
     <Screen footer={rodape}>
-      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 14 }} accessibilityLabel="Voltar"><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
-      <Title sub={`com ${p.nome}`}>Agendar treino</Title>
-      <StepIndicator total={PASSOS.length} atual={passo} labels={PASSOS} />
+      <View style={s.topo}>
+        <Tap onPress={() => (passo ? setPasso(passo - 1) : router.back())} style={s.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
+          <Icon name="arrow-left" size={20} color={colors.textPrimary} />
+        </Tap>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Text style={s.topoR}>Agendar com</Text>
+          <Text style={s.topoT} numberOfLines={1}>{p.nome}</Text>
+        </View>
+        <Avatar uri={p.avatar_url} nome={p.nome} size={42} />
+      </View>
+
+      <View style={s.passos}>
+        {PASSOS.map((t, i) => (
+          <Pressable key={t} onPress={() => i < passo && setPasso(i)} style={{ flex: 1 }} accessibilityRole="button" accessibilityState={{ selected: i === passo }}>
+            <View style={[s.passoB, i <= passo && { backgroundColor: accents.verde }]} />
+            <Text style={[s.passoT, i === passo && { color: colors.textPrimary }, i < passo && { color: accents.verde }]}>{t}</Text>
+          </Pressable>
+        ))}
+      </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
 
-      {passo === 0 && (<>
-        <SectionTitle>Em qual dia?</SectionTitle>
+      {passo === 0 && (<Reveal i={0}>
+        <Text style={s.h}>Em qual dia?</Text>
         <DatePickerStrip dias={dias} selecionado={dia} onSelect={setDia} />
-        <SectionTitle>{dia ? `Horários · ${dataCurta(dia)}` : 'Horários'}</SectionTitle>
+        <Text style={[s.h, { marginTop: 24 }]}>{dia ? `Horários de ${diaRelativo(dia).toLowerCase()}` : 'Horários'}</Text>
         {!dia || loadingSlots ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} /> : slots.every((x) => !x.livre) ? (
           <Empty icon="clock" title="Sem horários livres neste dia" text="Escolha outro dia na lista acima." />
         ) : <TimeGrid slots={slots} selecionado={hora} onSelect={setHora} />}
-        <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 14 }}>Sessões de 1 hora. Horários riscados já estão reservados.</Text>
-      </>)}
+        <Text style={s.nota}>Sessões de 1 hora, com pelo menos 30 minutos de antecedência.</Text>
+      </Reveal>)}
 
-      {passo === 1 && (<>
-        <SectionTitle>Quantas pessoas vão treinar?</SectionTitle>
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-            <Pressable onPress={() => setN(Math.max(1, n - 1))} style={btn} accessibilityLabel="Menos um participante"><Icon name="minus" size={22} color={colors.primary} /></Pressable>
-            <View style={{ alignItems: 'center' }}>
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 44 }}>{n}</Text>
-              <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{n === 1 ? 'participante' : 'participantes'}</Text>
+      {passo === 1 && (<Reveal i={0}>
+        <Text style={s.h}>Quem vai treinar?</Text>
+        <View style={s.card}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Tap onPress={() => setN(Math.max(1, n - 1))} style={[s.cont, n === 1 && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel="Menos uma pessoa"><Icon name="minus" size={20} color={colors.textPrimary} /></Tap>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Pop key={n}><Text style={s.contN}>{n}</Text></Pop>
+              <Text style={s.contS}>{n === 1 ? 'só você' : `você + ${n - 1}`}</Text>
             </View>
-            <Pressable onPress={() => setN(Math.min(MAX_PARTICIPANTES, n + 1))} style={btn} accessibilityLabel="Mais um participante"><Icon name="plus" size={22} color={colors.primary} /></Pressable>
+            <Tap onPress={() => setN(Math.min(MAX_PARTICIPANTES, n + 1))} style={[s.cont, n === MAX_PARTICIPANTES && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel="Mais uma pessoa"><Icon name="plus" size={20} color={colors.textPrimary} /></Tap>
           </View>
-          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 16 }} />
-          <Row icon="users" label="Valor da sessão" value={brl(p.preco_hora)} />
-          <Row icon="dollar-sign" label="Por participante" value={brl(porPessoa)} color={colors.primary} />
-        </Card>
-        <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 }}>Máximo de {MAX_PARTICIPANTES} participantes. A divisão arredonda para cima no centavo.</Text>
-        <SectionTitle>Onde será o treino?</SectionTitle>
+          <View style={s.pessoas}>
+            {Array.from({ length: MAX_PARTICIPANTES }, (_, i) => (
+              <View key={i} style={[s.pessoa, i < n && { backgroundColor: alpha(accents.verde, 0.14), borderColor: alpha(accents.verde, 0.45) }]}>
+                <Icon name="user" size={15} color={i < n ? accents.verde : colors.textMuted} />
+              </View>
+            ))}
+          </View>
+          <View style={s.div} />
+          <Linha l="Sessão individual" v={brl(p.preco_hora)} />
+          {n > 1 && <Linha l={`${n - 1} ${n === 2 ? 'pessoa' : 'pessoas'} a mais × ${brl(p.preco_pessoa_extra)}`} v={`+ ${brl(p.preco_pessoa_extra * (n - 1))}`} />}
+          <Linha l="Treino completo" v={brl(total)} forte />
+        </View>
+
+        {n > 1 && (<>
+          <Text style={[s.h, { marginTop: 24 }]}>Como a turma vai pagar?</Text>
+          <View style={{ gap: 10 }}>
+            <Opcao on={modo === 'organizador'} onPress={() => setModo('organizador')} icon="credit-card" titulo="Eu pago tudo" sub={`Você paga ${brl(total)} e leva a turma.`} />
+            <Opcao on={modo === 'individual'} off={!individualOk} onPress={() => individualOk && setModo('individual')} icon="users" titulo="Cada um paga a sua parte"
+              sub={individualOk ? `Você paga ${brl(partes.organizador)} e manda um convite. Cada pessoa paga ${brl(partes.convidado)} pelo app.` : 'Disponível para treinos com pelo menos 1h30 de antecedência.'} />
+          </View>
+          {modo === 'individual' && prazoGrupo && (
+            <View style={[s.card, { marginTop: 10, flexDirection: 'row', gap: 12 }]}>
+              <Icon name="clock" size={18} color={accents.branco} style={{ marginTop: 2 }} />
+              <Text style={[s.corpo, { flex: 1 }]}>A turma tem até <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{diaRelativo(prazoGrupo).toLowerCase()} às {hhmm(prazoGrupo)}</Text> para pagar. Se faltar alguém, você escolhe: pagar as vagas abertas, treinar com quem pagou ou deixar cancelar, com reembolso total para todos.</Text>
+            </View>
+          )}
+        </>)}
+
+        <Text style={[s.h, { marginTop: 24 }]}>Onde?</Text>
         <View style={{ gap: 10 }}>
-          {LOCAIS.map((l) => {
-            const on = local === l.tipo;
-            return (
-              <Pressable key={l.tipo} onPress={() => { setLocal(l.tipo); if (l.tipo === 'domicilio' && !pontoCasa) usarMinhaLocalizacao(); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                style={{ padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: on ? l.cor : colors.border, backgroundColor: on ? alpha(l.cor, 0.08) : colors.surface, flexDirection: 'row', alignItems: 'center' }}>
-                <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(l.cor, on ? 0.2 : 0.1) }}><Icon name={l.icon} size={19} color={l.cor} /></View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 }}>{l.label}</Text>
-                  <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 }}>{l.tipo === 'academia' ? (p.sinal_verde_local ?? l.sub) : l.sub}</Text>
-                </View>
-                <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? l.cor : colors.textMuted, alignItems: 'center', justifyContent: 'center' }}>
-                  {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: l.cor }} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
+          {LOCAIS.map((l) => (
+            <Opcao key={l.tipo} on={local === l.tipo} icon={l.icon} titulo={l.label} sub={l.tipo === 'academia' ? (p.sinal_verde_local ?? l.sub) : l.sub}
+              onPress={() => { setLocal(l.tipo); if (l.tipo === 'domicilio' && !pontoCasa) usarMinhaLocalizacao(); }} />
+          ))}
         </View>
         {local === 'domicilio' && (
-          <Card style={{ marginTop: 14 }}>
+          <View style={[s.card, { marginTop: 12 }]}>
             <Input label="Endereço do treino" icon="map-pin" value={endereco} onChangeText={setEndereco} placeholder="Rua, número, apartamento ou bloco" autoComplete="street-address" textContentType="fullStreetAddress" />
             <Pressable onPress={usarMinhaLocalizacao} disabled={localizando} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4 }}>
               {localizando ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name={pontoCasa ? 'check-circle' : 'navigation'} size={18} color={colors.primary} />}
-              <Text style={{ color: colors.primary, fontFamily: fonts.semi, fontSize: 13, marginLeft: 8, flex: 1 }}>{pontoCasa ? 'Localização marcada para o check-in' : 'Usar minha localização'}</Text>
+              <Text style={{ color: colors.primary, fontFamily: fonts.semi, fontSize: 13, marginLeft: 8, flex: 1 }}>{pontoCasa ? 'Localização marcada' : 'Marcar minha localização'}</Text>
             </Pressable>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 8, lineHeight: 17 }}>O personal recebe esse endereço na reserva para chegar até você.</Text>
-          </Card>
-        )}
-      </>)}
-
-      {passo === 2 && dia && hora && (<>
-        <SectionTitle>Confira tudo</SectionTitle>
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-            <Avatar uri={p.avatar_url} nome={p.nome} size={48} />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 }}>{p.nome}</Text>
-              <StarRating value={p.rating} count={p.total_avaliacoes} />
+            <View style={[s.linhaIc, { marginTop: 12 }]}>
+              <Icon name="lock" size={14} color={colors.textSecondary} />
+              <Text style={[s.nota, { marginTop: 0, flex: 1 }]}>O personal só vê o endereço completo depois do pagamento. Antes disso, aparece só a região.</Text>
             </View>
           </View>
-          <View style={{ height: 1, backgroundColor: colors.border, marginBottom: 8 }} />
-          <Row icon="calendar" label="Data" value={dataCurta(hora)} />
-          <Row icon="clock" label="Horário" value={`${hhmm(hora)} – ${hhmm(new Date(hora.getTime() + 3_600_000))}`} />
-          <Row icon="map-pin" label="Local" value={localNome} />
-          <Row icon="users" label="Participantes" value={String(n)} />
-          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 8 }} />
-          <Row icon="tag" label="Total" value={brl(p.preco_hora)} color={colors.primary} />
-          {n > 1 && <Row icon="divide" label="Por participante" value={brl(porPessoa)} />}
-        </Card>
-        <View style={{ height: 14 }} />
-        <InlineAlert kind="info">O pagamento por Pix vale por 15 minutos. Depois disso o horário volta ao catálogo. O chat com o personal é liberado após a confirmação.</InlineAlert>
-      </>)}
+        )}
+      </Reveal>)}
 
+      {passo === 2 && dia && hora && (<Reveal i={0}>
+        <Tile cor="verde" style={{ padding: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Avatar uri={p.avatar_url} nome={p.nome} size={48} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={s.nomeT}>{p.nome}</Text>
+              <StarRating value={p.rating} count={p.total_avaliacoes} size={12} />
+            </View>
+          </View>
+          <Text style={s.resumoT}>{diaRelativo(hora)}, {hhmm(hora)}</Text>
+          <Text style={s.corpo}>{hhmm(hora)} – {hhmm(new Date(hora.getTime() + 3_600_000))} · {localNome}</Text>
+          <Text style={s.corpo}>{n === 1 ? 'Treino individual' : `${n} pessoas · ${modo === 'individual' ? 'cada um paga a sua parte' : 'você paga tudo'}`}</Text>
+        </Tile>
+
+        <View style={[s.card, { marginTop: 12 }]}>
+          <Linha l={n > 1 ? `Treino para ${n} pessoas` : 'Sessão de 1 hora'} v={brl(total)} />
+          {modo === 'individual' && <Linha l={`${n - 1} ${n === 2 ? 'convidado paga' : 'convidados pagam'} ${brl(partes.convidado)} cada`} v={`− ${brl(partes.convidado * (n - 1))}`} />}
+          {usaCredito > 0 && <Linha l="Seu crédito" v={`− ${brl(usaCredito)}`} verde />}
+          <View style={s.div} />
+          <Linha l="No Pix agora" v={brl(pixAgora)} forte />
+          <Text style={[s.nota, { marginTop: 6 }]}>O Pix vale por {RESERVA_EXPIRA_MIN} minutos. Depois disso o horário volta para a agenda do personal.</Text>
+        </View>
+
+        {!parqOk && parq && (
+          <Tile cor="branco" style={{ marginTop: 12 }} onPress={() => router.push('/(aluno)/parq')} accessibilityLabel="Responder questionário de saúde">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <AccentIcon name="activity" cor="branco" size={42} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.nomeT}>{parq.respondido ? 'Atualize o seu PAR-Q' : 'Responda o PAR-Q'}</Text>
+                <Text style={[s.corpo, { marginTop: 2 }]}>São 7 perguntas de sim ou não sobre a sua saúde. Leva 1 minuto e vale por 1 ano.</Text>
+              </View>
+              <Icon name="chevron-right" size={20} color={colors.textSecondary} />
+            </View>
+          </Tile>
+        )}
+
+        <View style={[s.card, { marginTop: 12 }]}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <AccentIcon name="shield" cor="verde" size={38} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.nomeT}>Pagamento protegido</Text>
+              <Text style={[s.corpo, { marginTop: 2 }]}>O dinheiro fica guardado com a Personal Prime e só vai para o personal depois do treino, quando você confirma ou 24 h depois.</Text>
+            </View>
+          </View>
+          <View style={s.div} />
+          <Text style={s.over}>SE VOCÊ CANCELAR</Text>
+          <View style={s.regua}>
+            <Faixa v="100%" t="até 2 h antes" cor={accents.verde} />
+            <Faixa v="50%" t="2 h a 30 min" cor={accents.branco} />
+            <Faixa v="0%" t="menos de 30 min" cor={accents.perigo} />
+          </View>
+          <Text style={[s.nota, { marginTop: 10 }]}>Se o personal cancelar ou não aparecer, você recebe 100% de volta e mais {brl(CREDITO_FALHA_PERSONAL)} de crédito. Devoluções voltam para o mesmo Pix.</Text>
+        </View>
+      </Reveal>)}
     </Screen>
   );
 }
 
-const btn = { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' } as const;
+function Linha({ l, v, forte, verde }: { l: string; v: string; forte?: boolean; verde?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 5 }}>
+      <Text style={[s.linhaL, forte && { color: colors.textPrimary, fontFamily: fonts.semi }]}>{l}</Text>
+      <Text style={[s.linhaV, forte && { fontSize: 17 }, verde && { color: accents.verde }]}>{v}</Text>
+    </View>
+  );
+}
+
+function Opcao({ on, off, onPress, icon, titulo, sub }: { on: boolean; off?: boolean; onPress: () => void; icon: IconName; titulo: string; sub: string }) {
+  return (
+    <Tap onPress={onPress} scaleTo={0.98} style={[s.op, on && s.opOn, off && { opacity: 0.5 }]} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: off }}>
+      <View style={[s.opIc, on && { backgroundColor: accents.verde, borderColor: accents.verde }]}>
+        <Icon name={icon} size={18} color={on ? sobreSolido.forte : colors.textSecondary} />
+      </View>
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={s.opT}>{titulo}</Text>
+        <Text style={s.opS}>{sub}</Text>
+      </View>
+      <View style={[s.radio, on && { borderColor: accents.verde }]}>{on && <View style={s.radioDot} />}</View>
+    </Tap>
+  );
+}
+
+function Faixa({ v, t, cor }: { v: string; t: string; cor: string }) {
+  return (
+    <View style={[s.faixa, { borderColor: alpha(cor, 0.3), backgroundColor: alpha(cor, 0.06) }]}>
+      <Text style={[s.faixaV, { color: cor }]}>{v}</Text>
+      <Text style={s.faixaT}>{t}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  topo: { flexDirection: 'row', alignItems: 'center', marginBottom: 18 },
+  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  topoR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  topoT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 21, letterSpacing: -0.4 },
+  passos: { flexDirection: 'row', gap: 8, marginBottom: 20 },
+  passoB: { height: 4, borderRadius: 2, backgroundColor: colors.border },
+  passoT: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 11, marginTop: 7 },
+  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, letterSpacing: -0.2, marginBottom: 12 },
+  nota: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 14 },
+  corpo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  div: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
+  cont: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  contN: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 46, lineHeight: 52 },
+  contS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  pessoas: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 14 },
+  pessoa: { width: 34, height: 34, borderRadius: 11, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  linhaL: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1, marginRight: 10 },
+  linhaV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 14 },
+  op: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface },
+  opOn: { borderColor: accents.verde, backgroundColor: alpha(accents.verde, 0.06) },
+  opIc: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
+  opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: accents.verde },
+  linhaIc: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  nomeT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
+  resumoT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7, marginTop: 16 },
+  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1, marginBottom: 8 },
+  regua: { flexDirection: 'row', gap: 6 },
+  faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.sm, borderWidth: 1 },
+  faixaV: { fontFamily: fonts.bold, fontSize: 15 },
+  faixaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 2 },
+  rodape: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border },
+  rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  rodapeV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, marginTop: 2 },
+  rodapeS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  passoPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(accents.verde, 0.12) },
+  passoPillT: { color: accents.verde, fontFamily: fonts.bold, fontSize: 12 },
+});

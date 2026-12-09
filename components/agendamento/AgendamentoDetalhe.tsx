@@ -1,134 +1,312 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Card, Empty, InlineAlert, Row, SectionTitle, StatusBadge } from '@/components/ui/Common';
+import { Avatar, Empty, InlineAlert, STATUS_INFO } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
+import { PulseDot, Reveal, Tap } from '@/components/ui/Motion';
+import { Tile } from '@/components/brand/Tile';
 import { MiniMap } from '@/components/mapa/MiniMap';
-import { CancelSheet } from './CancelSheet';
-import { accents, colors, fonts, radius } from '@/theme/colors';
-import { TreinoStepper, textoDaEtapa } from './TreinoStepper';
+import { confirmar } from '@/components/ui/Dialogo';
+import { CancelSheet, cancelamentoEncerraTudo } from './CancelSheet';
+import { ContestarSheet } from './ContestarSheet';
+import { ReportSheet } from '@/components/seguranca/ReportSheet';
+import { TreinoStepper, etapaDoTreino, textoDaEtapa, tomDoStatus } from './TreinoStepper';
+import { AusenciaPersonal, CodigoAluno, CodigoPersonal, ConfirmarTreino, PainelGrupo, ParqTurma, ProtecaoPagamento, Reembolsos, RepassePersonal } from './Paineis';
+import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
-import { brl, dataHora, hhmm } from '@/lib/format';
-import { dividirValor, personalAusente, previewRepasse, CHECKIN_RAIO_M } from '@/lib/rules';
-import { useAuth } from '@/store/authStore';
-import { useLocalizacao } from '@/hooks/useLocalizacao';
-import type { Agendamento } from '@/types';
-import { confirmar } from '@/components/ui/Dialogo';
+import { brl, dataHora, diaRelativo, hhmm, LOCAL_TIPO, restante } from '@/lib/format';
+import { useCountdown } from '@/hooks/useCountdown';
+import type { Agendamento, AgendamentoStatus, DetalheAgendamento, Finalidade } from '@/types';
+
+/** Status em que o chat fica aberto (o mesmo filtro do banco). */
+const CHAT: AgendamentoStatus[] = ['aguardando_grupo', 'confirmado', 'em_andamento', 'concluido', 'nao_compareceu'];
+const CANCELAVEL: AgendamentoStatus[] = ['pendente_pagamento', 'aguardando_grupo', 'confirmado'];
+const ENCERRADO: AgendamentoStatus[] = ['cancelado_aluno', 'cancelado_personal', 'expirado', 'nao_realizado'];
+
+type Aviso = { k: 'error' | 'success' | 'warning' | 'info'; t: string } | null;
 
 export function AgendamentoDetalhe({ id }: { id: string }) {
-  const user = useAuth((s) => s.user)!;
-  const souAluno = user.role === 'aluno';
-  const { atualizar } = useLocalizacao(false);
   const [a, setA] = useState<Agendamento | null>(null);
+  const [d, setD] = useState<DetalheAgendamento | null>(null);
   const [loading, setLoading] = useState(true);
-  const [cancelar, setCancelar] = useState(false);
-  const [msg, setMsg] = useState<{ k: 'error' | 'success' | 'warning'; t: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<'cancelar' | 'contestar' | 'denunciar' | null>(null);
+  const [aviso, setAviso] = useState<Aviso>(null);
+  const [finalizando, setFinalizando] = useState(false);
 
-  const carregar = useCallback(async () => { try { setA(await api.getAgendamento(id)); } finally { setLoading(false); } }, [id]);
+  const carregar = useCallback(async () => {
+    try {
+      const ag = await api.getAgendamento(id);
+      setA(ag);
+      if (ag) setD(await api.detalhe(id));
+    } catch (e: any) {
+      setAviso({ k: 'error', t: e.message });
+    } finally { setLoading(false); }
+  }, [id]);
+
   useEffect(() => { carregar(); }, [carregar]);
-  useEffect(() => api.subscribeAgendamento(id, setA), [id]);
+  useEffect(() => api.subscribeAgendamento(id, () => { carregar(); }), [id, carregar]);
+  // Pagamentos da turma, devoluções e liberação mudam fora da linha do treino: confere de tempos em tempos.
+  const status = a?.status;
+  useEffect(() => {
+    if (!status || status === 'em_andamento') return;
+    const t = setInterval(carregar, hasBackend ? 15000 : 4000);
+    return () => clearInterval(t);
+  }, [status, carregar]);
 
   if (loading) return <Screen><ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} /></Screen>;
-  if (!a) return <Screen><Empty icon="alert-circle" title="Treino não encontrado" /></Screen>;
+  if (!a || !d) {
+    return (
+      <Screen>
+        <Voltar />
+        <Empty icon="alert-circle" title="Treino não encontrado" text="Ele pode ter sido removido, ou você não participa dele." />
+      </Screen>
+    );
+  }
 
-  const outroNome = souAluno ? a.personal_nome : a.aluno_nome;
-  const cancelado = a.status.startsWith('cancelado');
-  const chatLiberado = ['confirmado', 'em_andamento', 'concluido'].includes(a.status); // RN10
-  const meuCheckin = souAluno ? a.checkin_aluno_em : a.checkin_personal_em;
-  const podeCheckin = (a.status === 'confirmado') && !meuCheckin;
-  const podeCancelar = ['pendente_pagamento', 'confirmado'].includes(a.status);
-  const ausente = souAluno && a.status === 'confirmado' && personalAusente(new Date(a.inicio), a.checkin_personal_em ? new Date(a.checkin_personal_em) : null);
+  const souPersonal = a.papel === 'personal';
+  const outroNome = souPersonal ? (a.participantes > 1 && a.nomes.length > 1 ? a.nomes.join(', ') : a.aluno_nome) : a.personal_nome;
+  const chatLiberado = CHAT.includes(a.status);
+  const pagou = (a.minha_parte === 'paga' || a.meu_valor > 0) && a.status !== 'pendente_pagamento';
+  const pagarCota = a.papel === 'convidado' && a.status === 'aguardando_grupo' && a.minha_parte === 'reservada';
+  const creditoUsado = d.meus_pagamentos.filter((p) => p.status === 'pago').reduce((s, p) => s + p.valor_credito, 0);
 
-  const fazerCheckin = async (forcar = false) => {
-    setMsg(null); setBusy(true);
+  const pagar = (f?: Finalidade) => router.push(f ? `/(aluno)/pagamento/${a.id}?finalidade=${f}` : `/(aluno)/pagamento/${a.id}`);
+
+  const finalizar = async () => {
+    const ok = await confirmar({ titulo: 'Finalizar o treino?', texto: 'Finalize só quando a sessão terminar. O aluno recebe o pedido para confirmar.', icone: 'flag', confirmar: 'Finalizar', cancelar: 'Ainda não' });
+    if (!ok) return;
+    setFinalizando(true); setAviso(null);
     try {
-      const pos = forcar ? { latitude: a.ponto_latitude, longitude: a.ponto_longitude } : await atualizar();
-      if (!pos) throw new Error('Precisamos da sua localização para o check-in. Ative a permissão nas configurações do aparelho.');
-      setA(await api.checkin(a, pos, forcar));
-      setMsg({ k: 'success', t: 'Check-in feito! Aguardando a outra parte chegar.' });
-    } catch (e: any) { setMsg({ k: 'error', t: e.message }); } finally { setBusy(false); }
+      const r = await api.finalizar(a);
+      await carregar();
+      setAviso({ k: 'success', t: r.liberar_em ? `Treino finalizado. Você recebe ${brl(a.repasse)} até ${dataHora(r.liberar_em)}, ou antes, se o aluno confirmar.` : 'Treino finalizado.' });
+    } catch (e: any) { setAviso({ k: 'error', t: e.message }); } finally { setFinalizando(false); }
   };
 
   const compartilhar = async () => {
     try {
       const { url, expiraEm } = await api.criarCompartilhamento(a);
-      await Share.share({ message: `Estou treinando com ${a.personal_nome} no Personal Prime. Acompanhe minha sessão ao vivo (válido até ${hhmm(expiraEm)}): ${url}` });
-    } catch (e: any) { setMsg({ k: 'error', t: e.message }); }
+      await Share.share({ message: `Vou treinar com ${a.personal_nome} pelo Personal Prime. Acompanhe a sessão ao vivo até ${hhmm(expiraEm)}: ${url}` });
+    } catch (e: any) { if (e?.message) setAviso({ k: 'error', t: e.message }); }
   };
 
+  const footer = rodape();
+  function rodape() {
+    if (a!.papel === 'organizador' && a!.status === 'pendente_pagamento') return <RodapePagar a={a!} onPress={() => pagar()} />;
+    if (pagarCota) return <RodapePagar a={a!} titulo="Pagar minha parte" onPress={() => pagar('minha_cota')} />;
+    if (souPersonal && a!.status === 'em_andamento') return <View style={styles.rodape}><Button title="Finalizar treino" icon="flag" loading={finalizando} onPress={finalizar} /></View>;
+    if (!souPersonal && a!.status === 'em_andamento') return <View style={styles.rodape}><Button title="Central de segurança" icon="shield" onPress={() => router.push(`/treino/${a!.id}`)} /></View>;
+    return undefined;
+  }
+
+  const acoes: { icon: IconName; titulo: string; sub?: string; onPress: () => void; perigo?: boolean; off?: boolean }[] = [];
+  acoes.push(chatLiberado
+    ? { icon: 'message-circle', titulo: souPersonal ? 'Conversar com a turma' : `Conversar com ${a.personal_nome.split(' ')[0]}`, sub: 'Chat protegido: nada de contatos ou pagamentos por fora', onPress: () => router.push(`/chat/${a.id}`) }
+    : { icon: 'lock', titulo: 'Chat', sub: ENCERRADO.includes(a.status) ? 'Fechado para este treino' : 'Abre depois do pagamento', onPress: () => undefined, off: true });
+  if (!souPersonal) acoes.push({ icon: 'user', titulo: 'Ver perfil do personal', onPress: () => router.push(`/(aluno)/personal/${a.personal_id}`) });
+  if (!souPersonal && (a.status === 'confirmado' || a.status === 'em_andamento')) acoes.push({ icon: 'share-2', titulo: 'Compartilhar acompanhamento', sub: 'Alguém de confiança vê o treino ao vivo por 4 h', onPress: compartilhar });
+  if (a.status === 'em_andamento' && souPersonal) acoes.push({ icon: 'shield', titulo: 'Central de segurança', onPress: () => router.push(`/treino/${a.id}`) });
+  if (CANCELAVEL.includes(a.status) && !(a.status === 'confirmado' && new Date(a.inicio).getTime() < Date.now() - 15 * 60_000)) {
+    const tudo = cancelamentoEncerraTudo(a);
+    acoes.push({ icon: 'x-circle', titulo: tudo ? 'Cancelar treino' : 'Sair do treino', sub: souPersonal ? 'Quem pagou recebe tudo de volta' : a.status === 'confirmado' ? `Hoje: ${Math.round((d.pct_cancelamento ?? 1) * 100)}% de reembolso` : 'Sem custo antes da confirmação', onPress: () => setSheet('cancelar'), perigo: true });
+  }
+  acoes.push({ icon: 'flag', titulo: souPersonal ? 'Denunciar ou bloquear aluno' : 'Denunciar ou bloquear', onPress: () => setSheet('denunciar'), perigo: true });
+
   return (
-    <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 14 }} accessibilityLabel="Voltar"><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+    <Screen footer={footer}>
+      <Voltar />
 
-      {!cancelado && (
-        <View style={{ marginBottom: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <TreinoStepper a={a} />
-          <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 14 }}>{textoDaEtapa(a, souAluno)}</Text>
-        </View>
-      )}
+      <Reveal i={0}><Hero a={a} /></Reveal>
+      {aviso && <InlineAlert kind={aviso.k}>{aviso.t}</InlineAlert>}
 
-      <Card style={{ marginBottom: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Avatar uri={souAluno ? a.personal_avatar : undefined} nome={outroNome} size={60} />
-          <View style={{ flex: 1, marginLeft: 14 }}>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{souAluno ? 'Seu personal' : 'Seu aluno'}</Text>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19 }}>{outroNome}</Text>
-            <View style={{ marginTop: 6 }}><StatusBadge status={a.status} /></View>
+      {/* o que fazer agora */}
+      {a.status === 'aguardando_grupo' && <Reveal i={1}><PainelGrupo a={a} d={d} onPagar={pagar} onAtualizar={carregar} /></Reveal>}
+      {a.status === 'confirmado' && !souPersonal && pagou && <Reveal i={1}><AusenciaPersonal a={a} onAtualizar={carregar} /><CodigoAluno a={a} onAtualizar={carregar} /></Reveal>}
+      {a.status === 'confirmado' && souPersonal && <Reveal i={1}><CodigoPersonal a={a} d={d} onAtualizar={carregar} /></Reveal>}
+      {(a.status === 'concluido' || a.status === 'nao_compareceu') && !souPersonal && <Reveal i={1}><ConfirmarTreino a={a} d={d} onContestar={() => setSheet('contestar')} onAtualizar={carregar} /></Reveal>}
+      {(a.status === 'concluido' || a.status === 'nao_compareceu') && souPersonal && <Reveal i={1}><RepassePersonal a={a} d={d} /></Reveal>}
+      {!souPersonal && (d.meus_reembolsos.length > 0 || (ENCERRADO.includes(a.status) && d.credito > 0)) && <Reveal i={1}><Reembolsos d={d} /></Reveal>}
+      {souPersonal && <ParqTurma d={d} />}
+
+      {/* quem, onde, quanto */}
+      <Reveal i={2}>
+        <View style={styles.card}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Avatar uri={souPersonal ? undefined : a.personal_avatar} nome={souPersonal ? a.aluno_nome : a.personal_nome} size={52} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.rot}>{souPersonal ? (a.participantes > 1 ? 'Turma' : 'Aluno') : 'Personal'}</Text>
+              <Text style={styles.nome} numberOfLines={2}>{outroNome}</Text>
+            </View>
+            {chatLiberado && (
+              <Tap onPress={() => router.push(`/chat/${a.id}`)} style={styles.redondo} accessibilityRole="button" accessibilityLabel="Abrir chat">
+                <Icon name="message-circle" size={20} color={colors.textPrimary} />
+              </Tap>
+            )}
           </View>
+          <View style={styles.div} />
+          <Linha icon="calendar" rot="Quando" valor={`${diaRelativo(a.inicio)} · ${hhmm(a.inicio)} – ${hhmm(a.fim)}`} />
+          <Linha icon={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} rot={LOCAL_TIPO[a.local_tipo]} valor={a.local_nome}
+            sub={a.local_tipo === 'domicilio' && !a.endereco_liberado ? 'O endereço completo aparece depois do pagamento.' : undefined} />
+          <Linha icon="users" rot="Participantes" valor={a.participantes === 1 ? 'Individual' : `${a.participantes} pessoas`}
+            sub={a.participantes > 1 ? (a.modo_pagamento === 'individual' ? `Cada um paga a sua parte · ${brl(a.valor_por_pessoa)}` : 'Quem organizou paga o treino todo') : undefined} />
+          {souPersonal ? (
+            <>
+              <Linha icon="dollar-sign" rot="Valor do treino" valor={brl(a.valor)} />
+              <Linha icon="wallet" rot="Você recebe (85%)" valor={brl(a.repasse || Math.round(a.valor * 85) / 100)} destaque />
+            </>
+          ) : (
+            <Linha icon="credit-card" rot={pagou ? 'Você pagou' : 'Seu valor'} valor={brl(a.meu_valor || a.valor_por_pessoa)} destaque
+              sub={creditoUsado > 0 ? `${brl(creditoUsado)} com crédito` : undefined} />
+          )}
         </View>
-        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 12 }} />
-        <Row icon="calendar" label="Quando" value={dataHora(a.inicio)} />
-        <Row icon="clock" label="Duração" value={`${hhmm(a.inicio)} – ${hhmm(a.fim)}`} />
-        <Row icon="map-pin" label="Local" value={a.local_nome} />
-        <Row icon="users" label="Participantes" value={String(a.participantes)} />
-        <Row icon="dollar-sign" label={souAluno ? 'Valor' : 'Você recebe (85%)'} value={brl(souAluno ? a.valor : previewRepasse(a.valor).personal)} color={colors.primary} />
-        {souAluno && a.participantes > 1 && <Row icon="divide" label="Por participante" value={brl(dividirValor(a.valor, a.participantes))} />}
-        {a.reembolso ? <Row icon="rotate-ccw" label="Reembolso" value={brl(a.reembolso)} color={colors.warning} /> : null}
-      </Card>
+      </Reveal>
 
-      {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
-      {a.status === 'pendente_pagamento' && souAluno && <Button title="Pagar com Pix" icon="qr" color={accents.branco} onPress={() => router.push(`/(aluno)/pagamento/${a.id}`)} style={{ marginBottom: 10 }} />}
-      {a.status === 'pendente_pagamento' && !souAluno && <InlineAlert kind="warning">Aguardando o pagamento do aluno.</InlineAlert>}
+      {(['aguardando_grupo', 'confirmado', 'em_andamento'] as AgendamentoStatus[]).includes(a.status) && <Reveal i={3}><ProtecaoPagamento a={a} /></Reveal>}
 
-      {podeCheckin && (<>
-        <Button title={`Fazer check-in (GPS · até ${CHECKIN_RAIO_M} m)`} icon="navigation" onPress={() => fazerCheckin(false)} loading={busy} style={{ marginBottom: 8 }} />
-        {!hasBackend && <Button title="Confirmar presença" variant="ghost" icon="zap" small onPress={() => fazerCheckin(true)} />}
-      </>)}
-      {a.status === 'confirmado' && meuCheckin && <InlineAlert kind="info">Check-in feito às {hhmm(meuCheckin)}. Aguardando a outra parte.</InlineAlert>}
-
-      {a.status === 'em_andamento' && (
-        <Button title="Abrir central de segurança" icon="shield" onPress={() => router.push(`/treino/${a.id}`)} style={{ marginBottom: 10 }} />
-      )}
-      {a.status === 'em_andamento' && <Button title="Finalizar treino" variant="secondary" icon="flag" onPress={async () => { if (!(await confirmar({ titulo: 'Finalizar o treino?', texto: 'Confirme só depois que a sessão terminou.', icone: 'flag', confirmar: 'Finalizar', cancelar: 'Ainda não' }))) return; await api.finalizar(a); await carregar(); if (souAluno) router.push(`/(aluno)/avaliar/${a.id}`); }} style={{ marginBottom: 10 }} />}
-
-      {a.status === 'concluido' && souAluno && !a.avaliado && <Button title="Avaliar treino" icon="star" color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ marginBottom: 10 }} />}
-      {a.status === 'concluido' && souAluno && a.avaliado && <InlineAlert kind="success">Obrigado pela sua avaliação!</InlineAlert>}
-
-      {ausente && (
-        <View style={{ marginBottom: 10 }}>
-          <InlineAlert kind="warning">O personal passou dos 15 minutos de tolerância sem fazer check-in. Você pode registrar a ausência e receber reembolso total.</InlineAlert>
-          <Button title="Registrar ausência do personal" variant="danger" onPress={async () => { try { await api.registrarAusencia(a); await carregar(); } catch (e: any) { setMsg({ k: 'error', t: e.message }); } }} />
+      <Reveal i={3}>
+        <View style={{ marginBottom: 14 }}>
+          <MiniMap latitude={a.ponto_latitude} longitude={a.ponto_longitude} height={140} />
+          <Text style={styles.mapaT}>{a.local_tipo === 'domicilio' && !a.endereco_liberado ? 'Região aproximada' : 'Ponto combinado'} · {a.local_nome}</Text>
         </View>
+      </Reveal>
+
+      {ENCERRADO.includes(a.status) && !souPersonal && (
+        <Button title="Agendar de novo" icon="calendar" variant="secondary" onPress={() => router.push(`/(aluno)/agendar/${a.personal_id}`)} style={{ marginBottom: 14 }} />
       )}
 
-      <SectionTitle>Ações</SectionTitle>
-      <View style={{ gap: 10 }}>
-        <Button title={chatLiberado ? 'Abrir chat' : 'Chat liberado após o pagamento'} icon={chatLiberado ? 'message-circle' : 'lock'} variant="secondary" disabled={!chatLiberado} onPress={() => router.push(`/chat/${a.id}`)} />
-        {souAluno && !cancelado && a.status !== 'concluido' && <Button title="Compartilhar sessão (4h)" icon="share-2" variant="secondary" onPress={compartilhar} />}
-        {podeCancelar && <Button title="Cancelar treino" variant="danger" icon="x-circle" onPress={() => setCancelar(true)} />}
-      </View>
+      <Reveal i={4}>
+        <View style={styles.lista}>
+          {acoes.map((x, i) => (
+            <Tap key={x.titulo} onPress={x.onPress} disabled={x.off} scaleTo={0.99} style={[styles.acao, i > 0 && styles.acaoBorda]} accessibilityRole="button" accessibilityLabel={x.titulo}>
+              <View style={[styles.acaoIc, x.perigo && { backgroundColor: alpha(accents.perigo, 0.1), borderColor: alpha(accents.perigo, 0.3) }]}>
+                <Icon name={x.icon} size={17} color={x.off ? colors.textMuted : x.perigo ? colors.error : colors.textPrimary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.acaoT, x.off && { color: colors.textMuted }, x.perigo && { color: colors.error }]}>{x.titulo}</Text>
+                {!!x.sub && <Text style={styles.acaoS}>{x.sub}</Text>}
+              </View>
+              {!x.off && <Icon name="chevron-right" size={18} color={colors.textMuted} />}
+            </Tap>
+          ))}
+        </View>
+      </Reveal>
 
-      <SectionTitle>Ponto combinado</SectionTitle>
-      <MiniMap latitude={a.ponto_latitude} longitude={a.ponto_longitude} />
-
-      <CancelSheet visible={cancelar} onClose={() => setCancelar(false)} a={a} role={user.role} onConfirm={async () => {
-        try { const r = await api.cancelar(a); setCancelar(false); await carregar(); setMsg({ k: 'success', t: r.reembolso > 0 ? `Treino cancelado. Reembolso de ${brl(r.reembolso)} a caminho.` : 'Treino cancelado.' }); }
-        catch (e: any) { setCancelar(false); setMsg({ k: 'error', t: e.message }); }
+      <CancelSheet visible={sheet === 'cancelar'} onClose={() => setSheet(null)} a={a} creditoUsado={creditoUsado} onConfirm={async (motivo) => {
+        try {
+          const r = await api.cancelar(a, motivo);
+          setSheet(null);
+          await carregar();
+          setAviso({ k: 'success', t: r.reembolso > 0 ? `Pronto. ${brl(r.reembolso)} voltam para o mesmo Pix em instantes.` : souPersonal ? 'Treino cancelado. Avisamos quem ia treinar.' : 'Pronto, cancelado. Nada foi cobrado.' });
+        } catch (e: any) { setSheet(null); setAviso({ k: 'error', t: e.message }); }
       }} />
+      <ContestarSheet visible={sheet === 'contestar'} onClose={() => setSheet(null)} semNaoAconteceu={d.minha_contestacao?.status === 'rejeitada_auto' && d.minha_contestacao.motivo === 'nao_aconteceu'}
+        onEnviar={async (motivo, desc) => {
+          const r = await api.contestar(a, motivo, desc);
+          setSheet(null);
+          await carregar();
+          setAviso(r.status === 'rejeitada_auto'
+            ? { k: 'warning', t: r.mensagem ?? 'Não foi possível abrir a contestação com este motivo.' }
+            : { k: 'success', t: r.congela ? 'Recebemos. O pagamento fica guardado até a nossa equipe analisar.' : 'Recebemos. Nossa equipe vai analisar.' });
+        }} />
+      <ReportSheet visible={sheet === 'denunciar'} onClose={() => setSheet(null)} nome={souPersonal ? a.aluno_nome : a.personal_nome}
+        onSubmit={async (motivo, descricao, bloquear) => {
+          await api.denunciar({ agendamentoId: a.id, motivo, descricao, bloquear });
+          setSheet(null);
+          setAviso({ k: 'success', t: bloquear ? 'Denúncia enviada e bloqueio feito. Obrigado por avisar.' : 'Denúncia enviada. Nossa equipe vai analisar.' });
+        }} />
     </Screen>
   );
 }
+
+function Voltar() {
+  return (
+    <View style={styles.topo}>
+      <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
+        <Icon name="arrow-left" size={20} color={colors.textPrimary} />
+      </Tap>
+      <Text style={styles.topoT}>Treino</Text>
+      <View style={{ width: 42 }} />
+    </View>
+  );
+}
+
+function Hero({ a }: { a: Agendamento }) {
+  const tom = tomDoStatus(a.status);
+  const cor = accents[tom];
+  const etapa = etapaDoTreino(a);
+  const vivo = a.status === 'em_andamento' || a.status === 'aguardando_grupo';
+  return (
+    <Tile cor={tom} style={{ marginBottom: 14, padding: 18 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {vivo ? <PulseDot size={7} color={cor} /> : <View style={[styles.bola, { backgroundColor: cor }]} />}
+        <Text style={[styles.over, { color: cor }]}>{STATUS_INFO[a.status].label.toUpperCase()}</Text>
+      </View>
+      <Text style={styles.heroT}>{diaRelativo(a.inicio)}, {hhmm(a.inicio)}</Text>
+      <Text style={styles.heroS} numberOfLines={1}>{a.papel === 'personal' ? (a.participantes > 1 ? `Turma de ${a.participantes}` : a.aluno_nome) : a.personal_nome} · {a.local_nome}</Text>
+      {etapa >= 0 && <View style={{ marginTop: 18 }}><TreinoStepper a={a} /></View>}
+      <View style={styles.heroDiv} />
+      <Text style={styles.heroTxt}>{textoDaEtapa(a)}</Text>
+    </Tile>
+  );
+}
+
+function RodapePagar({ a, titulo = 'Pagar com Pix', onPress }: { a: Agendamento; titulo?: string; onPress: () => void }) {
+  const seg = useCountdown(a.expira_em);
+  return (
+    <View style={[styles.rodape, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
+      <View>
+        <Text style={styles.rodapeR}>{a.expira_em && seg > 0 ? `expira em ${restante(seg)}` : 'a pagar'}</Text>
+        <Text style={styles.rodapeV}>{brl(a.meu_valor || a.valor_por_pessoa || a.valor)}</Text>
+      </View>
+      <Button title={titulo} icon="qr" onPress={onPress} style={{ flex: 1 }} />
+    </View>
+  );
+}
+
+function Linha({ icon, rot, valor, sub, destaque }: { icon: IconName; rot: string; valor: string; sub?: string; destaque?: boolean }) {
+  return (
+    <View style={styles.linha}>
+      <View style={styles.linhaIc}><Icon name={icon} size={15} color={destaque ? accents.verde : colors.textSecondary} /></View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.linhaR}>{rot}</Text>
+        <Text style={[styles.linhaV, destaque && { color: accents.verde }]}>{valor}</Text>
+        {!!sub && <Text style={styles.linhaS}>{sub}</Text>}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  topoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
+  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  bola: { width: 7, height: 7, borderRadius: 4 },
+  over: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.2 },
+  heroT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 30, letterSpacing: -0.8, marginTop: 10 },
+  heroS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 4 },
+  heroDiv: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14 },
+  heroTxt: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 14 },
+  rot: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
+  nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginTop: 1 },
+  div: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
+  linha: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7 },
+  linhaIc: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  linhaR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11.5 },
+  linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 1 },
+  linhaS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
+  mapaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 },
+  lista: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  acao: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13 },
+  acaoBorda: { borderTopWidth: 1, borderTopColor: colors.border },
+  acaoIc: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  acaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
+  acaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
+  rodape: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: '#0B0F0D' },
+  rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
+  rodapeV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, marginTop: 1 },
+});
+

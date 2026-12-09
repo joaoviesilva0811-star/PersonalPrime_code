@@ -6,41 +6,53 @@ import { Tap } from '@/components/ui/Motion';
 import { TreinoStepper, etapaDoTreino } from './TreinoStepper';
 import { alpha, colors, fonts, radius } from '@/theme/colors';
 import { brl, hhmm, nomeMes } from '@/lib/format';
-import { previewRepasse } from '@/lib/rules';
-import { useAuth } from '@/store/authStore';
 import type { Agendamento } from '@/types';
 
 /** Cartão de treino: bloco de data colorido pelo status, pessoa, horário, local e etapa atual. */
 export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPress: () => void; children?: React.ReactNode }) {
-  const role = useAuth((s) => s.user?.role);
-  const souAluno = role === 'aluno';
-  const outro = souAluno ? a.personal_nome : a.aluno_nome;
+  const souPersonal = a.papel === 'personal';
+  const outro = souPersonal ? (a.participantes > 1 && a.nomes.length > 1 ? `${a.nomes[0]} + ${a.nomes.length - 1}` : a.aluno_nome) : a.personal_nome;
   const cor = STATUS_INFO[a.status].color;
   const d = new Date(a.inicio);
-  const ativo = etapaDoTreino(a) >= 0 && etapaDoTreino(a) < 5;
+  const etapa = etapaDoTreino(a);
+  const ativo = etapa >= 0 && etapa < 5;
+  const valor = souPersonal ? a.repasse || Math.round(a.valor * 85) / 100 : a.meu_valor || a.valor_por_pessoa || a.valor;
+  const grupo = a.status === 'aguardando_grupo';
   return (
     <Tap onPress={onPress} scaleTo={0.98} style={styles.card} accessibilityRole="button" accessibilityLabel={`Treino com ${outro}, ${STATUS_INFO[a.status].label}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={[styles.data, { backgroundColor: alpha(cor, 0.12), borderColor: alpha(cor, 0.35) }]}>
+        <View style={[styles.data, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.3) }]}>
           <Text style={[styles.dia, { color: cor }]}>{d.getDate()}</Text>
           <Text style={[styles.mes, { color: cor }]}>{nomeMes(d)}</Text>
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Avatar uri={souAluno ? a.personal_avatar : undefined} nome={outro} size={22} />
+            <Avatar uri={souPersonal ? undefined : a.personal_avatar} nome={outro} size={22} />
             <Text style={styles.nome} numberOfLines={1}>{outro}</Text>
           </View>
-          <Text style={styles.meta} numberOfLines={1}>{hhmm(a.inicio)} – {hhmm(a.fim)}{a.participantes > 1 ? `  ·  ${a.participantes} pessoas` : ''}</Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            {hhmm(a.inicio)} – {hhmm(a.fim)}
+            {a.participantes > 1 ? `  ·  ${a.participantes} pessoas` : ''}
+            {a.papel === 'convidado' ? '  ·  convidado' : ''}
+          </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-            <Icon name="map-pin" size={11} color={colors.textSecondary} />
+            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={11} color={colors.textSecondary} />
             <Text style={[styles.meta, { marginTop: 0, marginLeft: 4, flex: 1 }]} numberOfLines={1}>{a.local_nome}</Text>
           </View>
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 8 }}>
-          <Text style={styles.valor}>{brl(souAluno ? a.valor : previewRepasse(a.valor).personal)}</Text>
-          {!souAluno && <Text style={styles.valorS}>seu repasse</Text>}
+          <Text style={styles.valor}>{brl(valor)}</Text>
+          <Text style={styles.valorS}>{souPersonal ? (a.liberado ? 'liberado' : 'seu repasse') : a.participantes > 1 ? 'sua parte' : 'pago com Pix'}</Text>
         </View>
       </View>
+      {grupo && (
+        <View style={styles.grupo}>
+          {Array.from({ length: a.participantes }, (_, i) => (
+            <View key={i} style={[styles.vaga, i < a.vagas_pagas && styles.vagaOk]} />
+          ))}
+          <Text style={styles.grupoT}>{a.vagas_pagas} de {a.participantes} pagos</Text>
+        </View>
+      )}
       <View style={styles.pe}>
         {ativo ? <View style={{ flex: 1 }}><TreinoStepper a={a} compacto /></View> : <StatusBadge status={a.status} />}
       </View>
@@ -58,5 +70,9 @@ const styles = StyleSheet.create({
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 5 },
   valor: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
   valorS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 10, marginTop: 2 },
+  grupo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 12 },
+  vaga: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
+  vagaOk: { backgroundColor: colors.primary },
+  grupoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginLeft: 6 },
   pe: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
 });
