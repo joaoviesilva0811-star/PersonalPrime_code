@@ -113,7 +113,7 @@ function SaudeECreditos() {
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>
-              {cred && cred.saldo > 0 ? `Usado sozinho no próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${dataCurta(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
+              {cred && cred.saldo > 0 ? `Descontado no seu próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${dataCurta(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
             </Text>
           </View>
         </View>

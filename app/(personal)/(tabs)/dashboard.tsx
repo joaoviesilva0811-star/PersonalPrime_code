@@ -107,7 +107,7 @@ export default function Dashboard() {
           <Tile cor="branco" style={{ flex: 1 }}>
             <AccentIcon name="star" cor="branco" size={34} />
             <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, marginTop: 10 }} />
-            <StarRating value={m.rating} size={11} />
+            <StarRating value={m.rating} size={11} numero={false} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
           </Tile>
           <Tile cor="verde" style={{ flex: 1.35 }}>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle, RefreshControlProps } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle, RefreshControlProps, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Brilho } from '@/components/brand/LogoAnimada';
 import { colors } from '@/theme/colors';
@@ -21,11 +21,22 @@ interface Props {
   refreshControl?: React.ReactElement<RefreshControlProps>;
   edges?: ('top' | 'bottom')[];
   footer?: React.ReactNode;
+  /** Para voltar ao topo, por exemplo ao trocar de etapa. */
+  scrollRef?: React.Ref<ScrollViewInstance>;
 }
 
-export function Screen({ children, scroll = true, padded = true, style, refreshControl, edges = ['top'], footer }: Props) {
+export function Screen({ children, scroll = true, padded = true, style, refreshControl, edges = ['top'], footer, scrollRef }: Props) {
+  // Na web o ScrollView só entrega a ref quando monta. Se ela chega depois
+  // (a tela trocou o "carregando" pelo conteúdo), repassamos o nó aqui.
+  const no = useRef<ScrollViewInstance | null>(null);
+  useEffect(() => {
+    if (!scrollRef) return;
+    if (typeof scrollRef === 'function') { scrollRef(no.current); return () => { scrollRef(null); }; }
+    (scrollRef as React.RefObject<ScrollViewInstance | null>).current = no.current;
+  }, [scrollRef]);
   const body = scroll ? (
     <ScrollView
+      ref={no}
       contentContainerStyle={[padded && styles.pad, { paddingBottom: footer ? 24 : 40 }, style]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

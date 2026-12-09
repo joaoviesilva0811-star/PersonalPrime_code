@@ -1,7 +1,9 @@
 # Personal Prime
 
-Marketplace mobile (Android + iOS) de personal trainers: busca, agendamento, Pix, check-in por GPS,
-SOS, Sinal Verde, favoritos, chat e avaliação. Expo SDK 58 · React Native · TypeScript · Supabase · Zustand.
+Marketplace mobile (Android + iOS) de personal trainers: busca, agendamento, Pix guardado até o treino,
+código de início no local, turmas com convite (cada um paga a sua parte), contestação, carteira do personal,
+questionário de saúde (PAR-Q), SOS, Sinal Verde, favoritos, chat protegido e avaliação.
+Expo SDK 58 · React Native · TypeScript · Supabase · Zustand.
 
 ## Rodar
 ```bash
@@ -33,6 +35,9 @@ Já aplicado no projeto: todas as migrations de `supabase/migrations/` e as Edge
 | `20261206040000_endurecer_permissoes.sql` | Menor privilégio: `anon` sem acesso, escrita só por RPC |
 | `20261206050000_views_privadas.sql` | Views no schema `interno`, expostas só por funções (`personais_publicos`, `meus_agendamentos`, `avaliacoes_do_personal`) |
 | `20261208000000_favoritos.sql` | Personais favoritos do aluno (`meus_favoritos`, `alternar_favorito`), incluídos na exportação e na exclusão de dados |
+| `20261208120000_pagamento_protegido.sql` | Pagamento guardado, partes da turma e convite, código de início, confirmação e contestação, créditos, ocorrências do personal, carteira e saque, PAR-Q, bloqueio e denúncia, reembolsos pela fila (`reivindicar_reembolsos` → `concluir_reembolso`) e a rotina `interno.rotina_pagamentos` |
+| `20261208130000_desempenho_rls.sql` | Índices nas chaves estrangeiras, `auth.uid()` avaliado uma vez por consulta e denúncia só por `denunciar()` |
+| `20261208140000_contestacao_outro_motivo.sql` | Depois da recusa automática de "não aconteceu", a contestação por outro motivo continua possível |
 
 Falta configurar no painel do Supabase:
 1. **Auth → Phone (SMS)**: provedor de SMS (Twilio, MessageBird...). O telefone verificado é exigido para agendar (RN01).
@@ -50,6 +55,27 @@ supabase functions deploy webhook-pagamento --no-verify-jwt   # chamado pelo gat
 supabase functions deploy acompanhar --no-verify-jwt          # link de sessão compartilhada
 ```
 
+## Regras do pagamento e do treino
+As regras valem no banco (funções da migration `20261208120000_pagamento_protegido.sql`) e aparecem iguais
+no app (`lib/rules.ts`) e nos documentos (`lib/legal.ts`, versão `VERSAO_DOCS`).
+
+| Tema | Regra |
+|---|---|
+| Reserva | O Pix vale 30 min. Sem pagamento, a reserva expira sem cobrança; um Pix que chega depois volta inteiro. |
+| Pagamento guardado | O dinheiro fica com o Personal Prime. Vai para a carteira do personal quando o aluno confirma, ou sozinho 24 h depois do fim (48 h nos 5 primeiros treinos do personal). O personal recebe 85%. |
+| Código de início | Abre 30 min antes e fecha no fim do horário. O aluno só vê o código a até 50 m do ponto combinado; o personal digita. 5 erros bloqueiam por 10 min. |
+| Endereço de casa | Só aparece para o personal depois do pagamento. |
+| Cancelamento do aluno | 2 h ou mais antes: 100%. De 2 h a 30 min: 50%. Menos de 30 min ou falta: 0%. |
+| Falha do personal | Cancelou: 100% de volta. Com menos de 24 h ou ausência: também R$ 10 de crédito por pagante e uma ocorrência. 3 ocorrências em 30 dias suspendem novas reservas por 7 dias. |
+| Ausência | Depois de 15 min de tolerância e até 2 h depois do fim, quem está no local registra a ausência do outro. Personal ausente: 100% de volta, R$ 10 de crédito e uma ocorrência. Aluno ausente: o valor vai para o personal. |
+| Treino não iniciado | 2 h depois do fim, pelas chegadas registradas: os dois chegaram, concluído; só o personal, falta do aluno; nos outros casos, 100% de volta. |
+| Turma | Até 4 pessoas. O organizador paga tudo ou cada um paga a sua parte pelo convite. Se não fechar no prazo, o organizador cobre as vagas, reduz a turma ou tudo volta 100%. |
+| Contestação | O valor fica em análise. "Não aconteceu" é recusada sozinha quando o código foi usado e o treino durou 45 min ou mais. 3 contestações sem fundamento em 90 dias: as novas deixam de segurar o pagamento. |
+| Créditos | Usados sozinhos no próximo Pix e válidos por 90 dias. Crédito devolvido volta como crédito. |
+| Reembolso | Sempre para o mesmo Pix do pagamento. |
+| Saque | Mínimo de R$ 20, cai em até 2 dias úteis. Chave do tipo CPF precisa ser do titular. |
+| PAR-Q | Válido por 12 meses; apagado junto com a conta. |
+
 ## Arquitetura
 | Pasta | Conteúdo |
 |---|---|
@@ -59,7 +85,7 @@ supabase functions deploy acompanhar --no-verify-jwt          # link de sessão 
 | `lib/backend.ts` | Cliente Supabase, modo de pré-visualização e link de acompanhamento |
 | `lib/modalidades.ts` | Modalidades com ícone e cor próprios |
 | `store/` | `authStore`, `favoritosStore`, `demoStore` (pré-visualização) |
-| `components/` | UI base, marca (`brand/`), início, agendamento, mapa, segurança |
+| `components/` | UI base, marca (`brand/`), início (`home/TreinoAtivo` mostra o treino do dia), agendamento, mapa, segurança |
 | `supabase/` | Migration (tabelas, RLS, RPCs, views, storage, realtime) e Edge Functions |
 
 Segurança: o cliente não escreve em `agendamentos`/`pagamentos`; criação, check-in (raio 50 m),
@@ -101,6 +127,6 @@ O alvo oficial continua sendo Android e iOS.
 - Blocos de destaque em três versões: escuro, verde sólido e branco sólido (`Tile` com `solido`); sobre os sólidos o texto é sempre preto (`sobreSolido`).
 - Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`); avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones). Confirmações e avisos usam a janela do próprio app (`components/ui/Dialogo.tsx`), que também funciona na web.
-- Fluxo inspirado em apps de entrega e mobilidade: início em vitrines (Sinal Verde, favoritos, mais bem avaliados), mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Check-in → Treino → Feito).
-- Agendamento em três passos: **Quando** (dia e horários de manhã, tarde e noite), **Treino** (participantes e local: academia, parque ou casa/condomínio, com endereço digitado ou tirado da localização atual) e **Resumo** antes do Pix.
+- Fluxo inspirado em apps de entrega e mobilidade: o treino do dia fica no topo do Início, como um pedido a caminho (ao vivo, código liberado, Pix a pagar ou turma se formando); vitrines com Sinal Verde, favoritos e mais bem avaliados; mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Código → Treino → Feito).
+- Agendamento em três passos: **Quando** (dia e horários de manhã, tarde e noite), **Treino** (quantas pessoas, quem paga e onde: academia, parque ou casa/condomínio, com endereço digitado ou tirado da localização atual) e **Resumo** com o que volta em cada prazo de cancelamento. Cada passo começa do topo da tela.
 - Perfil do personal com favoritar (coração) e compartilhar (link `personalprime://personal/<id>`).

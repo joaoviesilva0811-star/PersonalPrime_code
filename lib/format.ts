@@ -11,9 +11,11 @@ export const hhmm = (d: Date | string) => {
   const x = new Date(d);
   return `${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
 };
+/** "sex, 12 dez"; o ano aparece só quando não é o ano corrente ("dom, 10 out 2027"). */
 export const dataCurta = (d: Date | string) => {
   const x = new Date(d);
-  return `${nomeDiaSemana(x)}, ${x.getDate()} ${nomeMes(x)}`;
+  const ano = x.getFullYear() !== new Date().getFullYear() ? ` ${x.getFullYear()}` : '';
+  return `${nomeDiaSemana(x)}, ${x.getDate()} ${nomeMes(x)}${ano}`;
 };
 export const dataHora = (d: Date | string) => `${dataCurta(d)} · ${hhmm(d)}`;
 

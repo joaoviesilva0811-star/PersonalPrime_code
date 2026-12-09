@@ -8,7 +8,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { Screen } from '@/components/ui/Screen';
 import { Confetti } from '@/components/ui/Confetti';
 import { Pop, PulseDot, Reveal, Tap } from '@/components/ui/Motion';
-import { InlineAlert } from '@/components/ui/Common';
+import { Avatar, InlineAlert } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
@@ -238,6 +238,37 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
         </Reveal>
       )}
 
+      <Reveal i={2}>
+        <View style={st.resumo}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={44} />
+            <View style={{ flex: 1 }}>
+              <Text style={st.resumoN} numberOfLines={1}>{a.personal_nome}</Text>
+              <Text style={st.detalhe} numberOfLines={1}>{diaRelativo(a.inicio)}, {hhmm(a.inicio)} · {a.local_nome}</Text>
+            </View>
+          </View>
+          {grupo && a.participantes > 1 && (
+            <View style={{ marginTop: 14 }}>
+              <View style={{ flexDirection: 'row', gap: 4 }}>
+                {Array.from({ length: a.participantes }, (_, i) => <View key={i} style={[st.vaga, i < a.vagas_pagas && st.vagaOk]} />)}
+              </View>
+              <Text style={[st.detalhe, { marginTop: 8 }]}>{a.vagas_pagas} de {a.participantes} pagos{a.grupo_ate ? ` · a turma fecha às ${hhmm(a.grupo_ate)}` : ''}</Text>
+            </View>
+          )}
+          <View style={st.resumoDiv} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Icon name={grupo ? 'rotate-ccw' : 'lock'} size={16} color={accents.verde} />
+            <Text style={[st.detalhe, { flex: 1, marginTop: 0, lineHeight: 19 }]}>
+              {grupo
+                ? a.papel === 'organizador'
+                  ? 'Se a turma não fechar, você pode pagar as vagas que faltam ou reduzir a turma. Sem isso, todos recebem 100% de volta.'
+                  : 'Se a turma não fechar, você recebe 100% de volta no mesmo Pix.'
+                : 'No dia, o código de início aparece no app quando você estiver no local, a partir de 30 minutos antes.'}
+            </Text>
+          </View>
+        </View>
+      </Reveal>
+
       <View style={{ marginTop: 22, gap: 8 }}>
         <Button title="Ver meu treino" variant={grupo && a.papel === 'organizador' ? 'secondary' : 'primary'} icon="arrow-right" onPress={() => router.replace(`/(aluno)/agendamento/${a.id}`)} />
         <Button title="Voltar ao início" variant="ghost" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} />
@@ -249,6 +280,11 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
 const st = StyleSheet.create({
   redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7 },
+  resumo: { marginTop: 22, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  resumoN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
+  resumoDiv: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
+  vaga: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt },
+  vagaOk: { backgroundColor: accents.verde },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 6 },
   over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1 },
   tempo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },

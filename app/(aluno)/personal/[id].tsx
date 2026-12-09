@@ -147,7 +147,7 @@ export default function PersonalPerfil() {
                 <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>{a.aluno_nome}</Text>
                 <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11 }}>{dataCurta(a.created_at)}</Text>
               </View>
-              <StarRating value={a.nota} size={12} />
+              <StarRating value={a.nota} size={12} numero={false} />
             </View>
             {!!a.comentario && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 20 }}>{a.comentario}</Text>}
           </Card></Reveal>

@@ -1,17 +1,21 @@
 import { create } from 'zustand';
 import type { AppUser, LatLng } from '@/types';
 import { ALUNO_DEMO, PERSONAL_DEMO, criarSeed, rotina, type DemoDB } from '@/lib/demoEngine';
+import { VERSAO_DOCS } from '@/lib/legal';
+
+/** Na prévia, as contas já aceitaram a versão atual dos documentos. */
+const ACEITE_DEMO = `${VERSAO_DOCS}T13:00:00.000Z`;
 
 /** Contas da prévia offline (EXPO_PUBLIC_PREVIEW=1). Em produção nada daqui é usado. */
 export const DEMO_ALUNO: AppUser = {
   id: ALUNO_DEMO, role: 'aluno', nome: 'Lucas Almeida', email: 'lucas.almeida@exemplo.com',
   telefone: '(11) 98888-7777', avatar_url: 'https://i.pravatar.cc/300?img=33',
-  nome_emergencia: 'Marina Almeida', telefone_emergencia: '(11) 97777-6666', telefoneVerificado: true, contratoAceitoEm: '2026-12-08T12:00:00.000Z',
+  nome_emergencia: 'Marina Almeida', telefone_emergencia: '(11) 97777-6666', telefoneVerificado: true, contratoAceitoEm: ACEITE_DEMO,
 };
 export const DEMO_PERSONAL: AppUser = {
   id: PERSONAL_DEMO, role: 'personal', nome: 'Rafael Mendes', email: 'rafael.mendes@exemplo.com',
   telefone: '(11) 99999-1111', avatar_url: 'https://i.pravatar.cc/400?img=12',
-  nome_emergencia: 'Carla Mendes', telefone_emergencia: '(11) 96666-5555', personalId: 'p1', telefoneVerificado: true, contratoAceitoEm: '2026-12-08T12:00:00.000Z',
+  nome_emergencia: 'Carla Mendes', telefone_emergencia: '(11) 96666-5555', personalId: 'p1', telefoneVerificado: true, contratoAceitoEm: ACEITE_DEMO,
 };
 
 interface DemoState {
@@ -46,10 +50,12 @@ let rotinaLigada = false;
 export function ligarRotinaDemo() {
   if (rotinaLigada) return;
   rotinaLigada = true;
-  setInterval(() => {
+  const rodar = () => {
     const { db } = useDemoStore.getState();
     const antes = assinatura(db);
     rotina(db);
     if (assinatura(db) !== antes) useDemoStore.setState((s) => ({ versao: s.versao + 1 }));
-  }, 3000);
+  };
+  rodar(); // já abre com as liberações em dia, como no servidor
+  setInterval(rodar, 3000);
 }

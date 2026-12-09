@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -34,6 +34,9 @@ export default function Agendar() {
   const user = useAuth((s) => s.user)!;
   const [p, setP] = useState<PersonalResumo | null>(null);
   const [passo, setPasso] = useState(0);
+  const rolagem = useRef<ScrollViewInstance>(null);
+  // cada etapa começa do topo
+  useEffect(() => { rolagem.current?.scrollTo({ y: 0, animated: false }); }, [passo]);
   const [dia, setDia] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
   const [ocupados, setOcupados] = useState<Intervalo[]>([]);
@@ -155,7 +158,7 @@ export default function Agendar() {
   );
 
   return (
-    <Screen footer={rodape}>
+    <Screen footer={rodape} scrollRef={rolagem}>
       <View style={s.topo}>
         <Tap onPress={() => (passo ? setPasso(passo - 1) : router.back())} style={s.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
           <Icon name="arrow-left" size={20} color={colors.textPrimary} />

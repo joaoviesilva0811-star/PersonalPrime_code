@@ -5,6 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Avatar, InlineAlert } from '@/components/ui/Common';
+import { useAuth } from '@/store/authStore';
 import { Button } from '@/components/ui/Button';
 import { CountUp, Pop, PulseDot, Tap } from '@/components/ui/Motion';
 import { semContorno } from '@/components/ui/Input';
@@ -60,6 +61,7 @@ function pontoDe(a: Agendamento): LatLng {
 export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d: DetalheAgendamento; onPagar: (f: Finalidade) => void; onAtualizar: () => void }) {
   const seg = useCountdown(a.grupo_ate);
   const org = a.papel === 'organizador';
+  const meuNome = useAuth((st) => st.user?.nome ?? '');
   const [copiado, setCopiado] = useState(false);
   const [simulando, setSimulando] = useState(false);
   const [aviso, setAviso] = useState<{ k: 'success' | 'error'; t: string } | null>(null);
@@ -98,7 +100,7 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
           const nome = v.sou_eu ? 'Você' : v.nome ?? 'Vaga aberta';
           return (
             <View key={v.numero} style={s.vaga}>
-              {v.nome || v.sou_eu ? <Avatar nome={v.sou_eu ? 'Você' : v.nome ?? '?'} size={34} /> : (
+              {v.nome || v.sou_eu ? <Avatar nome={v.sou_eu ? (meuNome || 'Você') : v.nome ?? '?'} size={34} /> : (
                 <View style={s.vagaVazia}><Icon name="plus" size={16} color={colors.textMuted} /></View>
               )}
               <View style={{ flex: 1, marginLeft: 12 }}>
@@ -431,7 +433,7 @@ export function RepassePersonal({ a, d }: { a: Agendamento; d: DetalheAgendament
 
 // ───────────────────────── reembolso ─────────────────────────
 
-const ETAPAS_REEMBOLSO = ['Solicitado', 'Em processamento', 'No seu banco'];
+const ETAPAS_REEMBOLSO = ['Solicitado', 'Processando', 'No seu banco'];
 
 export function Reembolsos({ d }: { d: DetalheAgendamento }) {
   if (!d.meus_reembolsos.length && d.credito <= 0) return null;

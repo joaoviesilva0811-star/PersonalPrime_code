@@ -97,7 +97,7 @@ export function Chip({ label, active, onPress, color, icon }: { label: string; a
   );
 }
 
-export function StarRating({ value, size = 14, count }: { value: number; size?: number; count?: number }) {
+export function StarRating({ value, size = 14, count, numero = true }: { value: number; size?: number; count?: number; /** false quando a nota já aparece grande ao lado */ numero?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {[1, 2, 3, 4, 5].map((i) => (
@@ -110,7 +110,7 @@ export function StarRating({ value, size = 14, count }: { value: number; size?: 
           )}
         </View>
       ))}
-      <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: size - 1, marginLeft: 6 }}>{value.toFixed(1)}</Text>
+      {numero && <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: size - 1, marginLeft: 6 }}>{value.toFixed(1)}</Text>}
       {count !== undefined && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: size - 2, marginLeft: 4 }}>({count})</Text>}
     </View>
   );

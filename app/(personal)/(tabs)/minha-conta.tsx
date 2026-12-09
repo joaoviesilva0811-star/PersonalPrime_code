@@ -9,6 +9,7 @@ import { Avatar, InlineAlert, SectionTitle, TagInput } from '@/components/ui/Com
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
+import { BrandCover } from '@/components/ui/BrandCover';
 import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
@@ -85,8 +86,9 @@ export default function MinhaConta() {
       <SectionTitle>Galeria de treinos</SectionTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
         {galeria.map((u, i) => (
-          <View key={u + i}>
-            <Image source={{ uri: u }} style={{ width: 120, height: 120, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt }} />
+          <View key={u + i} style={{ width: 120, height: 120, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+            <BrandCover mark={false} />
+            <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} />
             <Pressable onPress={async () => { const g = galeria.filter((_, j) => j !== i); setGaleria(g); await api.atualizarPersonal({ galeria_urls: g }); }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remover foto"><Icon name="trash-2" size={13} color={colors.error} /></Pressable>
           </View>
         ))}

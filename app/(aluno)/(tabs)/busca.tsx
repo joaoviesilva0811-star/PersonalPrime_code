@@ -11,6 +11,7 @@ import { PersonalMini } from '@/components/personal/PersonalMini';
 import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
 import { Categorias } from '@/components/home/Categorias';
 import { Banners, type Banner } from '@/components/home/Banners';
+import { TreinoAtivo } from '@/components/home/TreinoAtivo';
 import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { distanciaMetros, MAX_PARTICIPANTES } from '@/lib/rules';
@@ -124,6 +125,7 @@ export default function Inicio() {
 
       <Text style={styles.ola}>Olá, {user.nome.split(' ')[0]}</Text>
       <Text style={styles.h}>O que vamos treinar hoje?</Text>
+      <TreinoAtivo />
 
       <View style={styles.buscaLinha}>
         <View style={styles.busca}>

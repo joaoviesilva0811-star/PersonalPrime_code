@@ -11,12 +11,15 @@ import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { TreinoStepper, textoDaEtapa } from '@/components/agendamento/TreinoStepper';
 import { api } from '@/lib/api';
-import { brl, quando } from '@/lib/format';
-import { normalizarConvite } from '@/lib/rules';
+import { brl, hhmm, quando } from '@/lib/format';
+import { janelaCodigo, normalizarConvite } from '@/lib/rules';
 import { accents, alpha, colors, fonts, radius, type Accent } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
 const ATIVOS = ['pendente_pagamento', 'aguardando_grupo', 'confirmado', 'em_andamento'];
+
+/** Treino confirmado cujo código de início já pode ser visto no local (de 30 min antes até o fim). */
+const codigoAberto = (a: Agendamento) => a.status === 'confirmado' && janelaCodigo(new Date(a.inicio), new Date(a.fim)) === 'aberta';
 
 /** Treino feito que ainda espera a minha confirmação (o pagamento está guardado). */
 const aConfirmar = (a: Agendamento) =>
@@ -28,7 +31,9 @@ function Destaque({ a }: { a: Agendamento }) {
     em_andamento: { cor: 'verde', kicker: 'ACONTECENDO AGORA', cta: 'Abrir central do treino', icon: 'shield', ir: () => router.push(`/treino/${a.id}`) },
     pendente_pagamento: { cor: 'branco', kicker: 'FALTA PAGAR', cta: 'Pagar com Pix', icon: 'qr', ir: () => router.push(a.papel === 'organizador' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`) },
     aguardando_grupo: { cor: 'branco', kicker: 'TURMA SE FORMANDO', cta: a.papel === 'organizador' ? 'Ver turma e convite' : 'Ver turma', icon: 'users', ir: detalhe },
-    confirmado: { cor: 'verde', kicker: 'PRÓXIMO TREINO', cta: 'Detalhes e código de início', icon: 'lock', ir: detalhe },
+    confirmado: codigoAberto(a)
+      ? { cor: 'verde', kicker: 'É HOJE · CÓDIGO NO LOCAL', cta: 'Ver código de início', icon: 'lock', ir: detalhe }
+      : { cor: 'verde', kicker: 'PRÓXIMO TREINO', cta: 'Ver detalhes do treino', icon: 'calendar', ir: detalhe },
     concluido: { cor: 'verde', kicker: 'CONFIRME O TREINO', cta: a.avaliado ? 'Confirmar treino' : 'Confirmar e avaliar', icon: 'check', ir: detalhe },
     nao_compareceu: { cor: 'branco', kicker: 'FALTA REGISTRADA', cta: 'Ver detalhes', icon: 'alert-circle', ir: detalhe },
   };
@@ -38,7 +43,7 @@ function Destaque({ a }: { a: Agendamento }) {
     <Tile cor={c.cor} onPress={detalhe} accessibilityLabel={`${c.kicker}: treino com ${a.personal_nome}`} style={{ padding: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={[styles.kicker, { color: cor }]}>{c.kicker}</Text>
-        <Text style={[styles.quando, { color: cor }]}>{quando(a.inicio)}</Text>
+        <Text style={[styles.quando, { color: cor }]}>{a.status === 'em_andamento' ? `até ${hhmm(a.fim)}` : quando(a.inicio)}</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14 }}>
         <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={52} />
@@ -80,6 +85,7 @@ export default function MeusTreinos() {
   const hist = useMemo(() => lista.filter((a) => !ATIVOS.includes(a.status)).reverse(), [lista]);
   const destaque = useMemo(
     () => prox.find((a) => a.status === 'em_andamento')
+      ?? prox.find(codigoAberto)
       ?? prox.find((a) => a.status === 'pendente_pagamento' && a.papel === 'organizador')
       ?? hist.find(aConfirmar)
       ?? prox[0],
@@ -143,7 +149,7 @@ export default function MeusTreinos() {
                   <View style={styles.acoes}>
                     {aConfirmar(a) ? <Button title="Confirmar" icon="check" small onPress={() => router.push(`/(aluno)/agendamento/${a.id}`)} style={{ flex: 1 }} />
                       : a.status === 'concluido' && !a.avaliado ? <Button title="Avaliar" icon="star" small color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ flex: 1 }} /> : null}
-                    <Button title="Treinar de novo" icon="repeat" small variant="secondary" onPress={() => router.push(`/(aluno)/personal/${a.personal_id}`)} style={{ flex: 1 }} />
+                    <Button title={aConfirmar(a) || (a.status === 'concluido' && !a.avaliado) ? 'Repetir' : 'Treinar de novo'} icon="repeat" small variant="secondary" onPress={() => router.push(`/(aluno)/personal/${a.personal_id}`)} style={{ flex: 1 }} />
                   </View>
                 )}
               </AgendamentoCard>
