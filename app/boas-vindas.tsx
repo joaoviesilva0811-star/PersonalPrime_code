@@ -28,13 +28,13 @@ const SLIDES: Slide[] = [
     arte: (_lado, largura) => <IlustraMapa width={largura} />,
   },
   {
-    id: 'pix', cor: 'branco', kicker: 'PIX NA HORA', titulo: 'Pagou, confirmou.',
-    texto: 'Reserve o horário, pague por Pix e o treino é confirmado na hora. Cancelou com 2 horas ou mais de antecedência? Reembolso integral.',
+    id: 'pix', cor: 'branco', kicker: 'PAGAMENTO GUARDADO', titulo: 'Pagou, confirmou.',
+    texto: 'Pague por Pix e o treino é confirmado na hora. O personal só recebe depois que o treino acontece. Cancelou com 2 horas ou mais de antecedência? Volta tudo, no mesmo Pix.',
     arte: (_lado, largura) => <IlustraPix width={largura} />,
   },
   {
-    id: 'seguranca', cor: 'verde', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Check-in, SOS e sessão compartilhada.',
-    texto: `O treino só começa com os dois no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
+    id: 'seguranca', cor: 'verde', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Código no local, SOS e sessão compartilhada.',
+    texto: `O treino começa com um código de 4 dígitos que você só vê no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
     arte: (_lado, largura) => <IlustraEscudo width={largura} />,
   },
 ];

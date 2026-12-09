@@ -62,7 +62,7 @@ export function textoDaEtapa(a: Agendamento, _souAluno?: boolean): string {
         if (a.contestacao === 'aberta') return 'O aluno abriu uma contestação. O valor fica em análise.';
         return a.liberar_em ? `Você recebe ${brl(a.repasse)} ${quando(a.liberar_em)}, ou antes, se o aluno confirmar.` : `Você recebe ${brl(a.repasse)} assim que o aluno confirmar.`;
       }
-      if (a.contestacao === 'aberta') return 'Recebemos a sua contestação. Respondemos em até 2 dias úteis.';
+      if (a.contestacao === 'aberta') return 'Recebemos a sua contestação. Respondemos em até 3 dias úteis.';
       if (!a.confirmado && !a.liberado && a.meu_valor > 0) return 'Treino concluído. Deu tudo certo? Confirme para liberar o pagamento.';
       return a.avaliado ? 'Treino concluído e confirmado. Obrigado!' : 'Treino concluído. Que tal avaliar?';
     case 'nao_compareceu':

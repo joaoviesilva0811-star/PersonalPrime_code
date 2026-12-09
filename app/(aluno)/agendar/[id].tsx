@@ -289,7 +289,7 @@ export default function Agendar() {
             <AccentIcon name="shield" cor="verde" size={38} />
             <View style={{ flex: 1 }}>
               <Text style={s.nomeT}>Pagamento protegido</Text>
-              <Text style={[s.corpo, { marginTop: 2 }]}>O dinheiro fica guardado com a Personal Prime e só vai para o personal depois do treino, quando você confirma ou 24 h depois.</Text>
+              <Text style={[s.corpo, { marginTop: 2 }]}>O dinheiro fica guardado pelo Personal Prime e só vai para o personal depois do treino: quando você confirma ou, se você não contar nenhum problema, 24 h depois (48 h nos primeiros treinos dele).</Text>
             </View>
           </View>
           <View style={s.div} />
@@ -299,7 +299,7 @@ export default function Agendar() {
             <Faixa v="50%" t="2 h a 30 min" cor={accents.branco} />
             <Faixa v="0%" t="menos de 30 min" cor={accents.perigo} />
           </View>
-          <Text style={[s.nota, { marginTop: 10 }]}>Se o personal cancelar ou não aparecer, você recebe 100% de volta e mais {brl(CREDITO_FALHA_PERSONAL)} de crédito. Devoluções voltam para o mesmo Pix.</Text>
+          <Text style={[s.nota, { marginTop: 10 }]}>Se o personal cancelar, você recebe 100% de volta. Se ele cancelar com menos de 24 h ou não aparecer, ganha também {brl(CREDITO_FALHA_PERSONAL)} de crédito. Devoluções voltam para o mesmo Pix.</Text>
         </View>
       </Reveal>)}
     </Screen>

@@ -40,7 +40,7 @@ export default function Login() {
       <Reveal i={1}>
         <Text style={styles.titulo}>Seu próximo treino{'\n'}começa aqui.</Text>
         <View style={styles.pilares}>
-          {([['award', 'CREF', 'validado'], ['qr', 'Pix', 'na hora'], ['shield', 'Check-in', 'seguro']] as const).map(([icon, a, b]) => (
+          {([['award', 'CREF', 'validado'], ['qr', 'Pix', 'guardado'], ['lock', 'Código', 'no local']] as const).map(([icon, a, b]) => (
             <View key={icon} style={styles.pilar}>
               <View style={styles.pilarIcone}><Icon name={icon} size={18} color={colors.primary} /></View>
               <Text style={styles.pilarT}>{a}</Text>

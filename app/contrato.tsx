@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox, InlineAlert } from '@/components/ui/Common';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { Marca } from '@/components/brand/Marca';
+import { Tile } from '@/components/brand/Tile';
 import { colors, fonts, radius } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
-import { CONTROLADOR, VERSAO_DOCS, contratoDe, docsDoAceite, getDoc } from '@/lib/legal';
+import { CONTROLADOR, VERSAO_DOCS, contratoDe, docsDoAceite, getDoc, novidadesDocs } from '@/lib/legal';
 
 /** Contrato obrigatório: exibido depois do cadastro/login e antes de qualquer tela do app. */
 export default function Contrato() {
@@ -46,7 +47,7 @@ export default function Contrato() {
         <View style={s.top}>
           <View style={s.mark}><Marca altura={30} /></View>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={s.kicker}>Antes de começar, {user.nome.split(' ')[0]}</Text>
+            <Text style={s.kicker}>{user.contratoDesatualizado ? 'Atualizamos as regras' : 'Antes de começar'}, {user.nome.split(' ')[0]}</Text>
             <Text style={s.titulo} numberOfLines={2}>{contrato.titulo}</Text>
           </View>
         </View>
@@ -64,6 +65,21 @@ export default function Contrato() {
           }}
           onContentSizeChange={(_w, h) => { if (h < 700) setLeu(true); }}
         >
+          {user.contratoDesatualizado && (
+            <Tile cor="verde" style={{ marginBottom: 22 }}>
+              <Text style={s.novOver}>NOVA VERSÃO · {VERSAO_DOCS.split('-').reverse().join('/')}</Text>
+              <Text style={s.novT}>O que mudou</Text>
+              <View style={{ gap: 10, marginTop: 14 }}>
+                {novidadesDocs(role).map((t) => (
+                  <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={s.novIc}><Icon name="check" size={12} color="#000" /></View>
+                    <Text style={s.novItem}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={s.novNota}>Os detalhes estão no contrato abaixo e nos documentos anexos. Para continuar usando o app, leia e aceite a nova versão.</Text>
+            </Tile>
+          )}
           <Text style={s.resumo}>{contrato.resumo} Leia até o fim para aceitar. Versão de {VERSAO_DOCS.split('-').reverse().join('/')}.</Text>
           {contrato.blocos.map((b) => (
             <View key={b.h} style={{ marginTop: 22 }}>
@@ -126,4 +142,9 @@ const s = StyleSheet.create({
   footer: { paddingHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 12, paddingVertical: 6 },
   hintT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginLeft: 6 },
+  novOver: { color: 'rgba(255,255,255,0.7)', fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1 },
+  novT: { color: '#fff', fontFamily: fonts.marca, fontSize: 26, letterSpacing: -0.5, marginTop: 4 },
+  novIc: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  novItem: { flex: 1, color: '#fff', fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
+  novNota: { color: 'rgba(255,255,255,0.7)', fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 14 },
 });

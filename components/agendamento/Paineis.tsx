@@ -493,8 +493,8 @@ export function ProtecaoPagamento({ a }: { a: Agendamento }) {
         <Text style={s.vagaN}>Pagamento protegido</Text>
         <Text style={[s.corpo, { marginTop: 4 }]}>
           {souPersonal
-            ? `O Pix do aluno fica guardado com a Personal Prime e cai na sua carteira depois do treino: na hora em que o aluno confirma, ou ${LIBERACAO_H} h depois (${LIBERACAO_NOVATO_H} h nos seus 5 primeiros treinos).`
-            : `O seu Pix fica guardado com a Personal Prime. O personal só recebe depois do treino, quando você confirma ou ${LIBERACAO_H} h depois, se você não contar nenhum problema.`}
+            ? `O Pix do aluno fica guardado pelo Personal Prime e cai na sua carteira depois do treino: na hora em que o aluno confirma, ou ${LIBERACAO_H} h depois (${LIBERACAO_NOVATO_H} h nos seus 5 primeiros treinos).`
+            : `O seu Pix fica guardado pelo Personal Prime. O personal só recebe depois do treino: quando você confirma ou, se você não contar nenhum problema, ${LIBERACAO_H} h depois (${LIBERACAO_NOVATO_H} h nos primeiros treinos dele).`}
         </Text>
       </View>
     </View>

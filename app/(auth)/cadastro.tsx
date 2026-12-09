@@ -45,12 +45,12 @@ export default function Cadastro() {
       </Reveal>
       <Reveal i={2}>
         <Perfil cor="verde" icon="runner" titulo="Quero treinar" texto="Sou aluno"
-          itens={['Encontre personais perto de você', 'Pague por Pix com confirmação na hora', 'Check-in, SOS e sessão compartilhada']}
+          itens={['Encontre personais perto de você', 'Pix guardado até o treino acontecer', 'Código no local, SOS e sessão compartilhada']}
           onPress={() => router.push('/(auth)/cadastro-aluno')} />
       </Reveal>
       <Reveal i={3}>
         <Perfil cor="branco" icon="trophy" titulo="Quero dar aulas" texto="Sou personal trainer"
-          itens={['Perfil profissional com CREF validado', 'Agenda, Sinal Verde e chat com alunos', 'Repasse de 85% de cada treino']}
+          itens={['Perfil profissional com CREF validado', 'Agenda, Sinal Verde e turmas de até 4', '85% de cada treino, já pago antes de você sair']}
           onPress={() => router.push('/(auth)/cadastro-personal')} />
       </Reveal>
       <Pressable onPress={() => router.replace('/(auth)/login')} style={{ alignSelf: 'center', paddingVertical: 14 }} accessibilityRole="button">

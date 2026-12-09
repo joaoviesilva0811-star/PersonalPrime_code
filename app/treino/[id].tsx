@@ -90,7 +90,7 @@ export default function Treino() {
   };
 
   if (!a) return <Screen><ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} /></Screen>;
-  if (a.status !== 'em_andamento') return <Screen><Empty icon="shield-off" title="Treino não está em andamento" text="A central de segurança fica ativa após o check-in de ambos." /><Button title="Voltar" onPress={() => router.back()} /></Screen>;
+  if (a.status !== 'em_andamento') return <Screen><Empty icon="shield-off" title="Treino não está em andamento" text="A central de segurança fica ativa quando o treino começa, com o código digitado no local." /><Button title="Voltar" onPress={() => router.back()} /></Screen>;
 
   const ponto = { latitude: a.ponto_latitude, longitude: a.ponto_longitude };
   return (

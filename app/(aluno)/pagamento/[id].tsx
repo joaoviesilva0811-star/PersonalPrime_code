@@ -171,7 +171,7 @@ export default function Pagamento() {
           <Icon name="shield" size={18} color={accents.verde} style={{ marginTop: 1 }} />
           <Text style={st.avisoT}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>Pague só por esta tela. </Text>
-            O recebedor é a Personal Prime, que guarda o valor até o treino acontecer. Nunca faça Pix direto para o personal nem por pedido no chat.
+            O recebedor é o Personal Prime, que guarda o valor até o treino acontecer. Nunca faça Pix direto para o personal nem por pedido no chat.
           </Text>
         </View>
       </Reveal>
