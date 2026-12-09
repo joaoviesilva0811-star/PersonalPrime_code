@@ -53,7 +53,6 @@ Falta configurar no painel do Supabase:
 4. **CREF (RN02)**: personal só aparece no catálogo depois de validado:
    `update personal_trainers set cref_validado = true where id = '...';`
    Enquanto isso o painel do personal mostra "CREF em análise".
-5. (Opcional) `select expirar_reservas()` com pg_cron a cada minuto.
 
 Para reimplantar as funções:
 ```bash
@@ -64,7 +63,12 @@ supabase functions deploy acompanhar --no-verify-jwt            # link de sessã
 ```
 O banco chama `processar-reembolsos` pelo endereço guardado em `interno.config` (`functions_url`), pela
 rotina `pp-processar-reembolsos` do pg_cron; `pp-rotina-pagamentos` expira reservas, fecha turmas,
-resolve treinos não iniciados e libera os valores para a carteira.
+resolve treinos não iniciados e libera os valores para a carteira. As duas já rodam a cada minuto neste
+projeto. Num projeto novo, depois das migrations, registre o endereço uma vez:
+```sql
+insert into interno.config values ('functions_url', 'https://<ref>.supabase.co/functions/v1')
+on conflict (chave) do update set valor = excluded.valor;
+```
 
 ## Regras do pagamento e do treino
 As regras valem no banco (funções da migration `20261208120000_pagamento_protegido.sql`) e aparecem iguais
