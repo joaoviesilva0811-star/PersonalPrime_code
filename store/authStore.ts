@@ -50,11 +50,15 @@ async function carregarUsuario(session: Session): Promise<AppUser> {
     const { data: pt } = await c.from('personal_trainers').select('id').eq('profile_id', p.id).maybeSingle();
     personalId = pt?.id ?? null;
   }
+  // O contrato precisa estar aceito na versão atual; quem aceitou uma anterior vê o que mudou e aceita de novo.
+  const { data: aceite } = await c.from('consentimentos').select('aceito_em,versao').eq('user_id', p.id)
+    .eq('documento', contratoDe(p.role)).order('aceito_em', { ascending: false }).limit(1).maybeSingle();
   return {
     id: p.id, role: p.role, nome: p.nome, email: session.user.email ?? '', telefone: p.telefone ?? '',
     avatar_url: p.avatar_url, nome_emergencia: p.nome_emergencia, telefone_emergencia: p.telefone_emergencia,
     personalId, telefoneVerificado: Boolean(session.user.phone_confirmed_at),
-    contratoAceitoEm: (await c.from('consentimentos').select('aceito_em').eq('user_id', p.id).eq('documento', contratoDe(p.role)).order('aceito_em', { ascending: false }).limit(1).maybeSingle()).data?.aceito_em ?? null,
+    contratoAceitoEm: aceite?.versao === VERSAO_DOCS ? aceite.aceito_em : null,
+    contratoDesatualizado: !!aceite && aceite.versao !== VERSAO_DOCS,
   };
 }
 
@@ -156,7 +160,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       if (error) throw new Error('Não foi possível registrar o aceite. Tente novamente.');
       if (data) quando = String(data);
     }
-    set({ user: { ...u, contratoAceitoEm: quando } });
+    set({ user: { ...u, contratoAceitoEm: quando, contratoDesatualizado: false } });
   },
 
   recuperarSenha: async (email) => {
