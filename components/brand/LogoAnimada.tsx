@@ -1,22 +1,25 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { Logo, Marca } from '@/components/brand/Marca';
 import { colors } from '@/theme/colors';
 
-/** Brilho verde suave e redondo, o mesmo do ícone do app. */
+/** Brilho suave e redondo (esmeralda por padrão), o mesmo do ícone do app. */
 export function Brilho({ tamanho, cor = colors.primary, forca = 0.28 }: { tamanho: number; cor?: string; forca?: number }) {
+  // id próprio: na web os gradientes de SVG são globais, e dois brilhos de cores diferentes
+  // na mesma página trocariam de cor entre si
+  const id = 'brilho' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <Svg width={tamanho} height={tamanho} pointerEvents="none">
       <Defs>
-        <RadialGradient id="brilho" cx="50%" cy="50%" r="50%">
+        <RadialGradient id={id} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={cor} stopOpacity={forca} />
           <Stop offset="0.55" stopColor={cor} stopOpacity={forca * 0.28} />
           <Stop offset="1" stopColor={cor} stopOpacity={0} />
         </RadialGradient>
       </Defs>
-      <Ellipse cx={tamanho / 2} cy={tamanho / 2} rx={tamanho / 2} ry={tamanho / 2} fill="url(#brilho)" />
+      <Ellipse cx={tamanho / 2} cy={tamanho / 2} rx={tamanho / 2} ry={tamanho / 2} fill={`url(#${id})`} />
     </Svg>
   );
 }

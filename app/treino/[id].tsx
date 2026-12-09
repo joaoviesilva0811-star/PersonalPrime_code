@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { SosButton } from '@/components/seguranca/SosButton';
 import { ReportSheet } from '@/components/seguranca/ReportSheet';
 import { darkMapStyle } from '@/components/mapa/darkMapStyle';
-import { colors, fonts, radius } from '@/theme/colors';
+import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import { api, publicarPosicao } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
 import { hhmm } from '@/lib/format';
@@ -97,22 +97,22 @@ export default function Treino() {
     <Screen scroll>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
         <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, marginLeft: 14, flex: 1 }}>Central de segurança</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(58,180,108,0.12)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 }} /><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 11 }}>AO VIVO</Text>
+        <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.7, marginLeft: 14, flex: 1 }}>Central de segurança</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(colors.primary, 0.1), borderWidth: 1, borderColor: alpha(colors.primary, 0.26), paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 }} /><Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.2 }}>AO VIVO</Text>
         </View>
       </View>
 
       {aviso && <InlineAlert kind={aviso.k}>{aviso.t}</InlineAlert>}
 
-      <View style={{ height: 240, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 20 }}>
+      <View style={{ height: 240, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, marginBottom: 20 }}>
         <MapView ref={mapRef} style={StyleSheet.absoluteFill} customMapStyle={darkMapStyle} initialRegion={{ ...ponto, latitudeDelta: 0.006, longitudeDelta: 0.006 }} showsUserLocation={false}>
           <Marker coordinate={ponto} title="Ponto combinado" pinColor="#ffffff" />
           {eu && <Marker coordinate={eu} title="Você" pinColor={colors.primary} />}
           {outro && <Marker coordinate={outro} title={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} pinColor={colors.info} />}
         </MapView>
-        <View style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', gap: 10, backgroundColor: 'rgba(11,13,12,0.8)', padding: 8, borderRadius: radius.md }}>
-          <Text style={{ color: colors.primary, fontFamily: fonts.medium, fontSize: 11 }}>● Você</Text>
+        <View style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', gap: 10, backgroundColor: 'rgba(10,17,14,0.9)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, padding: 8, borderRadius: radius.md }}>
+          <Text style={{ color: colors.mint, fontFamily: fonts.medium, fontSize: 11 }}>● Você</Text>
           <Text style={{ color: colors.info, fontFamily: fonts.medium, fontSize: 11 }}>● {user.role === 'aluno' ? 'Personal' : 'Aluno'}</Text>
         </View>
       </View>
@@ -120,10 +120,10 @@ export default function Treino() {
       <View style={{ alignItems: 'center', marginBottom: 20 }}><SosButton onTrigger={aoAcionarSos} /></View>
 
       <View style={{ gap: 10 }}>
-        <Card onPress={alternarVerde} style={{ flexDirection: 'row', alignItems: 'center', borderColor: verde ? colors.primary : colors.border }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : 'rgba(58,180,108,0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? '#04120A' : colors.primary} /></View>
+        <Card onPress={alternarVerde} style={{ flexDirection: 'row', alignItems: 'center', borderColor: verde ? alpha(colors.primary, 0.5) : glass.border, borderTopColor: verde ? alpha(colors.primary, 0.7) : glass.highlight }}>
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : alpha(colors.primary, 0.1), borderWidth: 1, borderColor: verde ? 'rgba(255,255,255,0.2)' : alpha(colors.primary, 0.24), alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? colors.onPrimary : colors.mint} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 }}>Sinal Verde {verde ? 'ativo' : ''}</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 }}>Sinal Verde {verde ? 'ativo' : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>
           </View>
         </Card>

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Chip, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import { brl, restante } from '@/lib/format';
 import { faixaCancelamento, CANCEL_PERSONAL_LIMITE_H, CREDITO_FALHA_PERSONAL } from '@/lib/rules';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -105,15 +105,15 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
 }
 
 const styles = StyleSheet.create({
-  caixa: { padding: 16, borderRadius: radius.lg, borderWidth: 1, backgroundColor: colors.surfaceAlt, marginBottom: 14 },
-  rotulo: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1 },
-  grande: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 30, letterSpacing: -0.6, marginTop: 4 },
+  caixa: { padding: 16, borderRadius: radius.lg, borderWidth: 1, backgroundColor: glass.fillStrong, borderTopColor: glass.highlight, marginBottom: 14 },
+  rotulo: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
+  grande: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1, marginTop: 4 },
   txt: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 6 },
   regua: { flexDirection: 'row', gap: 6 },
-  faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
-  faixaV: { fontFamily: fonts.bold, fontSize: 13 },
+  faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fill },
+  faixaV: { fontFamily: fonts.semi, fontSize: 13 },
   faixaT: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 2 },
   muda: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   mudaT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 },
-  secao: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1, marginBottom: 8 },
+  secao: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 8 },
 });

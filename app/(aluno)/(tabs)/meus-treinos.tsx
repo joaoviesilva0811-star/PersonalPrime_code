@@ -39,11 +39,12 @@ function Destaque({ a }: { a: Agendamento }) {
   };
   const c = cfg[a.status] ?? cfg.confirmado;
   const cor = accents[c.cor];
+  const destaqueTxt = c.cor === 'verde' ? colors.mint : cor;
   return (
     <Tile cor={c.cor} onPress={detalhe} accessibilityLabel={`${c.kicker}: treino com ${a.personal_nome}`} style={{ padding: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={[styles.kicker, { color: cor }]}>{c.kicker}</Text>
-        <Text style={[styles.quando, { color: cor }]}>{a.status === 'em_andamento' ? `até ${hhmm(a.fim)}` : quando(a.inicio)}</Text>
+        <Text style={[styles.kicker, { color: destaqueTxt }]}>{c.kicker}</Text>
+        <Text style={[styles.quando, { color: destaqueTxt }]}>{a.status === 'em_andamento' ? `até ${hhmm(a.fim)}` : quando(a.inicio)}</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14 }}>
         <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={52} />
@@ -105,7 +106,7 @@ export default function MeusTreinos() {
     return (
       <Pressable onPress={() => setAba(id)} style={[styles.aba, on && { borderBottomColor: cor }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
         <Text style={[styles.abaT, on && { color: colors.textPrimary }]}>{label}</Text>
-        {n > 0 && <View style={[styles.abaN, { backgroundColor: on ? cor : colors.surfaceAlt }]}><Text style={[styles.abaNT, on && { color: '#071009' }]}>{n}</Text></View>}
+        {n > 0 && <View style={[styles.abaN, { backgroundColor: on ? cor : colors.surfaceAlt }]}><Text style={[styles.abaNT, on && { color: colors.onPrimary }]}>{n}</Text></View>}
       </Pressable>
     );
   };
@@ -118,7 +119,7 @@ export default function MeusTreinos() {
           <Text style={styles.sub}>Do Pix ao fim do treino, tudo aqui.</Text>
         </View>
         <Pressable onPress={() => setConvite(true)} style={styles.conviteBtn} accessibilityRole="button" accessibilityLabel="Tenho um código de convite">
-          <Icon name="users" size={15} color={accents.verde} />
+          <Icon name="users" size={15} color={colors.mint} />
           <Text style={styles.conviteBtnT}>Convite</Text>
         </Pressable>
       </View>
@@ -129,8 +130,8 @@ export default function MeusTreinos() {
           {destaque && <Reveal i={0} style={{ marginBottom: 22 }}><Destaque a={destaque} /></Reveal>}
 
           <View style={styles.abas}>
-            <Aba id="proximos" label="Próximos" n={prox.length} cor={accents.branco} />
-            <Aba id="historico" label="Histórico" n={avaliar} cor={accents.branco} />
+            <Aba id="proximos" label="Próximos" n={prox.length} cor={colors.mint} />
+            <Aba id="historico" label="Histórico" n={avaliar} cor={colors.mint} />
           </View>
 
           {resto.length === 0 ? (
@@ -171,22 +172,22 @@ export default function MeusTreinos() {
 }
 
 const styles = StyleSheet.create({
-  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6 },
+  h: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, marginTop: 4, marginBottom: 20 },
-  kicker: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 },
+  kicker: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
   quando: { fontFamily: fonts.semi, fontSize: 12 },
-  nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.3 },
+  nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.4 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 4, flex: 1 },
-  valor: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 },
-  passos: { marginTop: 18, padding: 12, borderRadius: radius.md, backgroundColor: alpha('#000000', 0.35) },
+  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.5 },
+  passos: { marginTop: 18, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   etapa: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginTop: 12 },
   abas: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 16 },
   aba: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, marginRight: 24, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
-  abaT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 15 },
+  abaT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.2 },
   abaN: { marginLeft: 8, minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
-  abaNT: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: 11 },
+  abaNT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11 },
   nada: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginVertical: 18 },
   acoes: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  conviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: alpha(accents.verde, 0.4), backgroundColor: alpha(accents.verde, 0.08), marginTop: 4 },
-  conviteBtnT: { color: accents.verde, fontFamily: fonts.semi, fontSize: 13 },
+  conviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13, height: 38, borderRadius: radius.pill, borderWidth: 1, borderColor: alpha(accents.verde, 0.28), borderTopColor: alpha(accents.verde, 0.5), backgroundColor: alpha(accents.verde, 0.08), marginTop: 4 },
+  conviteBtnT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
 });

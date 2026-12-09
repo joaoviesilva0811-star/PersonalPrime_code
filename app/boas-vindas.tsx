@@ -59,7 +59,7 @@ export default function BoasVindas() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <LinearGradient pointerEvents="none" colors={[alpha(cor, 0.16), 'rgba(0,0,0,0)']} style={styles.topo} />
+      <LinearGradient pointerEvents="none" colors={[alpha(cor, 0.16), alpha(cor, 0)]} style={styles.topo} />
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={styles.barra}>
           {i > 0 ? <Animated.View entering={FadeInDown.duration(260)}><Logo layout="horizontal" largura={128} /></Animated.View> : <View />}
@@ -103,7 +103,7 @@ export default function BoasVindas() {
             <Animated.View entering={FadeInDown.duration(320)}>
               <Button title="Criar minha conta" icon="arrow-right" onPress={() => sair('/(auth)/cadastro')} />
               <Pressable onPress={() => sair('/(auth)/login')} style={styles.entrar} accessibilityRole="button">
-                <Text style={styles.entrarT}>Já tenho conta  <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Entrar</Text></Text>
+                <Text style={styles.entrarT}>Já tenho conta  <Text style={{ color: colors.mint, fontFamily: fonts.semi }}>Entrar</Text></Text>
               </Pressable>
             </Animated.View>
           ) : (
@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   pular: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
   arte: { alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
   brilho: { position: 'absolute' },
-  kicker: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, lineHeight: 33, letterSpacing: -0.6 },
+  kicker: { fontFamily: fonts.semi, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
   texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 12, marginBottom: 8 },
   rodape: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
   pontos: { flexDirection: 'row', gap: 6, marginBottom: 18 },

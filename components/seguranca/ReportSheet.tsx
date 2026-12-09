@@ -4,7 +4,7 @@ import { Chip, InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon } from '@/components/ui/Icon';
-import { colors, fonts, radius } from '@/theme/colors';
+import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import { MOTIVOS_DENUNCIA } from '@/lib/mockPersonals';
 
 /** Denúncia confidencial, com a opção de bloquear a pessoa na mesma hora. */
@@ -30,13 +30,13 @@ export function ReportSheet({ visible, onClose, onSubmit, nome }: {
         {MOTIVOS_DENUNCIA.map((m) => <Chip key={m} label={m} active={motivo === m} onPress={() => setMotivo(m)} />)}
       </View>
       <Input label="Descreva o que aconteceu (opcional)" value={desc} onChangeText={(t) => setDesc(t.slice(0, 1000))} multiline />
-      <Pressable onPress={() => setBloquear(!bloquear)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt, marginBottom: 16 }} accessibilityRole="switch" accessibilityState={{ checked: bloquear }}>
+      <Pressable onPress={() => setBloquear(!bloquear)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: bloquear ? alpha(colors.error, 0.35) : glass.border, borderTopColor: bloquear ? alpha(colors.error, 0.5) : glass.highlight, backgroundColor: bloquear ? alpha(colors.error, 0.06) : glass.fill, marginBottom: 16 }} accessibilityRole="switch" accessibilityState={{ checked: bloquear }}>
         <Icon name="shield-off" size={18} color={bloquear ? colors.error : colors.textSecondary} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Bloquear {nome ? nome.split(' ')[0] : 'esta pessoa'}</Text>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Vocês deixam de se ver no app e não podem mais agendar juntos.</Text>
         </View>
-        <View pointerEvents="none"><Switch value={bloquear} trackColor={{ true: colors.error, false: colors.border }} thumbColor="#fff" /></View>
+        <View pointerEvents="none"><Switch value={bloquear} trackColor={{ true: colors.error, false: colors.borderStrong }} thumbColor="#fff" /></View>
       </Pressable>
       <Button title={bloquear ? 'Denunciar e bloquear' : 'Enviar denúncia'} variant="danger" onPress={enviar} loading={busy} />
     </Sheet>

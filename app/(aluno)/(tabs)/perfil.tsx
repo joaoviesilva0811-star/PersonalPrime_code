@@ -9,7 +9,8 @@ import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
-import { accents, colors, fonts, radius } from '@/theme/colors';
+import { colors, fonts, radius, vidro } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
 import { AccentIcon, Pilar, Tile } from '@/components/brand/Tile';
 import { Tap } from '@/components/ui/Motion';
 import { brl, dataCurta } from '@/lib/format';
@@ -48,11 +49,11 @@ export default function PerfilAluno() {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
             <Avatar uri={user.avatar_url} nome={user.nome} size={76} />
-            <View style={{ position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#07140C' }}><Icon name="camera" size={14} color="#071009" /></View>
+            <View style={{ position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={14} color={colors.onPrimary} /></View>
           </Pressable>
           <View style={{ flex: 1, marginLeft: 16 }}>
-            <Text style={{ color: accents.verde, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>ALUNO PRIME</Text>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, letterSpacing: -0.4, marginTop: 2 }} numberOfLines={1}>{user.nome}</Text>
+            <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 }}>ALUNO PRIME</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.7, marginTop: 2 }} numberOfLines={1}>{user.nome}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }} numberOfLines={1}>{user.email}</Text>
           </View>
         </View>
@@ -98,7 +99,8 @@ function SaudeECreditos() {
   return (
     <>
       <SectionTitle>Saúde e créditos</SectionTitle>
-      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+      <View style={{ ...vidro, borderRadius: radius.lg, overflow: 'hidden' }}>
+        <Sheen radius={radius.lg - 1} />
         <Tap onPress={() => router.push('/(aluno)/parq')} scaleTo={0.99} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }} accessibilityRole="button" accessibilityLabel="Questionário de saúde">
           <AccentIcon name="activity" cor={parq?.valido ? 'verde' : 'branco'} size={38} />
           <View style={{ flex: 1, marginLeft: 12 }}>
@@ -121,7 +123,8 @@ function SaudeECreditos() {
 
       {bloq.length > 0 && (<>
         <SectionTitle>Bloqueados</SectionTitle>
-        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+        <View style={{ ...vidro, borderRadius: radius.lg, overflow: 'hidden' }}>
+          <Sheen radius={radius.lg - 1} />
           {bloq.map((b, i) => (
             <View key={b.usuario_id} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
               <Avatar uri={b.avatar_url} nome={b.nome} size={36} />

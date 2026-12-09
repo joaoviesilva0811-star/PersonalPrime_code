@@ -4,7 +4,7 @@ import { InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import type { MotivoContestacao } from '@/types';
 
 export const MOTIVOS_CONTESTACAO: { id: MotivoContestacao; titulo: string; texto: string; icon: IconName }[] = [
@@ -41,7 +41,7 @@ export function ContestarSheet({ visible, onClose, onEnviar, semNaoAconteceu = f
           return (
             <Pressable key={m.id} onPress={() => setMotivo(m.id)} style={[styles.op, on && styles.opOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
               <View style={[styles.opIcon, on && { backgroundColor: alpha(accents.verde, 0.16), borderColor: alpha(accents.verde, 0.4) }]}>
-                <Icon name={m.icon} size={16} color={on ? accents.verde : colors.textSecondary} />
+                <Icon name={m.icon} size={16} color={on ? colors.mint : colors.textSecondary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.opT}>{m.titulo}</Text>
@@ -61,9 +61,9 @@ export function ContestarSheet({ visible, onClose, onEnviar, semNaoAconteceu = f
 
 const styles = StyleSheet.create({
   intro: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginBottom: 14 },
-  op: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt },
-  opOn: { borderColor: alpha(accents.verde, 0.55), backgroundColor: alpha(accents.verde, 0.06) },
-  opIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  op: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill },
+  opOn: { borderColor: alpha(accents.verde, 0.45), borderTopColor: alpha(accents.verde, 0.6), backgroundColor: alpha(accents.verde, 0.07) },
+  opIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },

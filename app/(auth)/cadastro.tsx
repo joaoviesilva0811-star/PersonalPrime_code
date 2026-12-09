@@ -54,16 +54,16 @@ export default function Cadastro() {
           onPress={() => router.push('/(auth)/cadastro-personal')} />
       </Reveal>
       <Pressable onPress={() => router.replace('/(auth)/login')} style={{ alignSelf: 'center', paddingVertical: 14 }} accessibilityRole="button">
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Já tenho conta  <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>Entrar</Text></Text>
+        <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Já tenho conta  <Text style={{ color: colors.mint, fontFamily: fonts.semi }}>Entrar</Text></Text>
       </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, marginTop: 22 },
+  h: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, lineHeight: 33, letterSpacing: -1, marginTop: 22 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 22 },
-  t: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.3 },
+  t: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 19, letterSpacing: -0.5 },
   s: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 2 },
   item: { color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 13, marginLeft: 10, flex: 1 },
 });

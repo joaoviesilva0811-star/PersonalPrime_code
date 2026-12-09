@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, Empty, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { MiniMap } from '@/components/mapa/MiniMap';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TagCor } from '@/components/brand/Tile';
 import { modalidade } from '@/lib/modalidades';
@@ -18,7 +18,7 @@ import { api } from '@/lib/api';
 import { brl, dataCurta } from '@/lib/format';
 import type { Avaliacao, PersonalResumo } from '@/types';
 
-const topo = { position: 'absolute' as const, top: 54, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', alignItems: 'center' as const, justifyContent: 'center' as const };
+const topo = { position: 'absolute' as const, top: 54, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(3,8,6,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderTopColor: 'rgba(255,255,255,0.3)', alignItems: 'center' as const, justifyContent: 'center' as const };
 
 /** Compartilha o perfil com um link que abre direto no app. */
 async function compartilhar(p: PersonalResumo) {
@@ -47,8 +47,8 @@ export default function PersonalPerfil() {
 
   return (
     <Screen padded={false} edges={[]} footer={
-      <View style={{ padding: 16, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>sessão de 1 hora</Text><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20 }}>{brl(p.preco_hora)}</Text></View>
+      <View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>sessão de 1 hora</Text><Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.6 }}>{brl(p.preco_hora)}</Text></View>
         <Button title={p.disponivel || p.sinal_verde_ativo ? 'Escolher horário' : 'Ver próximos horários'} icon="calendar" onPress={() => router.push(`/(aluno)/agendar/${p.id}`)} style={{ flex: 1 }} />
       </View>
     }>
@@ -57,22 +57,22 @@ export default function PersonalPerfil() {
           <BrandCover />
           {(p.avatar_url || p.galeria_urls[0]) ? <Image source={{ uri: p.avatar_url || p.galeria_urls[0] }} style={{ width: '100%', height: 330 }} contentFit="cover" transition={400} /> : null}
         </View>
-        <LinearGradient pointerEvents="none" colors={[alpha(accents[mod.cor], 0.22), 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.85)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        <LinearGradient pointerEvents="none" colors={[alpha(accents[mod.cor], 0.2), 'rgba(3,8,6,0.05)', alpha(colors.background, 0.92)]} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
         <Pressable onPress={() => router.back()} style={[topo, { left: 16 }]} accessibilityLabel="Voltar">
-          <Icon name="arrow-left" size={22} color="#fff" />
+          <Icon name="arrow-left" size={22} color={colors.textPrimary} />
         </Pressable>
         <View style={{ position: 'absolute', top: 54, right: 16, flexDirection: 'row', gap: 10 }}>
           <Pressable onPress={() => compartilhar(p)} style={[topo, { position: 'relative', top: 0 }]} accessibilityRole="button" accessibilityLabel={`Compartilhar o perfil de ${p.nome}`}>
-            <Icon name="share-2" size={20} color="#fff" />
+            <Icon name="share-2" size={20} color={colors.textPrimary} />
           </Pressable>
           <BotaoFavorito personalId={p.id} nome={p.nome} tamanho={42} />
         </View>
       </View>
 
-      <View style={{ marginTop: -36, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.background, padding: 20 }}>
+      <View style={{ marginTop: -36, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)', padding: 20 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 24 }}>{p.nome}</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.8 }}>{p.nome}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginVertical: 4 }}>CREF {p.cref}</Text>
             <StarRating value={p.rating} count={p.total_avaliacoes} size={15} />
           </View>
@@ -94,9 +94,9 @@ export default function PersonalPerfil() {
             { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.branco },
             { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.verde },
           ].map((x) => (
-            <View key={x.l} style={{ flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: alpha(x.cor, 0.08), borderWidth: 1, borderColor: alpha(x.cor, 0.25) }}>
-              <Icon name={x.icon} size={16} color={x.cor} />
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginTop: 8 }}>{x.v}</Text>
+            <View key={x.l} style={{ flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: alpha(x.cor, 0.05), borderWidth: 1, borderColor: alpha(x.cor, 0.15), borderTopColor: alpha(x.cor, 0.3) }}>
+              <Icon name={x.icon} size={16} color={x.cor === accents.verde ? colors.mint : x.cor} />
+              <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.5, marginTop: 8 }}>{x.v}</Text>
               <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }}>{x.l}</Text>
             </View>
           ))}
@@ -109,7 +109,7 @@ export default function PersonalPerfil() {
           <SectionTitle>Galeria</SectionTitle>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
             {p.galeria_urls.map((u, i) => (
-              <View key={i} style={{ width: 200, height: 140, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+              <View key={i} style={{ width: 200, height: 140, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }}>
                 <BrandCover mark={false} />
                 <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} />
               </View>
@@ -130,7 +130,7 @@ export default function PersonalPerfil() {
                 <View key={n} style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, width: 14 }}>{n}</Text>
                   <Icon name="star" size={11} color={accents.branco} fill strokeWidth={1.6} />
-                  <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, marginHorizontal: 10, overflow: 'hidden' }}>
+                  <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 10, overflow: 'hidden' }}>
                     <View style={{ width: `${(q / avs.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: accents.branco }} />
                   </View>
                   <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, width: 22, textAlign: 'right' }}>{q}</Text>

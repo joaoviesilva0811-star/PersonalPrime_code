@@ -28,7 +28,7 @@ type Cores = {
 /** `pino` = só o pino com a pessoa e o haltere; `base` = só o anel (e o nome, na logo). */
 type Parte = 'tudo' | 'pino' | 'base';
 
-function Desenho({ cor = colors.primary, detalhe = colors.white, anel = true, parte = 'tudo' }: Cores & { anel?: boolean; parte?: Parte }) {
+function Desenho({ cor = colors.marca, detalhe = colors.white, anel = true, parte = 'tudo' }: Cores & { anel?: boolean; parte?: Parte }) {
   if (parte === 'base') return anel ? <Path d={MARCA.anel} fill={cor} /> : null;
   return (
     <>
@@ -55,7 +55,7 @@ const NOME = {
 } as const;
 
 /** Nome da marca, como na logo: "Personal" em branco e "Prime" em verde e itálico. */
-function Nome({ linhas, dx = 0, dy = 0, nome = colors.white, destaque = colors.primary }: { linhas: 1 | 2; dx?: number; dy?: number; nome?: string; destaque?: string }) {
+function Nome({ linhas, dx = 0, dy = 0, nome = colors.white, destaque = colors.marca }: { linhas: 1 | 2; dx?: number; dy?: number; nome?: string; destaque?: string }) {
   // em uma linha, "Prime" vai para a direita de "Personal", na mesma linha de base
   const prime = linhas === 2 ? `translate(${dx} ${dy})` : `translate(${dx + 485.9} ${dy - 104})`;
   return (
@@ -95,7 +95,7 @@ export function Logo({ largura = 220, layout = 'vertical', parte = 'tudo', ...co
 }
 
 /** Só o nome, em uma linha ("Personal Prime") ou em duas, para títulos e barras. `altura` = altura total. */
-export function NomeMarca({ altura = 18, linhas = 1, cor = colors.white, destaque = colors.primary }: { altura?: number; linhas?: 1 | 2; cor?: string; destaque?: string }) {
+export function NomeMarca({ altura = 18, linhas = 1, cor = colors.white, destaque = colors.marca }: { altura?: number; linhas?: 1 | 2; cor?: string; destaque?: string }) {
   const [w, h] = linhas === 1 ? [934, 102] : [530, 206];
   return (
     <Svg width={(altura * w) / h} height={altura} viewBox={`-2 -4 ${w} ${h}`} accessibilityRole="header" accessibilityLabel="Personal Prime">

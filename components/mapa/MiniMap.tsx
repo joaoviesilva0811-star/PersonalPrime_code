@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Circle, Marker } from '@/lib/maps';
-import { colors, radius } from '@/theme/colors';
+import { colors, glass, radius } from '@/theme/colors';
 import { darkMapStyle } from './darkMapStyle';
 
 /** Mapa estático: indica a região de atuação (círculo) — não revela o endereço exato. */
@@ -15,10 +15,10 @@ export function MiniMap({ latitude, longitude, height = 150 }: { latitude: numbe
         scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false}
         toolbarEnabled={false} liteMode
       >
-        <Circle center={{ latitude, longitude }} radius={700} strokeColor={colors.primary} fillColor="rgba(58,180,108,0.15)" />
+        <Circle center={{ latitude, longitude }} radius={700} strokeColor={colors.primary} fillColor="rgba(69,201,135,0.14)" />
         <Marker coordinate={{ latitude, longitude }} pinColor={colors.primary} />
       </MapView>
     </View>
   );
 }
-const styles = StyleSheet.create({ box: { borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface } });
+const styles = StyleSheet.create({ box: { borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: colors.surfaceSolid } });

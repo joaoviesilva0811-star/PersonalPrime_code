@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { accents, colors, fonts, radius } from '@/theme/colors';
+import { colors, fonts, radius, vidro } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
 import { api, codigoLegivel } from '@/lib/api';
 import { brl, diaRelativo, hhmm, LOCAL_TIPO, quando } from '@/lib/format';
 import { normalizarConvite } from '@/lib/rules';
@@ -134,6 +135,7 @@ export default function ConviteTela() {
 
       <Reveal i={1}>
         <View style={s.preco}>
+          <Sheen radius={radius.lg - 1} />
           <View style={{ flex: 1 }}>
             <Text style={s.rot}>{minha ? 'Sua parte' : 'Sua parte, se entrar'}</Text>
             <Text style={s.precoV}>{brl(minha?.valor ?? c.valor_por_pessoa)}</Text>
@@ -201,19 +203,19 @@ function Garantia({ icon, t, s: sub }: { icon: IconName; t: string; s: string })
 }
 
 const s = StyleSheet.create({
-  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  over: { color: accents.verde, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.4 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6, marginTop: 6 },
+  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  over: { color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9, marginTop: 6 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8, maxWidth: 340 },
   rot: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginVertical: 2 },
-  quando: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7, marginTop: 18, marginBottom: 4 },
+  nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.3, marginVertical: 2 },
+  quando: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -1, marginTop: 18, marginBottom: 4 },
   linhaT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, flex: 1 },
-  preco: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  precoV: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 30, letterSpacing: -0.7, marginTop: 2 },
+  preco: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 14, padding: 16, borderRadius: radius.lg, ...vidro },
+  precoV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 2 },
   precoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, textAlign: 'right', lineHeight: 18 },
-  passo: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  passo: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.lg, ...vidro },
   passoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   passoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
-  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: '#0B0F0D' },
+  rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 },
 });

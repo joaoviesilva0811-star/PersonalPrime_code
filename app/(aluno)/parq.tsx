@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { Icon } from '@/components/ui/Icon';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { accents, alpha, colors, fonts, radius, sobreSolido } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { dataCurta } from '@/lib/format';
 import type { Parq } from '@/types';
@@ -96,10 +96,10 @@ export default function ParqTela() {
       <View style={{ gap: 10, marginTop: 14 }}>
         {PERGUNTAS.map((q, i) => (
           <Reveal key={i} i={i}>
-            <View style={[s.q, resp[i] === true && { borderColor: alpha(accents.branco, 0.35) }]}>
+            <View style={[s.q, resp[i] === true && { borderColor: alpha(accents.branco, 0.3), borderTopColor: alpha(accents.branco, 0.45) }]}>
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={[s.num, resp[i] !== null && { backgroundColor: accents.verde, borderColor: accents.verde }]}>
-                  {resp[i] !== null ? <Icon name="check" size={12} color={sobreSolido.forte} strokeWidth={3} /> : <Text style={s.numT}>{i + 1}</Text>}
+                  {resp[i] !== null ? <Icon name="check" size={12} color={colors.onPrimary} strokeWidth={3} /> : <Text style={s.numT}>{i + 1}</Text>}
                 </View>
                 <Text style={s.qT}>{q}</Text>
               </View>
@@ -109,7 +109,7 @@ export default function ParqTela() {
                   return (
                     <Tap key={String(v)} onPress={() => setResp((r) => r.map((x, j) => (j === i ? v : x)))} scaleTo={0.96}
                       style={[s.bt, on && (v ? s.btSim : s.btNao)]} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${v ? 'Sim' : 'Não'} para a pergunta ${i + 1}`}>
-                      <Text style={[s.btT, on && { color: v ? colors.textPrimary : sobreSolido.forte }]}>{v ? 'Sim' : 'Não'}</Text>
+                      <Text style={[s.btT, on && { color: v ? colors.textPrimary : colors.onPrimary }]}>{v ? 'Sim' : 'Não'}</Text>
                     </Tap>
                   );
                 })}
@@ -144,20 +144,20 @@ export default function ParqTela() {
 
 const s = StyleSheet.create({
   topo: { flexDirection: 'row', marginBottom: 18 },
-  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6 },
+  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, letterSpacing: -0.9 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 6, marginBottom: 16 },
-  progresso: { height: 5, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  progresso: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
   progressoB: { height: 5, borderRadius: 3, backgroundColor: accents.verde },
   progressoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginTop: 8 },
-  q: { padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  num: { width: 24, height: 24, borderRadius: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  numT: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: 11 },
+  q: { padding: 14, borderRadius: radius.lg, ...vidro },
+  num: { width: 24, height: 24, borderRadius: 8, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  numT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11 },
   qT: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21, flex: 1 },
   botoes: { flexDirection: 'row', gap: 8, marginTop: 12, marginLeft: 36 },
-  bt: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
-  btNao: { backgroundColor: accents.verde, borderColor: accents.verde },
-  btSim: { backgroundColor: alpha(accents.branco, 0.14), borderColor: alpha(accents.branco, 0.5) },
-  btT: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: 14 },
-  lgpd: { marginTop: 4, padding: 14, paddingBottom: 0, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, marginBottom: 14 },
+  bt: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong },
+  btNao: { backgroundColor: accents.verde, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.42)' },
+  btSim: { backgroundColor: alpha(accents.branco, 0.12), borderColor: alpha(accents.branco, 0.4), borderTopColor: alpha(accents.branco, 0.55) },
+  btT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
+  lgpd: { marginTop: 4, padding: 14, paddingBottom: 0, borderRadius: radius.md, ...vidro, marginBottom: 14 },
 });

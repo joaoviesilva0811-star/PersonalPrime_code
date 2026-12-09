@@ -58,7 +58,7 @@ export default function Avaliar() {
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Card style={{ alignItems: 'center', marginBottom: 18 }}>
         <StarInput value={nota} onChange={setNota} />
-        <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 16, marginTop: 14 }}>{FRASES[nota]}</Text>
+        <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.2, marginTop: 14 }}>{FRASES[nota]}</Text>
       </Card>
       <Input label="Comentário (opcional)" value={txt} onChangeText={(t) => setTxt(t.slice(0, 500))} multiline placeholder="Conte como foi sua experiência…" />
       <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, textAlign: 'right', marginTop: -8, marginBottom: 16 }}>{txt.length}/500</Text>

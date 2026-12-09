@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
-import { colors, fonts } from '@/theme/colors';
+import { colors, fonts, glass } from '@/theme/colors';
 import { Chip, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { ESPECIALIDADES } from '@/lib/modalidades';
@@ -11,8 +11,8 @@ export const FILTROS_PADRAO: Filtros = { busca: '', especialidade: null, precoMa
 
 function Stepper({ label, value, fmt, step, min, max, onChange }: { label: string; value: number; fmt: (v: number) => string; step: number; min: number; max: number; onChange: (v: number) => void }) {
   const b = (t: string, d: number) => (
-    <Pressable onPress={() => onChange(Math.min(max, Math.max(min, +(value + d).toFixed(1))))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} accessibilityLabel={`${label} ${t}`}>
-      <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 18 }}>{t}</Text>
+    <Pressable onPress={() => onChange(Math.min(max, Math.max(min, +(value + d).toFixed(1))))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }} accessibilityLabel={`${label} ${t}`}>
+      <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 18 }}>{t}</Text>
     </Pressable>
   );
   return (
@@ -20,7 +20,7 @@ function Stepper({ label, value, fmt, step, min, max, onChange }: { label: strin
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {b('−', -step)}
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, minWidth: 70, textAlign: 'center' }}>{fmt(value)}</Text>
+        <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, minWidth: 70, textAlign: 'center' }}>{fmt(value)}</Text>
         {b('+', step)}
       </View>
     </View>
@@ -31,13 +31,13 @@ export function FilterSheet({ visible, onClose, filtros, onChange }: { visible: 
   const set = <K extends keyof Filtros>(k: K, v: Filtros[K]) => onChange({ ...filtros, [k]: v });
   return (
     <Sheet visible={visible} onClose={onClose} title="Filtros">
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginBottom: 8 }}>ORDENAR POR</Text>
+      <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 10 }}>ORDENAR POR</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 18 }}>
         <Chip label="Distância" active={filtros.ordem === 'distancia'} onPress={() => set('ordem', 'distancia')} />
         <Chip label="Menor preço" active={filtros.ordem === 'preco'} onPress={() => set('ordem', 'preco')} />
         <Chip label="Avaliação" active={filtros.ordem === 'avaliacao'} onPress={() => set('ordem', 'avaliacao')} />
       </View>
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginBottom: 8 }}>ESPECIALIDADE</Text>
+      <Text style={{ color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 10 }}>ESPECIALIDADE</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
         <Chip label="Todas" active={!filtros.especialidade} onPress={() => set('especialidade', null)} />
         {ESPECIALIDADES.slice(0, 8).map((e) => <Chip key={e} label={e} active={filtros.especialidade === e} onPress={() => set('especialidade', e)} />)}
@@ -47,7 +47,7 @@ export function FilterSheet({ visible, onClose, filtros, onChange }: { visible: 
       <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${v.toFixed(1)}+ estrelas`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Apenas disponíveis agora</Text>
-        <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#FFFFFF" />
+        <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} trackColor={{ true: colors.primary, false: colors.borderStrong }} thumbColor="#FFFFFF" />
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title="Limpar" variant="secondary" onPress={() => onChange({ ...FILTROS_PADRAO, busca: filtros.busca })} style={{ flex: 1 }} />

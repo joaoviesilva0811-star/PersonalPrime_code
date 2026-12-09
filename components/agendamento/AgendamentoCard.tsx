@@ -4,7 +4,8 @@ import { Icon } from '@/components/ui/Icon';
 import { Avatar, StatusBadge, STATUS_INFO } from '@/components/ui/Common';
 import { Tap } from '@/components/ui/Motion';
 import { TreinoStepper, etapaDoTreino } from './TreinoStepper';
-import { alpha, colors, fonts, radius } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
+import { alpha, colors, fonts, radius, vidro } from '@/theme/colors';
 import { brl, hhmm, nomeMes } from '@/lib/format';
 import type { Agendamento } from '@/types';
 
@@ -20,8 +21,9 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
   const grupo = a.status === 'aguardando_grupo';
   return (
     <Tap onPress={onPress} scaleTo={0.98} style={styles.card} accessibilityRole="button" accessibilityLabel={`Treino com ${outro}, ${STATUS_INFO[a.status].label}`}>
+      <Sheen radius={radius.lg - 1} />
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={[styles.data, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.3) }]}>
+        <View style={[styles.data, { backgroundColor: alpha(cor, 0.08), borderColor: alpha(cor, 0.24), borderTopColor: alpha(cor, 0.42) }]}>
           <Text style={[styles.dia, { color: cor }]}>{d.getDate()}</Text>
           <Text style={[styles.mes, { color: cor }]}>{nomeMes(d)}</Text>
         </View>
@@ -62,16 +64,16 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 14, marginBottom: 12 },
+  card: { ...vidro, borderRadius: radius.lg, padding: 14, marginBottom: 12 },
   data: { width: 52, height: 58, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  dia: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 24 },
-  mes: { fontFamily: fonts.semi, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8 },
-  nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15, marginLeft: 8, flexShrink: 1 },
+  dia: { fontFamily: fonts.display, fontSize: 21, lineHeight: 25, letterSpacing: -0.5 },
+  mes: { fontFamily: fonts.semi, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: 1.2 },
+  nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, marginLeft: 8, flexShrink: 1, letterSpacing: -0.2 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 5 },
-  valor: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
+  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 15, letterSpacing: -0.4 },
   valorS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 10, marginTop: 2 },
   grupo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 12 },
-  vaga: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
+  vaga: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.1)' },
   vagaOk: { backgroundColor: colors.primary },
   grupoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginLeft: 6 },
   pe: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },

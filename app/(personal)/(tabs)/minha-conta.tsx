@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { BrandCover } from '@/components/ui/BrandCover';
-import { colors, fonts, radius } from '@/theme/colors';
+import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
 import { brl } from '@/lib/format';
@@ -75,9 +75,9 @@ export default function MinhaConta() {
       <View style={{ alignItems: 'center', marginVertical: 8 }}>
         <Pressable onPress={() => escolher('avatar')} accessibilityLabel="Trocar foto de perfil">
           <Avatar uri={user.avatar_url} nome={user.nome} size={100} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={15} color="#04120A" /></View>
+          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={15} color={colors.onPrimary} /></View>
         </Pressable>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 22, marginTop: 12 }}>{user.nome}</Text>
+        <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 24, letterSpacing: -0.8, marginTop: 12 }}>{user.nome}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13 }}>{user.email}</Text>
       </View>
 
@@ -86,13 +86,13 @@ export default function MinhaConta() {
       <SectionTitle>Galeria de treinos</SectionTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
         {galeria.map((u, i) => (
-          <View key={u + i} style={{ width: 120, height: 120, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+          <View key={u + i} style={{ width: 120, height: 120, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }}>
             <BrandCover mark={false} />
             <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} />
-            <Pressable onPress={async () => { const g = galeria.filter((_, j) => j !== i); setGaleria(g); await api.atualizarPersonal({ galeria_urls: g }); }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remover foto"><Icon name="trash-2" size={13} color={colors.error} /></Pressable>
+            <Pressable onPress={async () => { const g = galeria.filter((_, j) => j !== i); setGaleria(g); await api.atualizarPersonal({ galeria_urls: g }); }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(3,8,6,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remover foto"><Icon name="trash-2" size={13} color={colors.error} /></Pressable>
           </View>
         ))}
-        <Pressable onPress={() => escolher('galeria')} style={{ width: 120, height: 120, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Adicionar foto"><Icon name="plus" size={26} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => escolher('galeria')} style={{ width: 120, height: 120, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: alpha(colors.mint, 0.45), backgroundColor: alpha(colors.primary, 0.05), alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Adicionar foto"><Icon name="plus" size={26} color={colors.mint} /></Pressable>
       </ScrollView>
 
       <SectionTitle>Perfil profissional</SectionTitle>

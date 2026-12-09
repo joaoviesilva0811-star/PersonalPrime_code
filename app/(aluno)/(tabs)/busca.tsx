@@ -12,7 +12,7 @@ import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
 import { Categorias } from '@/components/home/Categorias';
 import { Banners, type Banner } from '@/components/home/Banners';
 import { TreinoAtivo } from '@/components/home/TreinoAtivo';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { distanciaMetros, MAX_PARTICIPANTES } from '@/lib/rules';
 import { modalidade } from '@/lib/modalidades';
@@ -133,8 +133,8 @@ export default function Inicio() {
           <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
           {!!filtros.busca && <Pressable onPress={() => setFiltros({ ...filtros, busca: '' })} hitSlop={10} accessibilityLabel="Limpar busca"><Icon name="x" size={16} color={colors.textSecondary} /></Pressable>}
         </View>
-        <Pressable onPress={() => setSheet(true)} style={[styles.filtro, filtrosAtivos > 0 && { backgroundColor: colors.primary, borderColor: colors.primary }]} accessibilityLabel="Abrir filtros">
-          <Icon name="sliders" size={20} color={filtrosAtivos ? '#071009' : colors.primary} />
+        <Pressable onPress={() => setSheet(true)} style={[styles.filtro, filtrosAtivos > 0 && { backgroundColor: colors.mint, borderColor: colors.mint }]} accessibilityLabel="Abrir filtros">
+          <Icon name="sliders" size={20} color={filtrosAtivos ? colors.onPrimary : colors.mint} />
           {filtrosAtivos > 0 && <View style={styles.badge}><Text style={styles.badgeT}>{filtrosAtivos}</Text></View>}
         </Pressable>
       </View>
@@ -201,22 +201,22 @@ export default function Inicio() {
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   local: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 },
-  pino: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(accents.verde, 0.12), borderWidth: 1, borderColor: alpha(accents.verde, 0.3) },
-  localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11 },
-  localT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15, flexShrink: 1 },
+  pino: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(accents.verde, 0.1), borderWidth: 1, borderColor: alpha(accents.verde, 0.24), borderTopColor: alpha(accents.verde, 0.42) },
+  localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11, letterSpacing: 0.2 },
+  localT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, flexShrink: 1, letterSpacing: -0.2 },
   ola: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },
-  h: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 25, lineHeight: 31, letterSpacing: -0.6, marginTop: 2, marginBottom: 16 },
+  h: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, lineHeight: 33, letterSpacing: -0.9, marginTop: 2, marginBottom: 18 },
   buscaLinha: { flexDirection: 'row', gap: 10, marginBottom: 20 },
-  busca: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14 },
-  buscaInput: { flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 14, marginLeft: 10 },
-  filtro: { width: 52, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: '#071009', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeT: { color: colors.primary, fontFamily: fonts.bold, fontSize: 10 },
+  busca: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.035)', borderRadius: 18, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 15 },
+  buscaInput: { flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 15, marginLeft: 10 },
+  filtro: { width: 54, borderRadius: 18, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.onPrimary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 10 },
   secao: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 14 },
-  marcador: { width: 4, height: 16, borderRadius: 2, marginRight: 8, transform: [{ skewX: '-14deg' }] },
-  secaoT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.3 },
+  marcador: { width: 4, height: 16, borderRadius: 2, marginRight: 9, transform: [{ skewX: '-14deg' }] },
+  secaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.45 },
   secaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 3 },
   secaoA: { color: colors.primary, fontFamily: fonts.semi, fontSize: 13 },
   resHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  vazio: { marginTop: 28, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingVertical: 8 },
+  vazio: { marginTop: 28, borderRadius: radius.xl, ...vidro, paddingVertical: 8 },
 });

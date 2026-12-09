@@ -1,14 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle, RefreshControlProps, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Brilho } from '@/components/brand/LogoAnimada';
-import { colors } from '@/theme/colors';
+import { colors, glass } from '@/theme/colors';
 
-/** Fundo da marca: brilho verde suave no alto, o mesmo do ícone do app. */
+/**
+ * Fundo da marca: preto com verde profundo no alto, uma luz esmeralda no canto e um reflexo
+ * verde-água mais abaixo. Discreto, só para dar profundidade ao vidro.
+ */
 export function GlowBackdrop() {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      <View style={styles.brilho}><Brilho tamanho={560} forca={0.13} /></View>
+      <LinearGradient colors={['#07170F', colors.background]} locations={[0, 0.5]} style={StyleSheet.absoluteFill} />
+      <View style={styles.brilho}><Brilho tamanho={640} forca={0.15} /></View>
+      <View style={styles.brilho2}><Brilho tamanho={560} cor={colors.aqua} forca={0.06} /></View>
     </View>
   );
 }
@@ -53,7 +59,7 @@ export function Screen({ children, scroll = true, padded = true, style, refreshC
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
-          {footer ? <SafeAreaView edges={edges.includes('bottom') ? [] : ['bottom']} style={{ backgroundColor: '#0B0F0D' }}>{footer}</SafeAreaView> : null}
+          {footer ? <SafeAreaView edges={edges.includes('bottom') ? [] : ['bottom']} style={styles.rodape}>{footer}</SafeAreaView> : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -63,5 +69,7 @@ export function Screen({ children, scroll = true, padded = true, style, refreshC
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   pad: { paddingHorizontal: 20, paddingTop: 12 },
-  brilho: { position: 'absolute', top: -300, right: -230 },
+  brilho: { position: 'absolute', top: -330, right: -260 },
+  brilho2: { position: 'absolute', top: '46%', left: -330 },
+  rodape: { backgroundColor: colors.surfaceSolid, borderTopWidth: 1, borderTopColor: glass.highlight },
 });

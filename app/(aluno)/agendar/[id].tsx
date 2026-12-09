@@ -11,7 +11,8 @@ import { Pop, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { DatePickerStrip } from '@/components/agendamento/DatePickerStrip';
 import { TimeGrid } from '@/components/agendamento/TimeGrid';
-import { accents, alpha, colors, fonts, radius, sobreSolido } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
 import { brl, dataCurta, diaRelativo, hhmm } from '@/lib/format';
 import {
@@ -174,7 +175,7 @@ export default function Agendar() {
         {PASSOS.map((t, i) => (
           <Pressable key={t} onPress={() => i < passo && setPasso(i)} style={{ flex: 1 }} accessibilityRole="button" accessibilityState={{ selected: i === passo }}>
             <View style={[s.passoB, i <= passo && { backgroundColor: accents.verde }]} />
-            <Text style={[s.passoT, i === passo && { color: colors.textPrimary }, i < passo && { color: accents.verde }]}>{t}</Text>
+            <Text style={[s.passoT, i === passo && { color: colors.textPrimary }, i < passo && { color: colors.mint }]}>{t}</Text>
           </Pressable>
         ))}
       </View>
@@ -193,6 +194,7 @@ export default function Agendar() {
       {passo === 1 && (<Reveal i={0}>
         <Text style={s.h}>Quem vai treinar?</Text>
         <View style={s.card}>
+          <Sheen radius={radius.lg - 1} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Tap onPress={() => setN(Math.max(1, n - 1))} style={[s.cont, n === 1 && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel="Menos uma pessoa"><Icon name="minus" size={20} color={colors.textPrimary} /></Tap>
             <View style={{ flex: 1, alignItems: 'center' }}>
@@ -223,6 +225,7 @@ export default function Agendar() {
           </View>
           {modo === 'individual' && prazoGrupo && (
             <View style={[s.card, { marginTop: 10, flexDirection: 'row', gap: 12 }]}>
+              <Sheen radius={radius.lg - 1} />
               <Icon name="clock" size={18} color={accents.branco} style={{ marginTop: 2 }} />
               <Text style={[s.corpo, { flex: 1 }]}>A turma tem até <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{diaRelativo(prazoGrupo).toLowerCase()} às {hhmm(prazoGrupo)}</Text> para pagar. Se faltar alguém, você escolhe: pagar as vagas abertas, treinar com quem pagou ou deixar cancelar, com reembolso total para todos.</Text>
             </View>
@@ -238,6 +241,7 @@ export default function Agendar() {
         </View>
         {local === 'domicilio' && (
           <View style={[s.card, { marginTop: 12 }]}>
+            <Sheen radius={radius.lg - 1} />
             <Input label="Endereço do treino" icon="map-pin" value={endereco} onChangeText={setEndereco} placeholder="Rua, número, apartamento ou bloco" autoComplete="street-address" textContentType="fullStreetAddress" />
             <Pressable onPress={usarMinhaLocalizacao} disabled={localizando} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4 }}>
               {localizando ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name={pontoCasa ? 'check-circle' : 'navigation'} size={18} color={colors.primary} />}
@@ -266,6 +270,7 @@ export default function Agendar() {
         </Tile>
 
         <View style={[s.card, { marginTop: 12 }]}>
+          <Sheen radius={radius.lg - 1} />
           <Linha l={n > 1 ? `Treino para ${n} pessoas` : 'Sessão de 1 hora'} v={brl(total)} />
           {modo === 'individual' && <Linha l={`${n - 1} ${n === 2 ? 'convidado paga' : 'convidados pagam'} ${brl(partes.convidado)} cada`} v={`− ${brl(partes.convidado * (n - 1))}`} />}
           {usaCredito > 0 && <Linha l="Seu crédito" v={`− ${brl(usaCredito)}`} verde />}
@@ -288,6 +293,7 @@ export default function Agendar() {
         )}
 
         <View style={[s.card, { marginTop: 12 }]}>
+          <Sheen radius={radius.lg - 1} />
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <AccentIcon name="shield" cor="verde" size={38} />
             <View style={{ flex: 1 }}>
@@ -321,8 +327,8 @@ function Linha({ l, v, forte, verde }: { l: string; v: string; forte?: boolean; 
 function Opcao({ on, off, onPress, icon, titulo, sub }: { on: boolean; off?: boolean; onPress: () => void; icon: IconName; titulo: string; sub: string }) {
   return (
     <Tap onPress={onPress} scaleTo={0.98} style={[s.op, on && s.opOn, off && { opacity: 0.5 }]} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: off }}>
-      <View style={[s.opIc, on && { backgroundColor: accents.verde, borderColor: accents.verde }]}>
-        <Icon name={icon} size={18} color={on ? sobreSolido.forte : colors.textSecondary} />
+      <View style={[s.opIc, on && { backgroundColor: accents.verde, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.42)' }]}>
+        <Icon name={icon} size={18} color={on ? colors.onPrimary : colors.textSecondary} />
       </View>
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Text style={s.opT}>{titulo}</Text>
@@ -344,43 +350,43 @@ function Faixa({ v, t, cor }: { v: string; t: string; cor: string }) {
 
 const s = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', marginBottom: 18 },
-  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
   topoR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  topoT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 21, letterSpacing: -0.4 },
+  topoT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.4 },
   passos: { flexDirection: 'row', gap: 8, marginBottom: 20 },
-  passoB: { height: 4, borderRadius: 2, backgroundColor: colors.border },
+  passoB: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.1)' },
   passoT: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 11, marginTop: 7 },
-  h: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, letterSpacing: -0.2, marginBottom: 12 },
+  h: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.3, marginBottom: 12 },
   nota: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 14 },
   corpo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  card: { ...vidro, borderRadius: radius.lg, padding: 16 },
   div: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
-  cont: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  contN: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 46, lineHeight: 52 },
+  cont: { width: 48, height: 48, borderRadius: 16, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
+  contN: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 46, lineHeight: 52, letterSpacing: -1.5 },
   contS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
   pessoas: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 14 },
-  pessoa: { width: 34, height: 34, borderRadius: 11, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  pessoa: { width: 34, height: 34, borderRadius: 11, borderWidth: 1, borderColor: glass.border, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   linhaL: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1, marginRight: 10 },
-  linhaV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 14 },
-  op: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface },
-  opOn: { borderColor: accents.verde, backgroundColor: alpha(accents.verde, 0.06) },
-  opIc: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
+  op: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill },
+  opOn: { borderColor: alpha(accents.verde, 0.55), borderTopColor: alpha(accents.verde, 0.75), backgroundColor: alpha(accents.verde, 0.07) },
+  opIc: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
   opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: accents.verde },
   linhaIc: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  nomeT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
-  resumoT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7, marginTop: 16 },
-  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1, marginBottom: 8 },
+  nomeT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.2 },
+  resumoT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9, marginTop: 16 },
+  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 8 },
   regua: { flexDirection: 'row', gap: 6 },
   faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.sm, borderWidth: 1 },
-  faixaV: { fontFamily: fonts.bold, fontSize: 15 },
+  faixaV: { fontFamily: fonts.semi, fontSize: 15 },
   faixaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 2 },
-  rodape: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16, backgroundColor: '#0B0F0D', borderTopWidth: 1, borderTopColor: colors.border },
+  rodape: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16 },
   rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  rodapeV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 21, marginTop: 2 },
+  rodapeV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.6, marginTop: 2 },
   rodapeS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  passoPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(accents.verde, 0.12) },
-  passoPillT: { color: accents.verde, fontFamily: fonts.bold, fontSize: 12 },
+  passoPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(accents.verde, 0.12), borderWidth: 1, borderColor: alpha(accents.verde, 0.24) },
+  passoPillT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 12 },
 });

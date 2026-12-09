@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { colors, fonts } from '@/theme/colors';
+import { alpha, colors, fonts } from '@/theme/colors';
 import { SOS_PRESS_MS } from '@/lib/rules';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -45,7 +45,7 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
       <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} accessibilityRole="button" accessibilityLabel="Botão SOS. Mantenha pressionado por um segundo e meio para acionar emergência." style={styles.wrap}>
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: colors.error }, halo]} />
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
-          <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(255,68,68,0.25)" strokeWidth={8} fill="none" />
+          <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={alpha(colors.error, 0.22)} strokeWidth={8} fill="none" />
           <AnimatedCircle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.error} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={`${C}`} animatedProps={animatedProps} rotation={-90} origin={`${SIZE / 2}, ${SIZE / 2}`} />
         </Svg>
         <View style={styles.core}><Text style={styles.txt}>SOS</Text></View>
@@ -57,7 +57,7 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
 
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
-  core: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.error, alignItems: 'center', justifyContent: 'center', shadowColor: colors.error, shadowOpacity: 0.6, shadowRadius: 18, elevation: 10 },
-  txt: { color: '#fff', fontFamily: fonts.bold, fontSize: 30, letterSpacing: 2 },
+  core: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.error, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center', shadowColor: colors.error, shadowOpacity: 0.5, shadowRadius: 18, elevation: 10 },
+  txt: { color: colors.white, fontFamily: fonts.bold, fontSize: 30, letterSpacing: 2.4 },
   hint: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 6 },
 });

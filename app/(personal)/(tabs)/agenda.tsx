@@ -6,7 +6,8 @@ import { Screen } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Motion';
 import { Card, Empty, STATUS_INFO, Title } from '@/components/ui/Common';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
-import { colors, fonts, radius } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { alpha, colors, fonts, gradients, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { MESES_LONGOS } from '@/lib/format';
 import { chaveDia } from '@/lib/rules';
@@ -45,9 +46,9 @@ export default function Agenda() {
       </View>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} hitSlop={12} accessibilityLabel="Mês anterior"><Icon name="chevron-left" size={24} color={colors.primary} /></Pressable>
-          <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16 }}>{MESES_LONGOS[mes.getMonth()]} {mes.getFullYear()}</Text>
-          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} hitSlop={12} accessibilityLabel="Próximo mês"><Icon name="chevron-right" size={24} color={colors.primary} /></Pressable>
+          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} hitSlop={12} accessibilityLabel="Mês anterior"><Icon name="chevron-left" size={24} color={colors.mint} /></Pressable>
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.2 }}>{MESES_LONGOS[mes.getMonth()]} {mes.getFullYear()}</Text>
+          <Pressable onPress={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} hitSlop={12} accessibilityLabel="Próximo mês"><Icon name="chevron-right" size={24} color={colors.mint} /></Pressable>
         </View>
         <View style={{ flexDirection: 'row' }}>{DOW.map((d, i) => <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.semi, fontSize: 11, marginBottom: 6 }}>{d}</Text>)}</View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -59,8 +60,9 @@ export default function Agenda() {
             const ehHoje = chaveDia(hoje) === k;
             return (
               <Pressable key={i} onPress={() => setSel(d)} style={{ width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`${d.getDate()}, ${n} treinos`}>
-                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ativo ? colors.primary : 'transparent', borderWidth: ehHoje && !ativo ? 1.5 : 0, borderColor: colors.primary }}>
-                  <Text style={{ color: ativo ? '#04120A' : colors.textPrimary, fontFamily: ativo ? fonts.bold : fonts.medium, fontSize: 13 }}>{d.getDate()}</Text>
+                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: ativo ? colors.primary : ehHoje ? alpha(colors.primary, 0.08) : 'transparent', borderWidth: ehHoje && !ativo ? 1 : 0, borderColor: alpha(colors.mint, 0.55) }}>
+                  {ativo && <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
+                  <Text style={{ color: ativo ? colors.onPrimary : ehHoje ? colors.mint : colors.textPrimary, fontFamily: ativo || ehHoje ? fonts.semi : fonts.medium, fontSize: 13 }}>{d.getDate()}</Text>
                 </View>
                 {n > 0 && (
                   <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', gap: 2 }}>
@@ -73,7 +75,7 @@ export default function Agenda() {
         </View>
       </Card>
 
-      <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 22, marginBottom: 12 }}>
+      <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.2, marginTop: 22, marginBottom: 12 }}>
         {sel.getDate()} de {MESES_LONGOS[sel.getMonth()]} · {doDia.length} {doDia.length === 1 ? 'treino' : 'treinos'}
       </Text>
       {doDia.length === 0 ? <Empty icon="sun" title="Nenhum treino neste dia" /> : doDia.map((a, i) => <Reveal key={a.id + chaveDia(sel)} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}

@@ -4,10 +4,12 @@ import { router, useFocusEffect } from 'expo-router';
 import { Avatar } from '@/components/ui/Common';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PulseDot, Tap } from '@/components/ui/Motion';
+import { Sheen } from '@/components/ui/Glass';
+import { LinearGradient } from 'expo-linear-gradient';
 import { api } from '@/lib/api';
 import { diaRelativo, hhmm, quando } from '@/lib/format';
 import { janelaCodigo, mesmoDia } from '@/lib/rules';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, radius, vidro } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
 interface Estado {
@@ -80,25 +82,32 @@ export function TreinoAtivo() {
   const cor = e.vivo ? accents.verde : accents.branco;
 
   return (
-    <Tap onPress={() => router.push(e.ir as any)} scaleTo={0.98} style={[styles.card, { borderColor: alpha(cor, e.vivo ? 0.36 : 0.16) }]}
+    <Tap onPress={() => router.push(e.ir as any)} scaleTo={0.98} style={[styles.card, e.vivo ? { borderColor: alpha(cor, 0.3), borderTopColor: alpha(cor, 0.5) } : null]}
       accessibilityRole="button" accessibilityLabel={`${titulo}. ${e.kicker.toLowerCase()}. ${e.sub}`}>
+      <Sheen radius={radius.lg - 1} tint={e.vivo ? cor : undefined} />
       <View style={styles.linha}>
         <View>
           <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={46} />
           {e.vivo && <View style={styles.vivo}><PulseDot color={accents.verde} size={9} /></View>}
         </View>
         <View style={styles.textos}>
-          <Text style={[styles.kicker, { color: e.vivo ? accents.verde : colors.textSecondary }]} numberOfLines={1}>{e.kicker}</Text>
+          <Text style={[styles.kicker, { color: e.vivo ? colors.mint : colors.textSecondary }]} numberOfLines={1}>{e.kicker}</Text>
           <Text style={styles.titulo} numberOfLines={1}>{titulo}</Text>
           <Text style={styles.sub} numberOfLines={1}>{e.sub}</Text>
         </View>
-        <View style={[styles.acao, e.vivo ? { backgroundColor: accents.verde } : styles.acaoNeutra]}>
-          <Icon name={e.icon} size={17} color={e.vivo ? '#071009' : colors.textPrimary} />
-        </View>
+        {e.vivo ? (
+          <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.acao, styles.acaoViva]}>
+            <Icon name={e.icon} size={17} color={colors.onPrimary} />
+          </LinearGradient>
+        ) : (
+          <View style={[styles.acao, styles.acaoNeutra]}>
+            <Icon name={e.icon} size={17} color={colors.textPrimary} />
+          </View>
+        )}
       </View>
       {e.barra != null && (
         <View style={styles.trilho}>
-          <View style={[styles.barra, { width: `${Math.round(e.barra * 100)}%`, backgroundColor: e.vivo ? accents.verde : accents.branco }]} />
+          <LinearGradient colors={e.vivo ? gradients.primary : [alpha(accents.branco, 0.9), alpha(colors.mint, 0.9)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.barra, { width: `${Math.round(e.barra * 100)}%` }]} />
         </View>
       )}
     </Tap>
@@ -106,15 +115,16 @@ export function TreinoAtivo() {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, borderRadius: radius.lg, borderWidth: 1, backgroundColor: colors.surface, marginBottom: 18 },
+  card: { padding: 14, borderRadius: radius.lg, ...vidro, marginBottom: 18 },
   linha: { flexDirection: 'row', alignItems: 'center' },
   textos: { flex: 1, marginLeft: 13, marginRight: 10 },
-  vivo: { position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  kicker: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 1.2 },
+  vivo: { position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.surfaceSolid, alignItems: 'center', justifyContent: 'center' },
+  kicker: { fontFamily: fonts.semi, fontSize: 10.5, letterSpacing: 1.4 },
   titulo: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, marginTop: 3, letterSpacing: -0.2 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2 },
   acao: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  acaoNeutra: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
+  acaoViva: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', borderTopColor: 'rgba(255,255,255,0.5)' },
+  acaoNeutra: { backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   trilho: { height: 3, borderRadius: 2, backgroundColor: alpha(accents.branco, 0.08), marginTop: 12, overflow: 'hidden' },
   barra: { height: 3, borderRadius: 2 },
 });

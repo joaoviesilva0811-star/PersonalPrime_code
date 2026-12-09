@@ -25,15 +25,15 @@ export function Banners({ itens }: { itens: Banner[] }) {
       >
         {itens.map((b) => {
           const c = accents[b.cor];
-          // Sólido: fundo na cor, texto e botão pretos. Escuro: fundo preto, destaques na cor.
+          // Sólido: gradiente da cor, texto e botão escuros. Vidro: fundo escuro, destaques na cor.
           const tinta = b.solido ? sobreSolido.forte : c;
-          const aro = b.solido ? '#000000' : c;
+          const aro = b.solido ? sobreSolido.forte : c;
           return (
             <Tile key={b.id} cor={b.cor} solido={b.solido} onPress={b.onPress} accessibilityLabel={b.titulo} style={[styles.banner, { width: w }]}>
               <View style={{ flex: 1, paddingRight: 92 }}>
                 <Text style={[styles.kicker, { color: b.solido ? sobreSolido.suave : c }]}>{b.kicker}</Text>
                 <Text style={[styles.titulo, b.solido && { color: sobreSolido.forte }]} numberOfLines={3}>{b.titulo}</Text>
-                <View style={[styles.cta, { backgroundColor: b.solido ? '#000000' : c }]}>
+                <View style={[styles.cta, { backgroundColor: b.solido ? sobreSolido.forte : c }]}>
                   <Text style={[styles.ctaT, b.solido && { color: c }]}>{b.cta}</Text>
                   <Icon name="arrow-right" size={14} color={b.solido ? c : sobreSolido.forte} />
                 </View>
@@ -48,7 +48,7 @@ export function Banners({ itens }: { itens: Banner[] }) {
         })}
       </ScrollView>
       <View style={styles.pontos}>
-        {itens.map((b, n) => <View key={b.id} style={[styles.ponto, n === i && { width: 18, backgroundColor: colors.primary }]} />)}
+        {itens.map((b, n) => <View key={b.id} style={[styles.ponto, n === i && { width: 18, backgroundColor: colors.mint }]} />)}
       </View>
     </View>
   );
@@ -56,13 +56,13 @@ export function Banners({ itens }: { itens: Banner[] }) {
 
 const styles = StyleSheet.create({
   banner: { height: 156, padding: 18, justifyContent: 'center' },
-  kicker: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6, marginBottom: 6 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.3 },
+  kicker: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 6 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, lineHeight: 23, letterSpacing: -0.4 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
-  ctaT: { color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 12 },
+  ctaT: { color: sobreSolido.forte, fontFamily: fonts.semi, fontSize: 12 },
   arte: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 120, alignItems: 'center', justifyContent: 'center' },
   aro: { position: 'absolute', borderWidth: 1 },
   miolo: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
   pontos: { flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: 10 },
-  ponto: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  ponto: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)' },
 });

@@ -67,9 +67,9 @@ export function Skeleton({ height = 16, width = '100%', radiusPx = 12, style }: 
   useEffect(() => { p.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.linear }), -1); }, [p]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [-260, 260]) }] }));
   return (
-    <View style={[{ height, width, borderRadius: radiusPx, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, style]}>
+    <View style={[{ height, width, borderRadius: radiusPx, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, borderTopColor: 'rgba(255,255,255,0.13)' }, style]}>
       <Animated.View style={[{ ...absolute }, a]}>
-        <LinearGradient colors={['transparent', 'rgba(58,180,108,0.07)', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
+        <LinearGradient colors={['transparent', 'rgba(155,231,196,0.06)', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
       </Animated.View>
     </View>
   );
@@ -110,11 +110,15 @@ export function CountUp({ value, format = (n: number) => String(Math.round(n)), 
 }
 
 /** Barra que cresce de baixo para cima. */
-export function GrowBar({ height, color, delay = 0, style }: { height: number; color: string; delay?: number; style?: StyleProp<ViewStyle> }) {
+export function GrowBar({ height, color, delay = 0, style, gradient }: { height: number; color: string; delay?: number; style?: StyleProp<ViewStyle>; gradient?: readonly [string, string, ...string[]] }) {
   const h = useSharedValue(0);
   useEffect(() => { h.value = withDelay(delay, withSpring(height, { damping: 14, stiffness: 120 })); }, [height, delay, h]);
   const a = useAnimatedStyle(() => ({ height: h.value }));
-  return <Animated.View style={[{ width: '100%', borderRadius: 6, backgroundColor: color }, a, style]} />;
+  return (
+    <Animated.View style={[{ width: '100%', borderRadius: 6, backgroundColor: color, overflow: 'hidden' }, a, style]}>
+      {gradient ? <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+    </Animated.View>
+  );
 }
 
 /** Orbes de luz flutuando ao fundo — dá vida às telas de entrada. */
@@ -129,8 +133,8 @@ export function Orbs() {
   const sb = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(b.value, [0, 1], [30, -40]) }, { translateY: interpolate(b.value, [0, 1], [40, -20]) }], opacity: interpolate(b.value, [0, 1], [0.4, 0.8]) }));
   return (
     <View pointerEvents="none" style={{ ...absolute }}>
-      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(58,180,108,0.16)' }, sa]} />
-      <Animated.View style={[{ position: 'absolute', top: 260, right: -120, width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(39,165,88,0.12)' }, sb]} />
+      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(69,201,135,0.13)' }, sa]} />
+      <Animated.View style={[{ position: 'absolute', top: 260, right: -120, width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(60,200,180,0.09)' }, sb]} />
     </View>
   );
 }

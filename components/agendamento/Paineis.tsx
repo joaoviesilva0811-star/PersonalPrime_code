@@ -11,7 +11,9 @@ import { CountUp, Pop, PulseDot, Tap } from '@/components/ui/Motion';
 import { semContorno } from '@/components/ui/Input';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { confirmar } from '@/components/ui/Dialogo';
-import { accents, alpha, colors, fonts, radius, sobreSolido, type Accent } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Sheen } from '@/components/ui/Glass';
+import { accents, alpha, colors, fonts, glass, gradients, radius, sobreSolido, vidro, type Accent } from '@/theme/colors';
 import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, quando, restante } from '@/lib/format';
@@ -128,8 +130,10 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
           <Tap onPress={copiar} style={s.icBtn} accessibilityRole="button" accessibilityLabel="Copiar código do convite">
             <Icon name={copiado ? 'check' : 'copy'} size={18} color={copiado ? accents.verde : colors.textPrimary} />
           </Tap>
-          <Tap onPress={compartilhar} style={[s.icBtn, { backgroundColor: accents.verde, borderColor: accents.verde }]} accessibilityRole="button" accessibilityLabel="Enviar convite">
-            <Icon name="share-2" size={18} color={sobreSolido.forte} />
+          <Tap onPress={compartilhar} style={[s.icBtn, s.icBtnCheio]} accessibilityRole="button" accessibilityLabel="Enviar convite">
+            <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.preenche}>
+              <Icon name="share-2" size={18} color={colors.onPrimary} />
+            </LinearGradient>
           </Tap>
         </View>
       ) : a.papel === 'personal' ? (
@@ -397,7 +401,8 @@ function CartaoContestacao({ c, onOutroMotivo }: { c: NonNullable<DetalheAgendam
   const st = STATUS_CONTEST[c.status] ?? STATUS_CONTEST.aberta;
   const motivo = MOTIVOS_CONTESTACAO.find((m) => m.id === c.motivo)?.titulo ?? 'Contestação';
   return (
-    <View style={[s.cartao, { borderColor: alpha(accents[st.cor], 0.3) }]}>
+    <View style={[s.cartao, { borderColor: alpha(accents[st.cor], 0.24), borderTopColor: alpha(accents[st.cor], 0.4) }]}>
+      <Sheen radius={radius.lg - 1} tint={accents[st.cor]} />
       <Cabeca icon={st.icon} titulo={`CONTESTAÇÃO · ${st.t.toUpperCase()}`} cor={st.cor} />
       <Text style={s.vagaN}>{motivo}</Text>
       <Text style={[s.corpo, { marginTop: 6 }]}>
@@ -444,6 +449,7 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
         const pix = Math.round((r.valor - r.valor_credito) * 100) / 100;
         return (
           <View key={r.id} style={s.cartao}>
+            <Sheen radius={radius.lg - 1} />
             <Cabeca icon="rotate-ccw" titulo="DEVOLUÇÃO" direita={passo === 3 ? <View style={[s.selo, { backgroundColor: alpha(accents.verde, 0.14) }]}><Icon name="check" size={11} color={accents.verde} strokeWidth={3} /><Text style={[s.seloT, { color: accents.verde }]}>Concluída</Text></View> : null} />
             <Text style={s.grande}>{brl(r.valor)}</Text>
             <Text style={s.vagaS}>{pix > 0 ? `${brl(pix)} no mesmo Pix do pagamento` : ''}{pix > 0 && r.valor_credito > 0 ? ' · ' : ''}{r.valor_credito > 0 ? `${brl(r.valor_credito)} em crédito` : ''}</Text>
@@ -473,6 +479,7 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
       })}
       {d.credito > 0 && (
         <View style={[s.cartao, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <Sheen radius={radius.lg - 1} />
           <AccentIcon name="tag" cor="verde" size={38} />
           <View style={{ flex: 1 }}>
             <Text style={s.vagaN}>{brl(d.credito)} de crédito</Text>
@@ -490,6 +497,7 @@ export function ProtecaoPagamento({ a }: { a: Agendamento }) {
   const souPersonal = a.papel === 'personal';
   return (
     <View style={[s.cartao, { flexDirection: 'row', gap: 12, marginBottom: 14 }]}>
+      <Sheen radius={radius.lg - 1} />
       <AccentIcon name="shield" cor="verde" size={38} />
       <View style={{ flex: 1 }}>
         <Text style={s.vagaN}>Pagamento protegido</Text>
@@ -507,6 +515,7 @@ export function ParqTurma({ d }: { d: DetalheAgendamento }) {
   if (!d.parq?.length) return null;
   return (
     <View style={[s.cartao, { marginBottom: 14 }]}>
+      <Sheen radius={radius.lg - 1} />
       <Cabeca icon="activity" titulo="SAÚDE DA TURMA · PAR-Q" />
       <View style={{ gap: 12 }}>
         {d.parq.map((p, i) => {
@@ -531,40 +540,45 @@ export function ParqTurma({ d }: { d: DetalheAgendamento }) {
   );
 }
 
+/** Poço: área rebaixada dentro de um cartão de vidro (o brilho fica na borda de baixo). */
+const poco = { backgroundColor: 'rgba(0,0,0,0.3)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderBottomColor: 'rgba(255,255,255,0.12)' } as const;
+
 const s = StyleSheet.create({
   cab: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 22, letterSpacing: -0.4 },
+  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.6 },
   corpo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 4 },
-  grande: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 32, letterSpacing: -0.8 },
+  grande: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1 },
   relogio: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
-  relogioT: { fontFamily: fonts.bold, fontSize: 12, fontVariant: ['tabular-nums'] },
+  relogioT: { fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: 4 },
-  barraP: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  barraP: { flex: 1, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)' },
   vaga: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   vagaVazia: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   vagaN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   vagaS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.pill },
   seloT: { fontFamily: fonts.semi, fontSize: 11 },
-  convite: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 1, borderColor: colors.border },
+  convite: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 12, borderRadius: radius.md, ...poco },
   conviteR: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 10, letterSpacing: 1 },
-  conviteC: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 22, letterSpacing: 2, marginTop: 2 },
-  icBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  conviteC: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: 2, marginTop: 2 },
+  icBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
+  icBtnCheio: { borderColor: 'rgba(255,255,255,0.16)', borderTopColor: 'rgba(255,255,255,0.38)', overflow: 'hidden' },
+  preenche: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   nota: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 10 },
   digitos: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 6 },
-  digito: { width: 58, height: 70, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  digitoOn: { borderColor: alpha(accents.verde, 0.6), backgroundColor: alpha(accents.verde, 0.12) },
-  digitoT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 34 },
+  digito: { width: 58, height: 70, borderRadius: 18, ...poco, alignItems: 'center', justifyContent: 'center' },
+  digitoOn: { borderColor: alpha(accents.verde, 0.5), borderBottomColor: alpha(accents.verde, 0.7), backgroundColor: alpha(accents.verde, 0.1) },
+  digitoT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 34 },
   linhaInfo: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   linhaInfoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, flex: 1 },
-  entrada: { marginTop: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: alpha(accents.verde, 0.45), backgroundColor: 'rgba(0,0,0,0.35)' },
-  entradaT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 36, letterSpacing: 18, textAlign: 'center', paddingVertical: 12 },
+  entrada: { marginTop: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: alpha(accents.verde, 0.4), backgroundColor: 'rgba(0,0,0,0.3)' },
+  entradaT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 36, letterSpacing: 18, textAlign: 'center', paddingVertical: 12 },
   previa: { marginTop: 12, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   previaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginBottom: 2 },
-  cartao: { padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  cartao: { padding: 16, borderRadius: radius.lg, ...vidro },
   trilha: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 14 },
-  trilhaL: { flex: 1, height: 2, backgroundColor: colors.border, marginTop: 9 },
+  trilhaL: { flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 9 },
   trilhaN: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   trilhaT: { color: colors.textMuted, fontFamily: fonts.medium, fontSize: 10.5, marginTop: 6 },
   ponto: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },

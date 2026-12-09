@@ -136,11 +136,19 @@ O alvo oficial continua sendo Android e iOS.
 - Logo: pino de localização verde com a pessoa de braços erguidos, o halter branco no peito e o anel de chegada no chão; abaixo, **Personal** em branco e ***Prime*** em verde itálico.
   - Matrizes em vetor: `assets/brand/personal-prime-logo.svg` (completa) e `assets/brand/personal-prime-marca.svg` (só o símbolo). Ícone, ícone adaptativo, splash e favicon em `assets/` saem dessas matrizes.
   - No app: `components/brand/Marca.tsx` tem `Marca` (símbolo), `Logo` (vertical ou horizontal) e `NomeMarca` (só o nome). `components/brand/LogoAnimada.tsx` faz o pino descer e pousar enquanto o anel solta ondas; aparece na introdução e no login.
-- Tipografia: Montserrat ExtraBold (`fonts.marca`), a mesma do nome na logo, nos títulos; Sora no restante.
-- Três cores principais (`theme/colors.ts`): **verde** `#3AB46C`, o mesmo da logo, para ação, Sinal Verde e estado ativo; **preto** `#000000` como base; **branco** `#FFFFFF` para texto, preços, selos e contraste.
-- Tom de apoio (`accents`): prata `#A3ADA6` (branco atenuado) para estados neutros. Vermelho `#FF4D4F` só para SOS, cancelamento e erro.
-- Blocos de destaque em três versões: escuro, verde sólido e branco sólido (`Tile` com `solido`); sobre os sólidos o texto é sempre preto (`sobreSolido`).
-- Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`); avatares em quadrado arredondado, como o ícone.
+- Direção: escuro premium com vidro. Fundo preto-esverdeado, cartões translúcidos com borda fina e brilho suave no topo, gradientes discretos e destaques em verde-esmeralda e verde-água. Sem neon, sem desfoque pesado, sem sombras fortes.
+- Tipografia: Sora em todo o app. Títulos e números em Sora SemiBold (`fonts.display`), rótulos e botões em `fonts.semi`, sobretítulos em maiúsculas espaçadas (`kicker`). Montserrat ExtraBold (`fonts.marca`) só no nome da logo.
+- Cores (`theme/colors.ts`):
+  - **Esmeralda** `#45C987` (`primary`) para ação, Sinal Verde e estado ativo.
+  - **Verde-água** `#3CC8B4` (`aqua`) como segundo tom.
+  - **Menta** `#9BE7C4` (`mint`) para links, valores em destaque e ícones ativos.
+  - **Fundo** `#030806`. O verde da logo `#3AB46C` (`marca`) fica só na marca.
+  - Texto quase branco `#F3F7F5`. Sobre verde, o texto é verde bem escuro (`onPrimary`, `sobreSolido`).
+- Tons de apoio (`accents`): prata `#A3B2AA` para estados neutros. Vermelho `#FF5A5F` só para SOS, cancelamento e erro.
+- Vidro: `vidro` (preenchimento, borda e borda de cima mais clara) e `Sheen` (reflexo diagonal) em `components/ui/Glass.tsx`. Rodapés, folhas e janelas usam a superfície opaca `surfaceSolid`. Campos e códigos ficam num "poço" escuro, mais fundo que o cartão.
+- Botão principal com gradiente esmeralda → verde-água (`gradients.primary`). Botão secundário em vidro. Barra de abas flutuante em cápsula de vidro.
+- Blocos de destaque (`Tile`): vidro tingido pela cor do bloco ou sólido (`solido`). O sólido verde usa o gradiente esmeralda → verde-água, e o branco, o gradiente menta.
+- Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`). O fundo das telas tem uma luz esmeralda suave no topo (`GlowBackdrop`). Avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones). Confirmações e avisos usam a janela do próprio app (`components/ui/Dialogo.tsx`), que também funciona na web.
 - Fluxo inspirado em apps de entrega e mobilidade: o treino do dia fica no topo do Início, como um pedido a caminho (ao vivo, código liberado, Pix a pagar ou turma se formando); vitrines com Sinal Verde, favoritos e mais bem avaliados; mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Código → Treino → Feito).
 - Agendamento em três passos: **Quando** (dia e horários de manhã, tarde e noite), **Treino** (quantas pessoas, quem paga e onde: academia, parque ou casa/condomínio, com endereço digitado ou tirado da localização atual) e **Resumo** com o que volta em cada prazo de cancelamento. Cada passo começa do topo da tela.

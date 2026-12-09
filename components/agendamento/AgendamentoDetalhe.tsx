@@ -14,7 +14,8 @@ import { ContestarSheet } from './ContestarSheet';
 import { ReportSheet } from '@/components/seguranca/ReportSheet';
 import { TreinoStepper, etapaDoTreino, textoDaEtapa, tomDoStatus } from './TreinoStepper';
 import { AusenciaPersonal, CodigoAluno, CodigoPersonal, ConfirmarTreino, PainelGrupo, ParqTurma, ProtecaoPagamento, Reembolsos, RepassePersonal } from './Paineis';
-import { accents, alpha, colors, fonts, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, dataHora, diaRelativo, hhmm, LOCAL_TIPO, restante } from '@/lib/format';
@@ -134,6 +135,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
       {/* quem, onde, quanto */}
       <Reveal i={2}>
         <View style={styles.card}>
+          <Sheen radius={radius.lg - 1} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Avatar uri={souPersonal ? undefined : a.personal_avatar} nome={souPersonal ? a.aluno_nome : a.personal_nome} size={52} />
             <View style={{ flex: 1, marginLeft: 12 }}>
@@ -179,9 +181,10 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
 
       <Reveal i={4}>
         <View style={styles.lista}>
+          <Sheen radius={radius.lg - 1} />
           {acoes.map((x, i) => (
             <Tap key={x.titulo} onPress={x.onPress} disabled={x.off} scaleTo={0.99} style={[styles.acao, i > 0 && styles.acaoBorda]} accessibilityRole="button" accessibilityLabel={x.titulo}>
-              <View style={[styles.acaoIc, x.perigo && { backgroundColor: alpha(accents.perigo, 0.1), borderColor: alpha(accents.perigo, 0.3) }]}>
+              <View style={[styles.acaoIc, x.perigo && { backgroundColor: alpha(accents.perigo, 0.08), borderColor: alpha(accents.perigo, 0.24), borderTopColor: alpha(accents.perigo, 0.4) }]}>
                 <Icon name={x.icon} size={17} color={x.off ? colors.textMuted : x.perigo ? colors.error : colors.textPrimary} />
               </View>
               <View style={{ flex: 1 }}>
@@ -235,7 +238,7 @@ function Voltar() {
 
 function Hero({ a }: { a: Agendamento }) {
   const tom = tomDoStatus(a.status);
-  const cor = accents[tom];
+  const cor = tom === 'verde' ? colors.mint : accents[tom];
   const etapa = etapaDoTreino(a);
   const vivo = a.status === 'em_andamento' || a.status === 'aguardando_grupo';
   return (
@@ -269,10 +272,10 @@ function RodapePagar({ a, titulo = 'Pagar com Pix', onPress }: { a: Agendamento;
 function Linha({ icon, rot, valor, sub, destaque }: { icon: IconName; rot: string; valor: string; sub?: string; destaque?: boolean }) {
   return (
     <View style={styles.linha}>
-      <View style={styles.linhaIc}><Icon name={icon} size={15} color={destaque ? accents.verde : colors.textSecondary} /></View>
+      <View style={[styles.linhaIc, destaque && { backgroundColor: alpha(accents.verde, 0.1), borderColor: alpha(accents.verde, 0.24), borderTopColor: alpha(accents.verde, 0.42) }]}><Icon name={icon} size={15} color={destaque ? colors.mint : colors.textSecondary} /></View>
       <View style={{ flex: 1 }}>
         <Text style={styles.linhaR}>{rot}</Text>
-        <Text style={[styles.linhaV, destaque && { color: accents.verde }]}>{valor}</Text>
+        <Text style={[styles.linhaV, destaque && { color: colors.mint }]}>{valor}</Text>
         {!!sub && <Text style={styles.linhaS}>{sub}</Text>}
       </View>
     </View>
@@ -282,31 +285,31 @@ function Linha({ icon, rot, valor, sub, destaque }: { icon: IconName; rot: strin
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   topoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
-  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
   bola: { width: 7, height: 7, borderRadius: 4 },
-  over: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.2 },
-  heroT: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 30, letterSpacing: -0.8, marginTop: 10 },
+  over: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
+  heroT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1, marginTop: 10 },
   heroS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 4 },
   heroDiv: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14 },
   heroTxt: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 14 },
+  card: { ...vidro, borderRadius: radius.lg, padding: 16, marginBottom: 14 },
   rot: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  nome: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 17, marginTop: 1 },
+  nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, marginTop: 1, letterSpacing: -0.3 },
   div: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
   linha: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7 },
-  linhaIc: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  linhaIc: { width: 32, height: 32, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   linhaR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11.5 },
   linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 1 },
   linhaS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
   mapaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 },
-  lista: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  lista: { ...vidro, borderRadius: radius.lg, overflow: 'hidden' },
   acao: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13 },
   acaoBorda: { borderTopWidth: 1, borderTopColor: colors.border },
-  acaoIc: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  acaoIc: { width: 34, height: 34, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
   acaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   acaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
-  rodape: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: '#0B0F0D' },
+  rodape: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
   rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
-  rodapeV: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 19, marginTop: 1 },
+  rodapeV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 20, marginTop: 1, letterSpacing: -0.6 },
 });
 

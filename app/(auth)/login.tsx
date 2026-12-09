@@ -8,7 +8,8 @@ import { Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
 import { LogoAnimada } from '@/components/brand/LogoAnimada';
 import { Icon } from '@/components/ui/Icon';
-import { colors, fonts, radius } from '@/theme/colors';
+import { alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
 import { useAuth } from '@/store/authStore';
 import { isPreview } from '@/lib/backend';
 import { validarEmail } from '@/lib/rules';
@@ -42,7 +43,8 @@ export default function Login() {
         <View style={styles.pilares}>
           {([['award', 'CREF', 'validado'], ['qr', 'Pix', 'guardado'], ['lock', 'Código', 'no local']] as const).map(([icon, a, b]) => (
             <View key={icon} style={styles.pilar}>
-              <View style={styles.pilarIcone}><Icon name={icon} size={18} color={colors.primary} /></View>
+              <Sheen radius={radius.lg - 1} />
+              <View style={styles.pilarIcone}><Icon name={icon} size={18} color={colors.mint} /></View>
               <Text style={styles.pilarT}>{a}</Text>
               <Text style={styles.pilarS}>{b}</Text>
             </View>
@@ -51,6 +53,7 @@ export default function Login() {
       </Reveal>
 
       <Reveal i={2} style={styles.form}>
+        <Sheen radius={radius.xl - 1} />
         {!!erro && <InlineAlert>{erro}</InlineAlert>}
         <Input label="E-mail" icon="mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" placeholder="voce@email.com" />
         <Input label="Senha" icon="lock" value={senha} onChangeText={setSenha} secureTextEntry autoComplete="password" textContentType="password" placeholder="Sua senha" onSubmitEditing={entrar} returnKeyType="go" />
@@ -67,7 +70,7 @@ export default function Login() {
               <Text style={styles.criarT}>Ainda não tem conta?</Text>
               <Text style={styles.criarS}>Cadastre-se como aluno ou personal trainer.</Text>
             </View>
-            <Text style={[styles.link, { fontFamily: fonts.bold }]}>Criar conta</Text>
+            <Text style={styles.link}>Criar conta</Text>
           </Pressable>
         </Link>
       </Reveal>
@@ -84,15 +87,15 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   marca: { alignItems: 'center', marginTop: 10, marginBottom: 26 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, textAlign: 'center' },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, lineHeight: 33, letterSpacing: -1, textAlign: 'center' },
   pilares: { flexDirection: 'row', gap: 10, marginTop: 18, marginBottom: 22 },
-  pilar: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(11,15,13,0.7)' },
-  pilarIcone: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(58,180,108,0.12)', marginBottom: 8 },
-  pilarT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 13 },
+  pilar: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.lg, ...vidro },
+  pilarIcone: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(colors.primary, 0.1), borderWidth: 1, borderColor: alpha(colors.primary, 0.22), borderTopColor: alpha(colors.primary, 0.4), marginBottom: 8 },
+  pilarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
   pilarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 1 },
-  form: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: 18, paddingTop: 20 },
-  link: { color: colors.primary, fontFamily: fonts.semi, fontSize: 13 },
-  criar: { flexDirection: 'row', alignItems: 'center', marginTop: 16, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  form: { ...vidro, borderRadius: radius.xl, padding: 18, paddingTop: 20 },
+  link: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
+  criar: { flexDirection: 'row', alignItems: 'center', marginTop: 16, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: 'rgba(255,255,255,0.025)' },
   criarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   criarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
 });

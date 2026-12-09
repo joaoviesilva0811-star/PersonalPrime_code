@@ -41,7 +41,7 @@ export default function Dashboard() {
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
-          <Text style={{ color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 27, letterSpacing: -0.6 }}>Seu painel</Text>
+          <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 }}>Seu painel</Text>
         </View>
         <Avatar uri={user.avatar_url} nome={user.nome} size={46} />
       </View>
@@ -52,7 +52,7 @@ export default function Dashboard() {
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
               <AccentIcon name="award" cor="branco" size={44} />
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={{ color: accents.branco, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>CREF EM ANÁLISE</Text>
+                <Text style={{ color: accents.branco, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 }}>CREF EM ANÁLISE</Text>
                 <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, lineHeight: 20, marginTop: 4 }}>Seu perfil aparece para os alunos assim que validarmos o registro {p.cref || 'informado'}.</Text>
                 <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Enquanto isso, deixe bio, fotos, modalidades e preço prontos em Minha conta.</Text>
               </View>
@@ -61,12 +61,12 @@ export default function Dashboard() {
         )}
         <Tile cor={p.sinal_verde_ativo ? 'verde' : 'prata'} solido={p.sinal_verde_ativo} onPress={() => setSheet(true)} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: p.sinal_verde_ativo ? '#000000' : alpha(accents.prata, 0.14), borderWidth: p.sinal_verde_ativo ? 0 : 1, borderColor: alpha(accents.prata, 0.3) }}>
-              <Icon name="radio" size={24} color={p.sinal_verde_ativo ? accents.verde : accents.prata} />
+            <View style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: p.sinal_verde_ativo ? sobreSolido.forte : alpha(accents.prata, 0.1), borderWidth: p.sinal_verde_ativo ? 0 : 1, borderColor: alpha(accents.prata, 0.24), borderTopColor: alpha(accents.prata, 0.4) }}>
+              <Icon name="radio" size={24} color={p.sinal_verde_ativo ? colors.mint : accents.prata} />
             </View>
             <View style={{ flex: 1, marginLeft: 14 }}>
-              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.suave : colors.textSecondary, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
-              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.forte : colors.textPrimary, fontFamily: fonts.bold, fontSize: 16, marginTop: 3 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
+              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.suave : colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 }}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
+              <Text style={{ color: p.sinal_verde_ativo ? sobreSolido.forte : colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.3, marginTop: 3 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
             </View>
             <Icon name="chevron-right" size={20} color={p.sinal_verde_ativo ? sobreSolido.forte : colors.textSecondary} />
           </View>
@@ -74,21 +74,21 @@ export default function Dashboard() {
 
         <Tile cor="branco" solido onPress={() => router.push('/(personal)/(tabs)/carteira')} accessibilityLabel="Abrir carteira">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: sobreSolido.suave, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.6 }}>DISPONÍVEL PARA SAQUE</Text>
-            <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
-              <Icon name="wallet" size={17} color={accents.verde} />
+            <Text style={{ color: sobreSolido.suave, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 }}>DISPONÍVEL PARA SAQUE</Text>
+            <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: sobreSolido.forte }}>
+              <Icon name="wallet" size={17} color={colors.mint} />
             </View>
           </View>
-          <CountUp value={m.carteira.disponivel} format={brl} style={{ color: sobreSolido.forte, fontFamily: fonts.marca, fontSize: 36, letterSpacing: -1, marginTop: 6 }} />
+          <CountUp value={m.carteira.disponivel} format={brl} style={{ color: sobreSolido.forte, fontFamily: fonts.display, fontSize: 38, letterSpacing: -1.4, marginTop: 6 }} />
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
             {[
               { l: 'Guardado', v: m.carteira.em_garantia + m.carteira.a_liberar },
               { l: 'Recebido no mês', v: m.carteira.recebido_mes },
               ...(m.carteira.em_analise > 0 ? [{ l: 'Em análise', v: m.carteira.em_analise }] : []),
             ].map((x) => (
-              <View key={x.l} style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.07)' }}>
+              <View key={x.l} style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(4,20,13,0.07)', borderWidth: 1, borderColor: 'rgba(4,20,13,0.08)' }}>
                 <Text style={{ color: sobreSolido.suave, fontFamily: fonts.medium, fontSize: 10.5 }}>{x.l}</Text>
-                <Text style={{ color: sobreSolido.forte, fontFamily: fonts.bold, fontSize: 14, marginTop: 2 }}>{brl(x.v)}</Text>
+                <Text style={{ color: sobreSolido.forte, fontFamily: fonts.semi, fontSize: 14, letterSpacing: -0.2, marginTop: 2 }}>{brl(x.v)}</Text>
               </View>
             ))}
           </View>
@@ -106,22 +106,23 @@ export default function Dashboard() {
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
           <Tile cor="branco" style={{ flex: 1 }}>
             <AccentIcon name="star" cor="branco" size={34} />
-            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 28, marginTop: 10 }} />
+            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 10 }} />
             <StarRating value={m.rating} size={11} numero={false} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 4 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
           </Tile>
           <Tile cor="verde" style={{ flex: 1.35 }}>
-            <Text style={{ color: accents.verde, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, marginBottom: 8 }}>TREINOS / SEMANA</Text>
+            <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 8 }}>TREINOS / SEMANA</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 74, gap: 8 }}>
               {m.treinosPorSemana.map((n, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 11, marginBottom: 3 }}>{n}</Text>
-                  <GrowBar height={Math.max(4, (n / max) * 48)} delay={i * 120} color={i === 3 ? accents.verde : alpha(accents.verde, 0.3)} />
+                  <Text style={{ color: i === 3 ? colors.mint : colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginBottom: 4 }}>{n}</Text>
+                  <GrowBar height={Math.max(4, (n / max) * 48)} delay={i * 120} color={i === 3 ? accents.verde : alpha(accents.verde, 0.18)} gradient={i === 3 ? [colors.mint, colors.primary] : undefined} />
                 </View>
               ))}
             </View>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 5 }}>
-              {['-3s', '-2s', '-1s', 'Atual'].map((l) => <Text key={l} style={{ flex: 1, textAlign: 'center', color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 9 }}>{l}</Text>)}
+            <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginTop: 6 }} />
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+              {['-3s', '-2s', '-1s', 'Atual'].map((l, i) => <Text key={l} style={{ flex: 1, textAlign: 'center', color: i === 3 ? colors.textPrimary : colors.textMuted, fontFamily: i === 3 ? fonts.semi : fonts.regular, fontSize: 9 }}>{l}</Text>)}
             </View>
           </Tile>
         </View>
@@ -129,8 +130,8 @@ export default function Dashboard() {
         <SectionTitle>Disponibilidade</SectionTitle>
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.bold }}>Disponível agora</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Aparece como disponível no catálogo.</Text></View>
-            <Switch value={p.disponivel} onValueChange={toggleDisp} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#FFFFFF" />
+            <View style={{ flex: 1 }}><Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>Disponível agora</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>Aparece como disponível no catálogo.</Text></View>
+            <Switch value={p.disponivel} onValueChange={toggleDisp} trackColor={{ true: colors.primary, false: colors.borderStrong }} thumbColor="#FFFFFF" />
           </View>
           <Input label="Mensagem para os alunos" value={msg} onChangeText={setMsg} onEndEditing={() => api.atualizarPersonal({ mensagem_disponibilidade: msg }).catch(() => {})} placeholder="Recado curto que aparece no seu perfil" />
         </Card>
@@ -139,7 +140,7 @@ export default function Dashboard() {
         {m.hoje.length === 0 ? <Empty icon="coffee" title="Dia livre por enquanto" text="Quando alguém agendar para hoje, aparece aqui." /> : m.hoje.map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
 
         {m.proximos.length > 0 && (<>
-          <SectionTitle right={<Text onPress={() => router.push('/(personal)/(tabs)/agenda')} style={{ color: accents.verde, fontFamily: fonts.semi, fontSize: 13 }}>Ver agenda</Text>}>Próximos</SectionTitle>
+          <SectionTitle right={<Text onPress={() => router.push('/(personal)/(tabs)/agenda')} style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 13 }}>Ver agenda</Text>}>Próximos</SectionTitle>
           {m.proximos.slice(0, 3).map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
         </>)}
 

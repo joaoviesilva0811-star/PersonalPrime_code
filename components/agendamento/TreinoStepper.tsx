@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PulseDot } from '@/components/ui/Motion';
-import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { accents, alpha, colors, fonts, glass, gradients, type Accent } from '@/theme/colors';
 import { brl, hhmm, quando } from '@/lib/format';
 import type { Agendamento, AgendamentoStatus } from '@/types';
 
@@ -87,15 +88,22 @@ export function TreinoStepper({ a, compacto = false }: { a: Agendamento; compact
       {ETAPAS.map((e, i) => {
         const feito = i < atual;
         const agora = i === atual;
-        const cor = feito || agora ? accents.verde : colors.border;
         return (
           <React.Fragment key={e.label}>
-            {i > 0 && <View style={[styles.trilho, compacto && styles.trilhoP, { backgroundColor: i <= atual ? accents.verde : colors.border }]} />}
+            {i > 0 && (i <= atual
+              ? <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.trilho, compacto && styles.trilhoP]} />
+              : <View style={[styles.trilho, compacto && styles.trilhoP, { backgroundColor: 'rgba(255,255,255,0.1)' }]} />)}
             <View style={{ alignItems: 'center', width: compacto ? 26 : 50 }}>
-              <View style={[styles.no, compacto && styles.noP, { borderColor: cor, backgroundColor: feito ? accents.verde : agora ? alpha(accents.verde, 0.14) : 'transparent' }]}>
-                {agora ? <PulseDot size={compacto ? 6 : 8} color={accents.verde} /> : <Icon name={feito ? 'check' : e.icon} size={compacto ? 11 : 14} color={feito ? '#071009' : colors.textMuted} strokeWidth={2.4} />}
-              </View>
-              {!compacto && <Text style={[styles.rot, (feito || agora) && { color: agora ? accents.verde : colors.textPrimary }]} numberOfLines={1}>{e.label}</Text>}
+              {feito ? (
+                <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.no, compacto && styles.noP, styles.noFeito]}>
+                  <Icon name="check" size={compacto ? 11 : 14} color={colors.onPrimary} strokeWidth={2.6} />
+                </LinearGradient>
+              ) : (
+                <View style={[styles.no, compacto && styles.noP, agora ? styles.noAgora : styles.noDepois]}>
+                  {agora ? <PulseDot size={compacto ? 6 : 8} color={accents.verde} /> : <Icon name={e.icon} size={compacto ? 11 : 14} color={colors.textMuted} strokeWidth={2.2} />}
+                </View>
+              )}
+              {!compacto && <Text style={[styles.rot, (feito || agora) && { color: agora ? colors.mint : colors.textPrimary }]} numberOfLines={1}>{e.label}</Text>}
             </View>
           </React.Fragment>
         );
@@ -108,7 +116,10 @@ const styles = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'flex-start' },
   trilho: { flex: 1, height: 2, marginTop: 15, borderRadius: 1 },
   trilhoP: { marginTop: 13 },
-  no: { width: 32, height: 32, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  no: { width: 32, height: 32, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   noP: { width: 24, height: 24, borderRadius: 8, marginTop: 2 },
-  rot: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 10, marginTop: 6 },
+  noFeito: { borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.45)' },
+  noAgora: { borderColor: alpha(accents.verde, 0.6), backgroundColor: alpha(accents.verde, 0.12) },
+  noDepois: { borderColor: 'rgba(255,255,255,0.1)', backgroundColor: glass.fill },
+  rot: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 10, marginTop: 6, letterSpacing: 0.1 },
 });

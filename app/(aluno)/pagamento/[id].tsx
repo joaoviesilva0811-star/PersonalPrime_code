@@ -12,7 +12,9 @@ import { Avatar, InlineAlert } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { accents, alpha, colors, fonts, radius, sobreSolido } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Sheen } from '@/components/ui/Glass';
+import { accents, alpha, colors, fonts, glass, gradients, radius, vidro } from '@/theme/colors';
 import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, restante } from '@/lib/format';
@@ -144,8 +146,8 @@ export default function Pagamento() {
           <View style={st.copia}>
             <Text numberOfLines={1} style={st.copiaT} selectable>{cob?.codigoPix ?? 'gerando…'}</Text>
             <Tap onPress={copiar} disabled={!cob?.codigoPix} style={[st.copiar, copiado && { backgroundColor: accents.verde }]} accessibilityRole="button" accessibilityLabel="Copiar código Pix">
-              <Icon name={copiado ? 'check' : 'copy'} size={15} color={copiado ? sobreSolido.forte : colors.textPrimary} />
-              <Text style={[st.copiarT, copiado && { color: sobreSolido.forte }]}>{copiado ? 'Copiado' : 'Copiar'}</Text>
+              <Icon name={copiado ? 'check' : 'copy'} size={15} color={copiado ? colors.onPrimary : colors.mint} />
+              <Text style={[st.copiarT, copiado && { color: colors.onPrimary }]}>{copiado ? 'Copiado' : 'Copiar'}</Text>
             </Tap>
           </View>
         </Tile>
@@ -218,7 +220,11 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
       <Confetti />
       <View style={{ alignItems: 'center', marginTop: 56 }}>
         <Pop>
-          <View style={st.check}><Icon name="check" size={52} color={sobreSolido.forte} strokeWidth={3} /></View>
+          <View style={st.check}>
+            <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.preenche}>
+              <Icon name="check" size={52} color={colors.onPrimary} strokeWidth={3} />
+            </LinearGradient>
+          </View>
         </Pop>
         <Text style={[st.titulo, { textAlign: 'center', marginTop: 24 }]}>{titulo}</Text>
         <Text style={[st.sub, { textAlign: 'center', maxWidth: 320 }]}>{texto}</Text>
@@ -240,6 +246,7 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
 
       <Reveal i={2}>
         <View style={st.resumo}>
+          <Sheen radius={radius.lg - 1} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={44} />
             <View style={{ flex: 1 }}>
@@ -278,33 +285,34 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
 }
 
 const st = StyleSheet.create({
-  redondo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 28, letterSpacing: -0.7 },
-  resumo: { marginTop: 22, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 },
+  resumo: { marginTop: 22, padding: 16, borderRadius: radius.lg, ...vidro },
   resumoN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
   resumoDiv: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
-  vaga: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt },
+  vaga: { flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)' },
   vagaOk: { backgroundColor: accents.verde },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.1 },
+  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
   tempo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
-  tempoT: { fontFamily: fonts.bold, fontSize: 13, fontVariant: ['tabular-nums'] },
-  valor: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 40, letterSpacing: -1, marginTop: 6 },
+  tempoT: { fontFamily: fonts.semi, fontSize: 13, fontVariant: ['tabular-nums'] },
+  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.4, marginTop: 6 },
   detalhe: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 2 },
   qrCaixa: { alignSelf: 'center', marginTop: 18, padding: 14, borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
-  copia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 6, paddingLeft: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.4)', borderWidth: 1, borderColor: colors.border },
+  copia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 6, paddingLeft: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.3)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderBottomColor: 'rgba(255,255,255,0.12)' },
   copiaT: { flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 11, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
+  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   copiarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12 },
   passos: { marginTop: 18, gap: 10 },
   passo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  passoN: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  passoNT: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 12 },
+  passoN: { width: 24, height: 24, borderRadius: 8, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
+  passoNT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 12 },
   passoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 },
   esperando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 20 },
   esperandoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   aviso: { flexDirection: 'row', gap: 10, marginTop: 20, padding: 14, borderRadius: radius.md, backgroundColor: alpha(accents.verde, 0.06), borderWidth: 1, borderColor: alpha(accents.verde, 0.22) },
   avisoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 19, flex: 1 },
-  check: { width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
-  codigo: { color: colors.textPrimary, fontFamily: fonts.marca, fontSize: 34, letterSpacing: 3, marginTop: 6 },
+  check: { width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.5)', transform: [{ rotate: '-6deg' }] },
+  preenche: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  codigo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 34, letterSpacing: 3, marginTop: 6 },
 });

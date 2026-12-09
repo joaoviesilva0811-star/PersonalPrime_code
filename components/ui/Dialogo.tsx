@@ -4,7 +4,8 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { create } from 'zustand';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { alpha, colors, fonts, radius } from '@/theme/colors';
+import { Sheen } from '@/components/ui/Glass';
+import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
 
 interface Pedido {
   titulo: string;
@@ -48,7 +49,9 @@ export function DialogoHost() {
       <Animated.View entering={FadeIn.duration(160)} style={styles.fundo}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => pedido.cancelar && fechar(false)} accessibilityLabel="Fechar" />
         <Animated.View entering={ZoomIn.springify().damping(18).stiffness(260)} style={styles.caixa} accessibilityViewIsModal accessibilityRole="alert">
-          <View style={[styles.icone, { backgroundColor: alpha(cor, 0.12), borderColor: alpha(cor, 0.4) }]}>
+          <Sheen radius={radius.xl - 1} />
+          <View style={[styles.icone, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.3), borderTopColor: alpha(cor, 0.5) }]}>
+            <Sheen radius={18} tint={cor} />
             <Icon name={icone} size={26} color={cor} />
           </View>
           <Text style={styles.titulo}>{pedido.titulo}</Text>
@@ -64,9 +67,9 @@ export function DialogoHost() {
 }
 
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', alignItems: 'center', justifyContent: 'center', padding: 28 },
-  caixa: { width: '100%', maxWidth: 360, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: 24, alignItems: 'center' },
-  icone: { width: 58, height: 58, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 20, letterSpacing: -0.4, textAlign: 'center' },
+  fundo: { flex: 1, backgroundColor: 'rgba(0,3,2,0.74)', alignItems: 'center', justifyContent: 'center', padding: 28 },
+  caixa: { width: '100%', maxWidth: 360, backgroundColor: colors.surfaceSolid, borderRadius: radius.xl, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, padding: 24, alignItems: 'center' },
+  icone: { width: 60, height: 60, borderRadius: 19, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.5, textAlign: 'center' },
   texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8 },
 });
