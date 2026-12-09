@@ -1,7 +1,7 @@
 // Link público de acompanhamento (RN13): o contato de confiança abre o link e é
 // levado ao mapa com a última posição do treino. Válido por 4 horas, sem login.
 // Implantar com verify_jwt = false. Lê com service role, nunca expõe outros dados.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 

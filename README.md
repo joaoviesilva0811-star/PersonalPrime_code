@@ -23,8 +23,15 @@ de perfil (aluno ou personal) e o contrato do perfil, que precisa ser aceito ant
 publique um build com essa variável.
 
 ## Supabase (produção)
-Já aplicado no projeto: todas as migrations de `supabase/migrations/` e as Edge Functions
-`criar-cobranca`, `webhook-pagamento`, `cancelar-agendamento` e `acompanhar`.
+Já aplicado no projeto: todas as migrations de `supabase/migrations/` e as Edge Functions abaixo.
+
+| Edge Function | O que faz | JWT |
+|---|---|---|
+| `criar-cobranca` | Gera o Pix de quem paga (reserva, a própria parte, vagas abertas ou ajuste da turma). O valor vem de `preparar_pagamento`, com os créditos já descontados; chamar de novo devolve o mesmo Pix | sim |
+| `webhook-pagamento` | Aviso do Mercado Pago: consulta o pagamento na API, confere o valor e chama `confirmar_pagamento`. Pix pago fora do prazo volta inteiro | não |
+| `processar-reembolsos` | Estorna os Pix da fila `reembolsos` (cada estorno com chave de idempotência própria). Chamada a cada minuto pelo banco com um nonce de uso único, ou pelo app depois de um cancelamento | não (autentica sozinha) |
+| `cancelar-agendamento` | Compatibilidade: repassa para a função `cancelar_agendamento` do banco e adianta o estorno | sim |
+| `acompanhar` | Link público da sessão compartilhada | não |
 
 | Migration | O que faz |
 |---|---|
@@ -41,7 +48,7 @@ Já aplicado no projeto: todas as migrations de `supabase/migrations/` e as Edge
 
 Falta configurar no painel do Supabase:
 1. **Auth → Phone (SMS)**: provedor de SMS (Twilio, MessageBird...). O telefone verificado é exigido para agendar (RN01).
-2. **Secrets**: `supabase secrets set MP_ACCESS_TOKEN=...` e o webhook do Mercado Pago apontando para `/functions/v1/webhook-pagamento`.
+2. **Mercado Pago**: `supabase secrets set MP_ACCESS_TOKEN=...` e, no painel do Mercado Pago, o webhook de pagamentos apontando para `/functions/v1/webhook-pagamento`. Para conferir a assinatura dos avisos, defina também `MP_WEBHOOK_SECRET` (a chave secreta do webhook). Sem o token, o app mostra "O Pix está indisponível agora" e os reembolsos esperam na fila.
 3. **Auth → Leaked password protection**: ativar.
 4. **CREF (RN02)**: personal só aparece no catálogo depois de validado:
    `update personal_trainers set cref_validado = true where id = '...';`
@@ -51,9 +58,13 @@ Falta configurar no painel do Supabase:
 Para reimplantar as funções:
 ```bash
 supabase functions deploy criar-cobranca cancelar-agendamento
-supabase functions deploy webhook-pagamento --no-verify-jwt   # chamado pelo gateway
-supabase functions deploy acompanhar --no-verify-jwt          # link de sessão compartilhada
+supabase functions deploy webhook-pagamento --no-verify-jwt     # chamado pelo gateway
+supabase functions deploy processar-reembolsos --no-verify-jwt  # chamado pelo banco (nonce) e pelo app
+supabase functions deploy acompanhar --no-verify-jwt            # link de sessão compartilhada
 ```
+O banco chama `processar-reembolsos` pelo endereço guardado em `interno.config` (`functions_url`), pela
+rotina `pp-processar-reembolsos` do pg_cron; `pp-rotina-pagamentos` expira reservas, fecha turmas,
+resolve treinos não iniciados e libera os valores para a carteira.
 
 ## Regras do pagamento e do treino
 As regras valem no banco (funções da migration `20261208120000_pagamento_protegido.sql`) e aparecem iguais
