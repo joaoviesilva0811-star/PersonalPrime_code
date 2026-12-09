@@ -12,6 +12,7 @@ import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { colors, fonts, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
+import { brl } from '@/lib/format';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { ESPECIALIDADES } from '@/lib/modalidades';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
@@ -22,6 +23,7 @@ export default function MinhaConta() {
   const { atualizar } = useLocalizacao(false);
   const [bio, setBio] = useState('');
   const [preco, setPreco] = useState('');
+  const [extra, setExtra] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [galeria, setGaleria] = useState<string[]>([]);
   const [ne, setNe] = useState(user?.nome_emergencia ?? '');
@@ -30,7 +32,7 @@ export default function MinhaConta() {
   const [msg, setMsg] = useState<{ k: 'success' | 'error'; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { api.meuPersonal().then((p) => { if (!p) return; setBio(p.bio); setPreco(String(p.preco_hora)); setTags(p.especialidades); setGaleria(p.galeria_urls); setBairro(p.bairro); }); }, []);
+  useEffect(() => { api.meuPersonal().then((p) => { if (!p) return; setBio(p.bio); setPreco(String(p.preco_hora)); setExtra(String(p.preco_pessoa_extra ?? 0)); setTags(p.especialidades); setGaleria(p.galeria_urls); setBairro(p.bairro); }); }, []);
   if (!user) return null;
 
   const escolher = async (destino: 'avatar' | 'galeria') => {
@@ -55,11 +57,13 @@ export default function MinhaConta() {
   const salvar = async () => {
     const v = Number(preco.replace(',', '.'));
     if (!v || v < 30 || v > 1000) return setMsg({ k: 'error', t: 'Preço/hora deve ficar entre R$ 30 e R$ 1.000.' });
+    const x = Number((extra || '0').replace(',', '.'));
+    if (Number.isNaN(x) || x < 0 || x > v) return setMsg({ k: 'error', t: 'O valor por pessoa a mais vai de R$ 0 até o preço da sessão.' });
     if (te && !validarTelefoneBR(te)) return setMsg({ k: 'error', t: 'Telefone de emergência inválido.' });
     if (tags.length === 0) return setMsg({ k: 'error', t: 'Mantenha ao menos uma especialidade.' });
     setBusy(true);
     try {
-      await api.atualizarPersonal({ bio: bio.trim(), preco_hora: v, especialidades: tags, bairro: bairro.trim() });
+      await api.atualizarPersonal({ bio: bio.trim(), preco_hora: v, preco_pessoa_extra: x, especialidades: tags, bairro: bairro.trim() });
       await updateProfile({ nome_emergencia: ne, telefone_emergencia: te });
       setMsg({ k: 'success', t: 'Perfil atualizado!' });
     } catch (e: any) { setMsg({ k: 'error', t: e.message }); } finally { setBusy(false); }
@@ -92,7 +96,18 @@ export default function MinhaConta() {
       <SectionTitle>Perfil profissional</SectionTitle>
       <Input label="Bio / apresentação" icon="edit-3" value={bio} onChangeText={setBio} multiline />
       <TagInput tags={tags} onChange={setTags} sugestoes={ESPECIALIDADES} />
-      <Input label="Preço por hora (R$)" icon="dollar-sign" value={preco} onChangeText={setPreco} keyboardType="decimal-pad" />
+      <Input label="Sessão de 1 hora, para 1 pessoa (R$)" icon="dollar-sign" value={preco} onChangeText={setPreco} keyboardType="decimal-pad" />
+      <Input label="Cada pessoa a mais no mesmo treino (R$)" icon="users" value={extra} onChangeText={setExtra} keyboardType="decimal-pad" placeholder="0" />
+      {(() => {
+        const v = Number(preco.replace(',', '.')) || 0;
+        const x = Number((extra || '0').replace(',', '.')) || 0;
+        if (!v) return null;
+        return (
+          <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: -6, marginBottom: 14, marginLeft: 4 }}>
+            Turma de 2: {brl(v + x)} · de 3: {brl(v + 2 * x)} · de 4: {brl(v + 3 * x)}. Você recebe 85% de cada valor.
+          </Text>
+        );
+      })()}
       <Input label="Região de atuação (bairro)" icon="map-pin" value={bairro} onChangeText={setBairro} />
       <Button title="Usar minha localização atual como habitual" variant="secondary" icon="crosshair" small onPress={usarLocalAtual} style={{ marginBottom: 6 }} />
 

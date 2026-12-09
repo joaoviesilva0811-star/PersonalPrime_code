@@ -15,7 +15,7 @@ import type { Agendamento } from '@/types';
 const FRASES = ['', 'Poxa, o que aconteceu?', 'Pode melhorar', 'Foi bom', 'Muito bom!', 'Excelente!'];
 
 export default function Avaliar() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, confirmar } = useLocalSearchParams<{ id: string; confirmar?: string }>();
   const [a, setA] = useState<Agendamento | null>(null);
   const [nota, setNota] = useState(5);
   const [txt, setTxt] = useState('');
@@ -32,15 +32,21 @@ export default function Avaliar() {
       <Confetti n={28} />
       <View style={{ alignItems: 'center', marginTop: 70 }}>
         <Pop><Icon name="heart" size={60} color={colors.primary} fill /></Pop>
-        <Title sub="Sua avaliação ajuda outros alunos a escolher com confiança.">Obrigado!</Title>
+        <Title sub={confirmar === '1' ? 'Treino confirmado e pagamento liberado ao personal. Sua avaliação ajuda outros alunos a escolher com confiança.' : 'Sua avaliação ajuda outros alunos a escolher com confiança.'}>Obrigado!</Title>
         <Button title="Voltar aos treinos" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} style={{ alignSelf: 'stretch' }} />
       </View>
     </Screen>
   );
 
+  // vindo de "Confirmar e avaliar": a mesma ação confirma o treino (libera o pagamento) e registra a nota
+  const confirmando = confirmar === '1' && !a.confirmado && !a.liberado;
   const enviar = async () => {
     setErro(''); setBusy(true);
-    try { await api.avaliar(a, nota, txt); setOk(true); } catch (e: any) { setErro(e.message); } finally { setBusy(false); }
+    try {
+      if (confirmando) await api.confirmarTreino(a, nota, txt);
+      else await api.avaliar(a, nota, txt);
+      setOk(true);
+    } catch (e: any) { setErro(e.message); } finally { setBusy(false); }
   };
 
   return (
@@ -56,8 +62,9 @@ export default function Avaliar() {
       </Card>
       <Input label="Comentário (opcional)" value={txt} onChangeText={(t) => setTxt(t.slice(0, 500))} multiline placeholder="Conte como foi sua experiência…" />
       <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, textAlign: 'right', marginTop: -8, marginBottom: 16 }}>{txt.length}/500</Text>
-      <Button title="Enviar avaliação" onPress={enviar} loading={busy} />
-      <Button title="Agora não" variant="ghost" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} />
+      {confirmando && <InlineAlert kind="info">Ao enviar, você confirma que o treino aconteceu e o pagamento é liberado para {a.personal_nome.split(' ')[0]}.</InlineAlert>}
+      <Button title={confirmando ? 'Confirmar e enviar' : 'Enviar avaliação'} icon={confirmando ? 'check' : undefined} onPress={enviar} loading={busy} />
+      <Button title="Agora não" variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(aluno)/(tabs)/meus-treinos'))} />
     </Screen>
   );
 }

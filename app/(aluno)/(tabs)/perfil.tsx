@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/ui/Icon';
 import { api } from '@/lib/api';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
-import { accents, colors, fonts } from '@/theme/colors';
-import { Pilar, Tile } from '@/components/brand/Tile';
+import { accents, colors, fonts, radius } from '@/theme/colors';
+import { AccentIcon, Pilar, Tile } from '@/components/brand/Tile';
+import { Tap } from '@/components/ui/Motion';
+import { brl, dataCurta } from '@/lib/format';
+import type { Bloqueado, Creditos, Parq } from '@/types';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
 import { confirmar } from '@/components/ui/Dialogo';
@@ -60,6 +63,8 @@ export default function PerfilAluno() {
       </Tile>
       {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}
 
+      <SaudeECreditos />
+
       <SectionTitle>Contato de emergência</SectionTitle>
       <Card>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginBottom: 14, lineHeight: 20 }}>Se você acionar o SOS, esta pessoa recebe um SMS com sua localização.</Text>
@@ -73,5 +78,62 @@ export default function PerfilAluno() {
       <SectionTitle>Conta</SectionTitle>
       <Button title="Sair" variant="danger" icon="log-out" onPress={async () => { if (await confirmar({ titulo: 'Sair da conta?', texto: 'Você precisará entrar de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair', perigo: true })) { await signOut(); router.replace('/(auth)/login'); } }} />
     </Screen>
+  );
+}
+
+/** PAR-Q, créditos e pessoas bloqueadas. */
+function SaudeECreditos() {
+  const [parq, setParq] = useState<Parq | null>(null);
+  const [cred, setCred] = useState<Creditos | null>(null);
+  const [bloq, setBloq] = useState<Bloqueado[]>([]);
+  const carregar = useCallback(() => {
+    api.parq().then(setParq).catch(() => undefined);
+    api.creditos().then(setCred).catch(() => undefined);
+    api.bloqueios().then(setBloq).catch(() => undefined);
+  }, []);
+  useFocusEffect(carregar);
+
+  const proximo = cred?.itens.filter((i) => i.saldo > 0).sort((a, b) => a.expira_em.localeCompare(b.expira_em))[0];
+  const parqTxt = !parq ? '…' : !parq.respondido ? 'Obrigatório antes do primeiro treino' : parq.valido ? `Válido até ${parq.valido_ate ? dataCurta(parq.valido_ate) : '—'}` : 'Precisa de atualização';
+  return (
+    <>
+      <SectionTitle>Saúde e créditos</SectionTitle>
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+        <Tap onPress={() => router.push('/(aluno)/parq')} scaleTo={0.99} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }} accessibilityRole="button" accessibilityLabel="Questionário de saúde">
+          <AccentIcon name="activity" cor={parq?.valido ? 'verde' : 'branco'} size={38} />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Questionário de saúde (PAR-Q)</Text>
+            <Text style={{ color: parq && !parq.valido ? colors.error : colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{parqTxt}</Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.textMuted} />
+        </Tap>
+        <View style={{ height: 1, backgroundColor: colors.border }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
+          <AccentIcon name="tag" cor="verde" size={38} />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>
+              {cred && cred.saldo > 0 ? `Usado sozinho no próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${dataCurta(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {bloq.length > 0 && (<>
+        <SectionTitle>Bloqueados</SectionTitle>
+        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+          {bloq.map((b, i) => (
+            <View key={b.usuario_id} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
+              <Avatar uri={b.avatar_url} nome={b.nome} size={36} />
+              <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, flex: 1, marginLeft: 12 }} numberOfLines={1}>{b.nome}</Text>
+              <Button title="Desbloquear" small variant="ghost" onPress={async () => {
+                if (!(await confirmar({ titulo: `Desbloquear ${b.nome.split(' ')[0]}?`, texto: 'Vocês voltam a se ver no app e podem agendar juntos.', icone: 'shield', confirmar: 'Desbloquear' }))) return;
+                await api.desbloquear(b.usuario_id).catch(() => undefined); carregar();
+              }} />
+            </View>
+          ))}
+        </View>
+      </>)}
+    </>
   );
 }

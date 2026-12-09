@@ -1,31 +1,41 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { CardSkeleton, Reveal } from '@/components/ui/Motion';
-import { Avatar, Empty, InlineAlert } from '@/components/ui/Common';
+import { Avatar, Empty, InlineAlert, Sheet } from '@/components/ui/Common';
+import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import { Tile } from '@/components/brand/Tile';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { TreinoStepper, textoDaEtapa } from '@/components/agendamento/TreinoStepper';
 import { api } from '@/lib/api';
 import { brl, quando } from '@/lib/format';
+import { normalizarConvite } from '@/lib/rules';
 import { accents, alpha, colors, fonts, radius, type Accent } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
-const ATIVOS = ['pendente_pagamento', 'confirmado', 'em_andamento'];
+const ATIVOS = ['pendente_pagamento', 'aguardando_grupo', 'confirmado', 'em_andamento'];
+
+/** Treino feito que ainda espera a minha confirmação (o pagamento está guardado). */
+const aConfirmar = (a: Agendamento) =>
+  (a.status === 'concluido' || a.status === 'nao_compareceu') && !a.confirmado && !a.liberado && a.meu_valor > 0 && a.contestacao !== 'aberta';
 
 function Destaque({ a }: { a: Agendamento }) {
-  const cfg: Record<string, { cor: Accent; kicker: string; cta: string; icon: 'shield' | 'qr' | 'navigation'; ir: () => void }> = {
+  const detalhe = () => router.push(`/(aluno)/agendamento/${a.id}`);
+  const cfg: Record<string, { cor: Accent; kicker: string; cta: string; icon: IconName; ir: () => void }> = {
     em_andamento: { cor: 'verde', kicker: 'ACONTECENDO AGORA', cta: 'Abrir central do treino', icon: 'shield', ir: () => router.push(`/treino/${a.id}`) },
-    pendente_pagamento: { cor: 'branco', kicker: 'FALTA PAGAR', cta: 'Pagar com Pix', icon: 'qr', ir: () => router.push(`/(aluno)/pagamento/${a.id}`) },
-    confirmado: { cor: 'branco', kicker: 'PRÓXIMO TREINO', cta: 'Detalhes e check-in', icon: 'navigation', ir: () => router.push(`/(aluno)/agendamento/${a.id}`) },
+    pendente_pagamento: { cor: 'branco', kicker: 'FALTA PAGAR', cta: 'Pagar com Pix', icon: 'qr', ir: () => router.push(a.papel === 'organizador' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`) },
+    aguardando_grupo: { cor: 'branco', kicker: 'TURMA SE FORMANDO', cta: a.papel === 'organizador' ? 'Ver turma e convite' : 'Ver turma', icon: 'users', ir: detalhe },
+    confirmado: { cor: 'verde', kicker: 'PRÓXIMO TREINO', cta: 'Detalhes e código de início', icon: 'lock', ir: detalhe },
+    concluido: { cor: 'verde', kicker: 'CONFIRME O TREINO', cta: a.avaliado ? 'Confirmar treino' : 'Confirmar e avaliar', icon: 'check', ir: detalhe },
+    nao_compareceu: { cor: 'branco', kicker: 'FALTA REGISTRADA', cta: 'Ver detalhes', icon: 'alert-circle', ir: detalhe },
   };
-  const c = cfg[a.status];
+  const c = cfg[a.status] ?? cfg.confirmado;
   const cor = accents[c.cor];
   return (
-    <Tile cor={c.cor} onPress={() => router.push(`/(aluno)/agendamento/${a.id}`)} accessibilityLabel={`${c.kicker}: treino com ${a.personal_nome}`} style={{ padding: 18 }}>
+    <Tile cor={c.cor} onPress={detalhe} accessibilityLabel={`${c.kicker}: treino com ${a.personal_nome}`} style={{ padding: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={[styles.kicker, { color: cor }]}>{c.kicker}</Text>
         <Text style={[styles.quando, { color: cor }]}>{quando(a.inicio)}</Text>
@@ -35,14 +45,14 @@ function Destaque({ a }: { a: Agendamento }) {
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.nome} numberOfLines={1}>{a.personal_nome}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-            <Icon name="map-pin" size={12} color={colors.textSecondary} />
+            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={12} color={colors.textSecondary} />
             <Text style={styles.meta} numberOfLines={1}>{a.local_nome}</Text>
           </View>
         </View>
-        <Text style={styles.valor}>{brl(a.valor)}</Text>
+        <Text style={styles.valor}>{brl(a.meu_valor || a.valor_por_pessoa || a.valor)}</Text>
       </View>
       <View style={styles.passos}><TreinoStepper a={a} /></View>
-      <Text style={styles.etapa}>{textoDaEtapa(a, true)}</Text>
+      <Text style={styles.etapa}>{textoDaEtapa(a)}</Text>
       <Button title={c.cta} icon={c.icon} color={cor} onPress={c.ir} style={{ marginTop: 14 }} />
     </Tile>
   );
@@ -55,21 +65,34 @@ export default function MeusTreinos() {
   const [refreshing, setRefreshing] = useState(false);
   const [erro, setErro] = useState('');
 
+  const [convite, setConvite] = useState(false);
+  const [codigo, setCodigo] = useState('');
+
   const carregar = useCallback(async () => {
     try { setErro(''); setLista(await api.listMeusAgendamentos()); }
     catch (e: any) { setErro(e.message); }
     finally { setLoading(false); }
   }, []);
   useFocusEffect(useCallback(() => { carregar(); }, [carregar]));
+  useEffect(() => api.subscribeMeusTreinos(() => { carregar(); }), [carregar]);
 
   const prox = useMemo(() => lista.filter((a) => ATIVOS.includes(a.status)), [lista]);
   const hist = useMemo(() => lista.filter((a) => !ATIVOS.includes(a.status)).reverse(), [lista]);
   const destaque = useMemo(
-    () => prox.find((a) => a.status === 'em_andamento') ?? prox.find((a) => a.status === 'pendente_pagamento') ?? prox[0],
-    [prox],
+    () => prox.find((a) => a.status === 'em_andamento')
+      ?? prox.find((a) => a.status === 'pendente_pagamento' && a.papel === 'organizador')
+      ?? hist.find(aConfirmar)
+      ?? prox[0],
+    [prox, hist],
   );
-  const resto = aba === 'proximos' ? prox.filter((a) => a.id !== destaque?.id) : hist;
-  const avaliar = hist.filter((a) => a.status === 'concluido' && !a.avaliado).length;
+  const resto = aba === 'proximos' ? prox.filter((a) => a.id !== destaque?.id) : hist.filter((a) => a.id !== destaque?.id);
+  const avaliar = hist.filter((a) => aConfirmar(a) || (a.status === 'concluido' && !a.avaliado)).length;
+  const abrirConvite = () => {
+    const c = normalizarConvite(codigo);
+    if (c.length < 6) return;
+    setConvite(false); setCodigo('');
+    router.push(`/convite/${c}`);
+  };
 
   const Aba = ({ id, label, n, cor }: { id: 'proximos' | 'historico'; label: string; n: number; cor: string }) => {
     const on = aba === id;
@@ -83,8 +106,16 @@ export default function MeusTreinos() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
-      <Text style={styles.h}>Treinos</Text>
-      <Text style={styles.sub}>Acompanhe cada sessão do pagamento ao fim do treino.</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.h}>Treinos</Text>
+          <Text style={styles.sub}>Do Pix ao fim do treino, tudo aqui.</Text>
+        </View>
+        <Pressable onPress={() => setConvite(true)} style={styles.conviteBtn} accessibilityRole="button" accessibilityLabel="Tenho um código de convite">
+          <Icon name="users" size={15} color={accents.verde} />
+          <Text style={styles.conviteBtnT}>Convite</Text>
+        </Pressable>
+      </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
 
       {loading ? <CardSkeleton n={2} /> : (
@@ -107,10 +138,11 @@ export default function MeusTreinos() {
             ) : <Empty icon="trophy" title="Seu histórico começa no primeiro treino" text="Treinos concluídos e cancelados ficam guardados aqui." />
           ) : resto.map((a, i) => (
             <Reveal key={a.id} i={i + 1}>
-              <AgendamentoCard a={a} onPress={() => router.push(a.status === 'pendente_pagamento' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)}>
+              <AgendamentoCard a={a} onPress={() => router.push(a.status === 'pendente_pagamento' && a.papel === 'organizador' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)}>
                 {aba === 'historico' && (
                   <View style={styles.acoes}>
-                    {a.status === 'concluido' && !a.avaliado && <Button title="Avaliar" icon="star" small color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ flex: 1 }} />}
+                    {aConfirmar(a) ? <Button title="Confirmar" icon="check" small onPress={() => router.push(`/(aluno)/agendamento/${a.id}`)} style={{ flex: 1 }} />
+                      : a.status === 'concluido' && !a.avaliado ? <Button title="Avaliar" icon="star" small color={accents.branco} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} style={{ flex: 1 }} /> : null}
                     <Button title="Treinar de novo" icon="repeat" small variant="secondary" onPress={() => router.push(`/(aluno)/personal/${a.personal_id}`)} style={{ flex: 1 }} />
                   </View>
                 )}
@@ -119,6 +151,15 @@ export default function MeusTreinos() {
           ))}
         </>
       )}
+
+      <Sheet visible={convite} onClose={() => setConvite(false)} title="Entrar com convite">
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
+          <AccentIcon name="users" cor="verde" size={40} />
+          <Text style={[styles.sub, { flex: 1, marginTop: 0, marginBottom: 0 }]}>Recebeu um código de alguém da turma? Digite aqui para ver o treino e pagar só a sua parte.</Text>
+        </View>
+        <Input label="Código do convite" icon="tag" value={codigo} onChangeText={(t) => setCodigo(t.toUpperCase().slice(0, 9))} autoCapitalize="characters" autoCorrect={false} placeholder="K7M2-Q9PX" onSubmitEditing={abrirConvite} returnKeyType="go" />
+        <Button title="Ver convite" icon="arrow-right" onPress={abrirConvite} disabled={normalizarConvite(codigo).length < 6} />
+      </Sheet>
     </Screen>
   );
 }
@@ -140,4 +181,6 @@ const styles = StyleSheet.create({
   abaNT: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: 11 },
   nada: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginVertical: 18 },
   acoes: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  conviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: alpha(accents.verde, 0.4), backgroundColor: alpha(accents.verde, 0.08), marginTop: 4 },
+  conviteBtnT: { color: accents.verde, fontFamily: fonts.semi, fontSize: 13 },
 });
