@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
-import { Chip, InlineAlert, Sheet } from '@/components/ui/Common';
+import { Chip, coresDaChave, InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon } from '@/components/ui/Icon';
@@ -36,9 +36,9 @@ export function ReportSheet({ visible, onClose, onSubmit, nome }: {
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Bloquear {nome ? nome.split(' ')[0] : 'esta pessoa'}</Text>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>Vocês deixam de se ver no app e não podem mais agendar juntos.</Text>
         </View>
-        <View pointerEvents="none"><Switch value={bloquear} trackColor={{ true: colors.error, false: colors.borderStrong }} thumbColor="#fff" /></View>
+        <View pointerEvents="none"><Switch value={bloquear} {...coresDaChave(colors.error)} /></View>
       </Pressable>
-      <Button title={bloquear ? 'Denunciar e bloquear' : 'Enviar denúncia'} variant="danger" onPress={enviar} loading={busy} />
+      <Button title={bloquear ? 'Denunciar e bloquear' : 'Enviar denúncia'} variant="destructive" icon="flag" onPress={enviar} loading={busy} />
     </Sheet>
   );
 }

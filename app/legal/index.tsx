@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Motion';
-import { alpha, colors, fonts, radius } from '@/theme/colors';
+import { colors, fonts, radius, selecao, tipo, vidro } from '@/theme/colors';
+import { BotaoVoltar } from '@/components/ui/Common';
 import { VERSAO_DOCS, docsDoPublico, type Publico } from '@/lib/legal';
 import { useAuth } from '@/store/authStore';
 
@@ -22,16 +23,14 @@ export default function CentralLegal() {
 
   return (
     <Screen>
-      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityLabel="Voltar" style={{ marginBottom: 20 }}>
-        <Icon name="arrow-left" size={24} />
-      </Pressable>
-      <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, letterSpacing: -0.9 }}>Termos e políticas</Text>
+      <BotaoVoltar onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginBottom: 20 }} />
+      <Text style={{ color: colors.textPrimary, ...tipo.h1 }}>Termos e políticas</Text>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8 }}>
         Versão de {VERSAO_DOCS.split('-').reverse().join('/')}.
       </Text>
       {user?.contratoAceitoEm && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: alpha(colors.primary, 0.24), borderTopColor: alpha(colors.primary, 0.42), backgroundColor: alpha(colors.primary, 0.07) }}>
-          <Icon name="check-circle" size={18} color={colors.mint} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo }}>
+          <Icon name="check-circle" size={18} color={selecao.texto} />
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginLeft: 10, flex: 1 }}>
             Você aceitou o {user.role === 'aluno' ? 'Contrato de Uso do Aluno' : 'Contrato de Parceria do Personal'} em {dataBR(user.contratoAceitoEm)}.
           </Text>
@@ -44,11 +43,12 @@ export default function CentralLegal() {
         return (
           <View key={pub} style={{ marginTop: 30 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Icon name={g.icon} size={18} color={meu || pub === 'todos' ? colors.mint : colors.textMuted} />
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, marginLeft: 10, letterSpacing: -0.4 }}>{g.titulo}</Text>
+              <Icon name={g.icon} size={18} color={meu ? colors.mint : colors.textSecondary} />
+              <Text style={{ color: colors.textPrimary, ...tipo.h3, fontSize: 18, marginLeft: 10 }}>{g.titulo}</Text>
               {meu && <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 12, marginLeft: 10 }}>seu perfil</Text>}
             </View>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 4, marginBottom: 8 }}>{g.sub}</Text>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 4, marginBottom: 12 }}>{g.sub}</Text>
+            <View style={{ ...vidro, borderRadius: radius.lg, paddingHorizontal: 16, overflow: 'hidden' }}>
             {docsDoPublico(pub).map((d, di) => (
               <Reveal key={d.id} i={i++ + gi}>
                 <Pressable
@@ -64,6 +64,7 @@ export default function CentralLegal() {
                 </Pressable>
               </Reveal>
             ))}
+            </View>
           </View>
         );
       })}

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
-import { Icon, type IconName } from '@/components/ui/Icon';
+
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } from '@/components/ui/Common';
+import { BotaoVoltar, InlineAlert, PasswordStrengthMeter, StepIndicator, TagInput, Title } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarCREF, validarEmail, validarTelefoneBR } from '@/lib/rules';
@@ -53,7 +53,7 @@ export default function CadastroPersonal() {
 
   return (
     <Screen>
-      <Pressable onPress={() => (passo ? setPasso(passo - 1) : router.back())} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <BotaoVoltar onPress={() => (passo ? setPasso(passo - 1) : router.back())} style={{ marginBottom: 16 }} />
       <StepIndicator total={3} atual={passo} labels={['Seus dados', 'Perfil profissional', 'Segurança']} />
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
 

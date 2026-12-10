@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
-import { Icon, type IconName } from '@/components/ui/Icon';
+
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Common';
+import { BotaoVoltar, InlineAlert, PasswordStrengthMeter, Title } from '@/components/ui/Common';
 import { colors, fonts } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, senhaForte, validarEmail, validarTelefoneBR } from '@/lib/rules';
@@ -55,7 +55,7 @@ export default function CadastroAluno() {
 
   return (
     <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 16 }}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
+      <BotaoVoltar onPress={() => router.back()} style={{ marginBottom: 16 }} />
       <Title sub="Leva menos de um minuto. Depois é só escolher seu personal.">Criar conta de aluno</Title>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Input label="Nome completo" icon="user" value={f.nome} onChangeText={up('nome')} autoCapitalize="words" />

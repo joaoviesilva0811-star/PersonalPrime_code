@@ -6,15 +6,15 @@ import { Brilho } from '@/components/brand/LogoAnimada';
 import { colors, glass } from '@/theme/colors';
 
 /**
- * Fundo da marca: preto com verde profundo no alto, uma luz esmeralda no canto e um reflexo
- * verde-água mais abaixo. Discreto, só para dar profundidade ao vidro.
+ * Fundo da marca: preto com um grafite levemente mais claro no alto e uma única luz esmeralda,
+ * baixa, no canto. Só dá profundidade ao vidro; o verde fica para o que importa.
  */
 export function GlowBackdrop() {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      <LinearGradient colors={['#07170F', colors.background]} locations={[0, 0.5]} style={StyleSheet.absoluteFill} />
-      <View style={styles.brilho}><Brilho tamanho={640} forca={0.15} /></View>
-      <View style={styles.brilho2}><Brilho tamanho={560} cor={colors.aqua} forca={0.06} /></View>
+      <LinearGradient colors={['#0C110F', colors.background]} locations={[0, 0.42]} style={StyleSheet.absoluteFill} />
+      <View style={styles.brilho}><Brilho tamanho={620} forca={0.085} /></View>
+      <View style={styles.brilho2}><Brilho tamanho={520} cor={colors.aqua} forca={0.025} /></View>
     </View>
   );
 }
@@ -59,7 +59,13 @@ export function Screen({ children, scroll = true, padded = true, style, refreshC
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
-          {footer ? <SafeAreaView edges={edges.includes('bottom') ? [] : ['bottom']} style={styles.rodape}>{footer}</SafeAreaView> : null}
+          {footer ? (
+            <SafeAreaView edges={edges.includes('bottom') ? [] : ['bottom']} style={styles.rodape}>
+              {/* o conteúdo some suavemente sob o rodapé, em vez de bater numa linha */}
+              <LinearGradient pointerEvents="none" colors={['rgba(15,19,18,0)', 'rgba(15,19,18,0.92)']} style={styles.rodapeFade} />
+              {footer}
+            </SafeAreaView>
+          ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -72,4 +78,5 @@ const styles = StyleSheet.create({
   brilho: { position: 'absolute', top: -330, right: -260 },
   brilho2: { position: 'absolute', top: '46%', left: -330 },
   rodape: { backgroundColor: colors.surfaceSolid, borderTopWidth: 1, borderTopColor: glass.highlight },
+  rodapeFade: { position: 'absolute', left: 0, right: 0, top: -25, height: 24 },
 });

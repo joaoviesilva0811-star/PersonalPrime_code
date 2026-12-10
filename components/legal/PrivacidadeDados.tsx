@@ -40,7 +40,7 @@ export function PrivacidadeDados() {
       <Card style={{ marginBottom: 14 }}>
         <Button title="Termos e políticas" variant="secondary" small icon="file-text" style={{ marginBottom: 8 }} onPress={() => router.push('/legal')} />
         {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
-        <Button title="Exportar meus dados" icon="download" small onPress={exportar} loading={busy} style={{ marginBottom: 8 }} />
+        <Button title="Exportar meus dados" variant="secondary" icon="download" small onPress={exportar} loading={busy} style={{ marginBottom: 8 }} />
         {!del ? (
           <Button title="Excluir minha conta" variant="danger" icon="trash-2" small onPress={() => setDel(true)} />
         ) : (
@@ -49,7 +49,7 @@ export function PrivacidadeDados() {
               Seus dados pessoais serão anonimizados e você perderá o acesso. Registros financeiros são mantidos anonimizados por exigência legal. Digite EXCLUIR para confirmar.
             </Text>
             <Input label="Confirmação" value={conf} onChangeText={setConf} autoCapitalize="characters" />
-            <Button title="Excluir definitivamente" variant="danger" small disabled={conf.trim().toUpperCase() !== 'EXCLUIR'} loading={busy}
+            <Button title="Excluir definitivamente" variant="destructive" small disabled={conf.trim().toUpperCase() !== 'EXCLUIR'} loading={busy}
               onPress={async () => { if (await confirmar({ titulo: 'Excluir sua conta?', texto: 'Seus dados pessoais serão apagados ou anonimizados. Esta ação não pode ser desfeita.', icone: 'trash-2', confirmar: 'Excluir conta', perigo: true })) excluir(); }} />
           </>
         )}

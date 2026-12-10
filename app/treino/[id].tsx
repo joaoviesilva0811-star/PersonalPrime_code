@@ -1,17 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from '@/lib/maps';
 import * as Location from 'expo-location';
 import * as SMS from 'expo-sms';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { Card, Empty, InlineAlert, Sheet } from '@/components/ui/Common';
+import { BotaoVoltar, Carregando, Chave, Empty, InlineAlert, Sheet, TopoTela } from '@/components/ui/Common';
+import { Glass } from '@/components/ui/Glass';
+import { Tap } from '@/components/ui/Motion';
 import { Button } from '@/components/ui/Button';
 import { SosButton } from '@/components/seguranca/SosButton';
 import { ReportSheet } from '@/components/seguranca/ReportSheet';
 import { darkMapStyle } from '@/components/mapa/darkMapStyle';
-import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
+import { accents, colors, fonts, glass, kicker, radius, selecao, tipo } from '@/theme/colors';
 import { api, publicarPosicao } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
 import { hhmm } from '@/lib/format';
@@ -89,44 +91,50 @@ export default function Treino() {
     } catch (e: any) { setAviso({ k: 'error', t: e.message }); }
   };
 
-  if (!a) return <Screen><ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} /></Screen>;
-  if (a.status !== 'em_andamento') return <Screen><Empty icon="shield-off" title="Treino não está em andamento" text="A central de segurança fica ativa quando o treino começa, com o código digitado no local." /><Button title="Voltar" onPress={() => router.back()} /></Screen>;
+  if (!a) return <Screen><TopoTela titulo="Central de segurança" /><Carregando texto="Abrindo a central do treino…" /></Screen>;
+  if (a.status !== 'em_andamento') return <Screen><Empty icon="shield-off" title="Treino não está em andamento" text="A central de segurança fica ativa quando o treino começa, com o código digitado no local."><Button title="Voltar" variant="secondary" onPress={() => router.back()} /></Empty></Screen>;
 
   const ponto = { latitude: a.ponto_latitude, longitude: a.ponto_longitude };
   return (
     <Screen scroll>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.7, marginLeft: 14, flex: 1 }}>Central de segurança</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: alpha(colors.primary, 0.1), borderWidth: 1, borderColor: alpha(colors.primary, 0.26), paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 }} /><Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.2 }}>AO VIVO</Text>
+      <View style={st.topo}>
+        <BotaoVoltar onPress={() => router.back()} />
+        <Text style={st.titulo} numberOfLines={1}>Central de segurança</Text>
+        <View style={st.aoVivo}>
+          <View style={st.aoVivoPonto} /><Text style={st.aoVivoT}>AO VIVO</Text>
         </View>
       </View>
 
       {aviso && <InlineAlert kind={aviso.k}>{aviso.t}</InlineAlert>}
 
-      <View style={{ height: 240, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, marginBottom: 20 }}>
+      <View style={st.mapa}>
         <MapView ref={mapRef} style={StyleSheet.absoluteFill} customMapStyle={darkMapStyle} initialRegion={{ ...ponto, latitudeDelta: 0.006, longitudeDelta: 0.006 }} showsUserLocation={false}>
-          <Marker coordinate={ponto} title="Ponto combinado" pinColor="#ffffff" />
-          {eu && <Marker coordinate={eu} title="Você" pinColor={colors.primary} />}
-          {outro && <Marker coordinate={outro} title={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} pinColor={colors.info} />}
+          <Marker coordinate={ponto} title="Ponto combinado" tracksViewChanges={false} anchor={{ x: 0.5, y: 0.5 }}>
+            <View style={st.marcaPonto}><View style={st.marcaPontoMiolo} /></View>
+          </Marker>
+          {eu && <Marker coordinate={eu} title="Você" tracksViewChanges={false} anchor={{ x: 0.5, y: 0.5 }}><View style={[st.marcaPessoa, { backgroundColor: colors.primary }]} /></Marker>}
+          {outro && <Marker coordinate={outro} title={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} tracksViewChanges={false} anchor={{ x: 0.5, y: 0.5 }}><View style={[st.marcaPessoa, { backgroundColor: accents.prata }]} /></Marker>}
         </MapView>
-        <View style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', gap: 10, backgroundColor: 'rgba(10,17,14,0.9)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, padding: 8, borderRadius: radius.md }}>
-          <Text style={{ color: colors.mint, fontFamily: fonts.medium, fontSize: 11 }}>● Você</Text>
-          <Text style={{ color: colors.info, fontFamily: fonts.medium, fontSize: 11 }}>● {user.role === 'aluno' ? 'Personal' : 'Aluno'}</Text>
+        <View style={st.legenda}>
+          <Legenda cor={colors.primary} t="Você" />
+          <Legenda cor={accents.prata} t={user.role === 'aluno' ? 'Personal' : 'Aluno'} />
+          <Legenda cor="#F2F5F3" t="Ponto" anel />
         </View>
       </View>
 
       <View style={{ alignItems: 'center', marginBottom: 20 }}><SosButton onTrigger={aoAcionarSos} /></View>
 
       <View style={{ gap: 10 }}>
-        <Card onPress={alternarVerde} style={{ flexDirection: 'row', alignItems: 'center', borderColor: verde ? alpha(colors.primary, 0.5) : glass.border, borderTopColor: verde ? alpha(colors.primary, 0.7) : glass.highlight }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: verde ? colors.primary : alpha(colors.primary, 0.1), borderWidth: 1, borderColor: verde ? 'rgba(255,255,255,0.2)' : alpha(colors.primary, 0.24), alignItems: 'center', justifyContent: 'center', marginRight: 14 }}><Icon name="radio" size={22} color={verde ? colors.onPrimary : colors.mint} /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 }}>Sinal Verde {verde ? 'ativo' : ''}</Text>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>
-          </View>
-        </Card>
+        <Tap onPress={alternarVerde} scaleTo={0.985} accessibilityRole="switch" accessibilityState={{ checked: verde }} accessibilityLabel="Sinal Verde">
+          <Glass style={[st.verde, verde && st.verdeOn]}>
+            <View style={[st.verdeIc, verde && st.verdeIcOn]}><Icon name="radio" size={21} color={verde ? colors.onPrimary : colors.textPrimary} /></View>
+            <View style={{ flex: 1, marginRight: 12 }}>
+              <Text style={st.verdeT}>Sinal Verde {verde ? 'ativo' : ''}</Text>
+              <Text style={st.verdeS}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>
+            </View>
+            <Chave on={verde} />
+          </Glass>
+        </Tap>
         <Button title="Abrir chat da sessão" icon="message-circle" variant="secondary" onPress={() => router.push(`/chat/${a.id}`)} />
         <Button title="Fazer denúncia" icon="flag" variant="ghost" onPress={() => setReport(true)} />
       </View>
@@ -134,7 +142,7 @@ export default function Treino() {
       <ReportSheet visible={report} onClose={() => setReport(false)} nome={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} onSubmit={async (m, d, bloquear) => { await api.denunciar({ agendamentoId: a.id, motivo: m, descricao: d, bloquear }); setReport(false); setAviso({ k: 'success', t: bloquear ? 'Denúncia enviada e bloqueio feito. Nossa equipe vai analisar com prioridade.' : 'Denúncia enviada. Nossa equipe vai analisar com prioridade.' }); }} />
 
       <Sheet visible={sosSheet} onClose={() => setSosSheet(false)} title="SOS acionado">
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginBottom: 16 }}>
+        <Text style={[tipo.corpoP, { color: colors.textSecondary, lineHeight: 21, marginBottom: 16 }]}>
           {user.telefone_emergencia ? `Avisamos ${user.nome_emergencia || 'seu contato de emergência'} com sua localização.` : 'Você não tem contato de emergência cadastrado.'} Se estiver em perigo, ligue agora:
         </Text>
         <Button title="Ligar 190 — Polícia" icon="phone" variant="danger" onPress={() => Linking.openURL('tel:190')} style={{ marginBottom: 10 }} />
@@ -144,3 +152,34 @@ export default function Treino() {
     </Screen>
   );
 }
+
+function Legenda({ cor, t, anel }: { cor: string; t: string; anel?: boolean }) {
+  return (
+    <View style={st.legItem}>
+      <View style={[st.legPonto, { backgroundColor: cor }, anel && { borderWidth: 2, borderColor: '#0B0F0D' }]} />
+      <Text style={st.legT}>{t}</Text>
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  topo: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, minHeight: 42 },
+  titulo: { flex: 1, color: colors.textPrimary, ...tipo.h3, marginHorizontal: 12 },
+  aoVivo: { flexDirection: 'row', alignItems: 'center', backgroundColor: selecao.fundo, borderWidth: 1, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, paddingHorizontal: 10, height: 28, borderRadius: radius.pill },
+  aoVivoPonto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary, marginRight: 6 },
+  aoVivoT: { ...kicker, color: selecao.texto, letterSpacing: 1.2 },
+  mapa: { height: 240, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, marginBottom: 20, backgroundColor: '#0B0F0D' },
+  marcaPonto: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#F2F5F3', borderWidth: 3, borderColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center' },
+  marcaPontoMiolo: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0B0F0D' },
+  marcaPessoa: { width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: '#F2F5F3' },
+  legenda: { position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', gap: 12, backgroundColor: 'rgba(15,19,18,0.92)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.sm },
+  legItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legPonto: { width: 9, height: 9, borderRadius: 5 },
+  legT: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 12 },
+  verde: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: radius.lg },
+  verdeOn: { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
+  verdeIc: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginRight: 14, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  verdeIcOn: { backgroundColor: colors.primary, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.36)' },
+  verdeT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
+  verdeS: { color: colors.textSecondary, ...tipo.legenda, marginTop: 2 },
+});

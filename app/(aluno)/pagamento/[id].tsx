@@ -7,14 +7,14 @@ import * as Haptics from 'expo-haptics';
 import QRCode from 'react-native-qrcode-svg';
 import { Screen } from '@/components/ui/Screen';
 import { Confetti } from '@/components/ui/Confetti';
-import { Pop, PulseDot, Reveal, Tap } from '@/components/ui/Motion';
-import { Avatar, InlineAlert } from '@/components/ui/Common';
+import { Pop, PulseDot, Reveal, Skeleton, Tap } from '@/components/ui/Motion';
+import { Avatar, InlineAlert, TopoTela } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Sheen } from '@/components/ui/Glass';
-import { accents, alpha, colors, fonts, glass, gradients, radius, vidro } from '@/theme/colors';
+import { CartaoDestaque, Sheen } from '@/components/ui/Glass';
+import { accents, alpha, colors, fonts, glass, gradients, kicker, poco, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, restante } from '@/lib/format';
@@ -71,7 +71,7 @@ export default function Pagamento() {
     return (
       <Screen>
         <Topo />
-        {erro ? <InlineAlert>{erro}</InlineAlert> : <ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} />}
+        {erro ? <InlineAlert>{erro}</InlineAlert> : <PixCarregando />}
       </Screen>
     );
   }
@@ -115,9 +115,9 @@ export default function Pagamento() {
       {!!erro && <View style={{ marginTop: 14 }}><InlineAlert>{erro}</InlineAlert></View>}
 
       <Reveal i={0}>
-        <Tile cor="verde" style={{ marginTop: 18, padding: 18 }}>
+        <CartaoDestaque style={{ marginTop: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={st.over}>VALOR NO PIX</Text>
+            <Text style={st.over}>Valor no Pix</Text>
             {cob?.expiraEm && seg > 0 ? (
               <View style={[st.tempo, { backgroundColor: alpha(corTempo, 0.12), borderColor: alpha(corTempo, 0.3) }]}>
                 <Icon name="stopwatch" size={13} color={corTempo} />
@@ -142,15 +142,15 @@ export default function Pagamento() {
             )}
           </View>
 
-          <Text style={[st.over, { marginTop: 16 }]}>PIX COPIA E COLA</Text>
+          <Text style={[st.over, { marginTop: 16 }]}>Pix copia e cola</Text>
           <View style={st.copia}>
             <Text numberOfLines={1} style={st.copiaT} selectable>{cob?.codigoPix ?? 'gerando…'}</Text>
-            <Tap onPress={copiar} disabled={!cob?.codigoPix} style={[st.copiar, copiado && { backgroundColor: accents.verde }]} accessibilityRole="button" accessibilityLabel="Copiar código Pix">
-              <Icon name={copiado ? 'check' : 'copy'} size={15} color={copiado ? colors.onPrimary : colors.mint} />
-              <Text style={[st.copiarT, copiado && { color: colors.onPrimary }]}>{copiado ? 'Copiado' : 'Copiar'}</Text>
+            <Tap onPress={copiar} disabled={!cob?.codigoPix} scaleTo={0.94} style={[st.copiar, copiado && st.copiado]} accessibilityRole="button" accessibilityLabel="Copiar código Pix">
+              <Icon name={copiado ? 'check' : 'copy'} size={15} color={copiado ? selecao.texto : colors.textPrimary} />
+              <Text style={[st.copiarT, copiado && { color: selecao.texto }]}>{copiado ? 'Copiado' : 'Copiar'}</Text>
             </Tap>
           </View>
-        </Tile>
+        </CartaoDestaque>
       </Reveal>
 
       <Reveal i={1}>
@@ -170,7 +170,7 @@ export default function Pagamento() {
 
       <Reveal i={2}>
         <View style={st.aviso}>
-          <Icon name="shield" size={18} color={accents.verde} style={{ marginTop: 1 }} />
+          <Icon name="shield" size={18} color={colors.mint} style={{ marginTop: 1 }} />
           <Text style={st.avisoT}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>Pague só por esta tela. </Text>
             O recebedor é o Personal Prime, que guarda o valor até o treino acontecer. Nunca faça Pix direto para o personal nem por pedido no chat.
@@ -187,11 +187,21 @@ export default function Pagamento() {
 }
 
 function Topo() {
+  return <TopoTela titulo="Pagamento" />;
+}
+
+/** Esqueleto do cartão do Pix enquanto a cobrança é gerada. */
+function PixCarregando() {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
-      <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={st.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
-        <Icon name="arrow-left" size={20} color={colors.textPrimary} />
-      </Tap>
+    <View accessibilityRole="progressbar" accessibilityLabel="Gerando o Pix">
+      <Skeleton height={28} width="62%" radiusPx={8} />
+      <Skeleton height={14} width="44%" radiusPx={6} style={{ marginTop: 10 }} />
+      <View style={[st.resumo, { marginTop: 18, padding: 18 }]}>
+        <Skeleton height={11} width="30%" radiusPx={5} />
+        <Skeleton height={36} width="52%" radiusPx={8} style={{ marginTop: 12 }} />
+        <Skeleton height={224} width={224} radiusPx={radius.lg} style={{ alignSelf: 'center', marginTop: 18 }} />
+        <Skeleton height={46} radiusPx={radius.md} style={{ marginTop: 18 }} />
+      </View>
     </View>
   );
 }
@@ -233,7 +243,7 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
       {grupo && a.papel === 'organizador' && codigo && (
         <Reveal i={1}>
           <Tile cor="branco" style={{ marginTop: 26, padding: 18 }}>
-            <Text style={st.over}>CÓDIGO DO CONVITE</Text>
+            <Text style={st.over}>Código do convite</Text>
             <Text style={st.codigo} selectable>{codigoLegivel(codigo)}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
               <Button small variant="secondary" color={accents.branco} icon={copiado ? 'check' : 'copy'} title={copiado ? 'Copiado' : 'Copiar'} style={{ flex: 1 }}
@@ -264,7 +274,7 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
           )}
           <View style={st.resumoDiv} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Icon name={grupo ? 'rotate-ccw' : 'lock'} size={16} color={accents.verde} />
+            <Icon name={grupo ? 'rotate-ccw' : 'lock'} size={16} color={colors.mint} />
             <Text style={[st.detalhe, { flex: 1, marginTop: 0, lineHeight: 19 }]}>
               {grupo
                 ? a.papel === 'organizador'
@@ -285,34 +295,34 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
 }
 
 const st = StyleSheet.create({
-  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 },
+  titulo: { color: colors.textPrimary, ...tipo.h1 },
   resumo: { marginTop: 22, padding: 16, borderRadius: radius.lg, ...vidro },
   resumoN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
   resumoDiv: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
-  vaga: { flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)' },
-  vagaOk: { backgroundColor: accents.verde },
+  vaga: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.09)' },
+  vagaOk: { backgroundColor: colors.primary },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
+  over: { ...kicker, color: colors.textSecondary },
   tempo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
   tempoT: { fontFamily: fonts.semi, fontSize: 13, fontVariant: ['tabular-nums'] },
-  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.4, marginTop: 6 },
+  valor: { color: colors.textPrimary, ...tipo.numero, fontSize: 40, lineHeight: 48, letterSpacing: -1.4, marginTop: 6 },
   detalhe: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 2 },
   qrCaixa: { alignSelf: 'center', marginTop: 18, padding: 14, borderRadius: radius.lg, backgroundColor: '#FFFFFF' },
-  copia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 6, paddingLeft: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.3)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderBottomColor: 'rgba(255,255,255,0.12)' },
+  copia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 6, paddingLeft: 12, borderRadius: radius.md, ...poco },
   copiaT: { flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
-  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: radius.sm, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  copiado: { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
   copiarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12 },
   passos: { marginTop: 18, gap: 10 },
   passo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  passoN: { width: 24, height: 24, borderRadius: 8, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
-  passoNT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 12 },
+  passoN: { width: 24, height: 24, borderRadius: 12, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
+  passoNT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
   passoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 },
   esperando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 20 },
   esperandoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
-  aviso: { flexDirection: 'row', gap: 10, marginTop: 20, padding: 14, borderRadius: radius.md, backgroundColor: alpha(accents.verde, 0.06), borderWidth: 1, borderColor: alpha(accents.verde, 0.22) },
+  aviso: { flexDirection: 'row', gap: 10, marginTop: 20, padding: 14, borderRadius: radius.md, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   avisoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 19, flex: 1 },
   check: { width: 104, height: 104, borderRadius: 34, backgroundColor: accents.verde, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.5)', transform: [{ rotate: '-6deg' }] },
   preenche: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  codigo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 34, letterSpacing: 3, marginTop: 6 },
+  codigo: { color: colors.textPrimary, ...tipo.numero, fontSize: 34, lineHeight: 42, letterSpacing: 3, marginTop: 6 },
 });

@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { api } from '@/lib/api';
 import { diaRelativo, hhmm, quando } from '@/lib/format';
 import { janelaCodigo, mesmoDia } from '@/lib/rules';
-import { accents, alpha, colors, fonts, glass, gradients, radius, vidro } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, kicker, radius, vidro } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
 interface Estado {
@@ -107,7 +107,7 @@ export function TreinoAtivo() {
       </View>
       {e.barra != null && (
         <View style={styles.trilho}>
-          <LinearGradient colors={e.vivo ? gradients.primary : [alpha(accents.branco, 0.9), alpha(colors.mint, 0.9)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.barra, { width: `${Math.round(e.barra * 100)}%` }]} />
+          <LinearGradient colors={e.vivo ? gradients.primary : ['rgba(242,245,243,0.55)', 'rgba(242,245,243,0.8)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.barra, { width: `${Math.round(e.barra * 100)}%` }]} />
         </View>
       )}
     </Tap>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center' },
   textos: { flex: 1, marginLeft: 13, marginRight: 10 },
   vivo: { position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.surfaceSolid, alignItems: 'center', justifyContent: 'center' },
-  kicker: { fontFamily: fonts.semi, fontSize: 10.5, letterSpacing: 1.4 },
+  kicker: { ...kicker },
   titulo: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, marginTop: 3, letterSpacing: -0.2 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2 },
   acao: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },

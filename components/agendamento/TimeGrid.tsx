@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Skeleton, Tap } from '@/components/ui/Motion';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { colors, fonts, glass, gradients, radius } from '@/theme/colors';
+import { colors, fonts, glass, radius, selecao } from '@/theme/colors';
 
 type Slot = { hora: number; inicio: Date; livre: boolean };
 
@@ -23,7 +24,7 @@ export function TimeGrid({ slots, selecionado, onSelect }: { slots: Slot[]; sele
         return (
           <View key={p.nome}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-              <Icon name={p.icon} size={15} color={livres ? colors.mint : colors.textMuted} />
+              <Icon name={p.icon} size={15} color={livres ? colors.textSecondary : colors.textMuted} />
               <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginLeft: 8 }}>{p.nome}</Text>
               <Text style={{ color: livres ? colors.textSecondary : colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginLeft: 8 }}>
                 {livres ? `${livres} ${livres === 1 ? 'livre' : 'livres'}` : 'sem horários'}
@@ -33,18 +34,39 @@ export function TimeGrid({ slots, selecionado, onSelect }: { slots: Slot[]; sele
               {doPeriodo.map((s) => {
                 const sel = selecionado?.getTime() === s.inicio.getTime();
                 return (
-                  <Pressable key={s.hora} disabled={!s.livre} onPress={() => onSelect(s.inicio)} accessibilityRole="button"
+                  <Tap key={s.hora} disabled={!s.livre} onPress={() => { Haptics.selectionAsync().catch(() => {}); onSelect(s.inicio); }} scaleTo={0.94} accessibilityRole="button"
                     accessibilityLabel={`${s.hora} horas${s.livre ? '' : ', indisponível'}`} accessibilityState={{ selected: sel, disabled: !s.livre }}
-                    style={{ width: '23%', paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', overflow: 'hidden', backgroundColor: sel ? colors.primary : s.livre ? glass.fill : 'transparent', borderWidth: 1, borderColor: sel ? 'rgba(255,255,255,0.2)' : s.livre ? glass.border : 'rgba(255,255,255,0.07)', borderTopColor: sel ? 'rgba(255,255,255,0.42)' : s.livre ? glass.highlight : 'rgba(255,255,255,0.07)', borderStyle: s.livre ? 'solid' : 'dashed' }}>
-                    {sel && <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
-                    <Text style={{ color: sel ? colors.onPrimary : s.livre ? colors.textPrimary : colors.textMuted, fontFamily: fonts.semi, fontSize: 14, letterSpacing: -0.2, textDecorationLine: s.livre ? 'none' : 'line-through' }}>{String(s.hora).padStart(2, '0')}:00</Text>
-                  </Pressable>
+                    style={{
+                      width: '23%', paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', borderWidth: 1,
+                      backgroundColor: sel ? selecao.fundo : s.livre ? glass.fill : 'transparent',
+                      borderColor: sel ? selecao.borda : s.livre ? glass.border : 'rgba(255,255,255,0.07)',
+                      borderTopColor: sel ? selecao.bordaTopo : s.livre ? glass.highlight : 'rgba(255,255,255,0.07)',
+                      borderStyle: s.livre ? 'solid' : 'dashed',
+                    }}>
+                    <Text style={{ color: sel ? selecao.texto : s.livre ? colors.textPrimary : colors.textDisabled, fontFamily: fonts.semi, fontSize: 14, letterSpacing: -0.2, textDecorationLine: s.livre ? 'none' : 'line-through', fontVariant: ['tabular-nums'] }}>{String(s.hora).padStart(2, '0')}:00</Text>
+                  </Tap>
                 );
               })}
             </View>
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** Esqueleto da grade enquanto os horários do dia carregam. */
+export function TimeGridCarregando() {
+  return (
+    <View style={{ gap: 18 }} accessibilityRole="progressbar" accessibilityLabel="Carregando horários">
+      {[4, 3].map((n, k) => (
+        <View key={k}>
+          <Skeleton height={14} width="34%" radiusPx={6} style={{ marginBottom: 12 }} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {Array.from({ length: n }, (_, i) => <Skeleton key={i} height={45} width="23%" radiusPx={radius.md} />)}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }

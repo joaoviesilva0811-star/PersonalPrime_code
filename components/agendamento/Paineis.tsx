@@ -13,7 +13,7 @@ import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { confirmar } from '@/components/ui/Dialogo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Sheen } from '@/components/ui/Glass';
-import { accents, alpha, colors, fonts, glass, gradients, radius, sobreSolido, vidro, type Accent } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, kicker, poco, radius, selecao, tipo, vidro, type Accent } from '@/theme/colors';
 import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, quando, restante } from '@/lib/format';
@@ -41,6 +41,13 @@ function Cabeca({ icon, titulo, cor = 'verde', direita }: { icon: IconName; titu
       <View style={{ flex: 1 }} />
       {direita}
     </View>
+  );
+}
+
+/** Selo de status positivo: esmeralda tingido com texto menta. */
+function SeloOk({ icon, texto }: { icon: IconName; texto: string }) {
+  return (
+    <View style={[s.selo, s.seloOk]}><Icon name={icon} size={11} color={selecao.texto} strokeWidth={icon === 'check' ? 3 : 2} /><Text style={[s.seloT, { color: selecao.texto }]}>{texto}</Text></View>
   );
 }
 
@@ -93,7 +100,7 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
       <Cabeca icon="users" titulo={`TURMA · ${a.vagas_pagas} DE ${a.participantes} PAGOS`} cor="branco" direita={a.grupo_ate ? <Relogio seg={seg} prefixo="fecha em" /> : null} />
 
       <View style={s.barra}>
-        {Array.from({ length: a.participantes }, (_, i) => <View key={i} style={[s.barraP, i < a.vagas_pagas && { backgroundColor: accents.verde }]} />)}
+        {Array.from({ length: a.participantes }, (_, i) => <View key={i} style={[s.barraP, i < a.vagas_pagas && s.barraOk]} />)}
       </View>
 
       <View style={{ gap: 8, marginTop: 14 }}>
@@ -110,9 +117,9 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
                 <Text style={s.vagaS}>{brl(v.valor)}</Text>
               </View>
               {paga ? (
-                <View style={[s.selo, { backgroundColor: alpha(accents.verde, 0.14) }]}><Icon name="check" size={12} color={accents.verde} strokeWidth={3} /><Text style={[s.seloT, { color: accents.verde }]}>Pago</Text></View>
+                <SeloOk icon="check" texto="Pago" />
               ) : v.status === 'reservada' ? (
-                <View style={[s.selo, { backgroundColor: alpha(accents.branco, 0.08) }]}><PulseDot size={6} color={accents.branco} /><Text style={[s.seloT, { color: accents.branco }]}>Pagando</Text></View>
+                <View style={[s.selo, { backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: colors.border }]}><PulseDot size={6} color={accents.branco} /><Text style={[s.seloT, { color: colors.textPrimary }]}>Pagando</Text></View>
               ) : (
                 <View style={[s.selo, { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border }]}><Text style={[s.seloT, { color: colors.textSecondary }]}>Aberta</Text></View>
               )}
@@ -128,7 +135,7 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
             <Text style={s.conviteC} selectable>{codigoLegivel(codigo)}</Text>
           </View>
           <Tap onPress={copiar} style={s.icBtn} accessibilityRole="button" accessibilityLabel="Copiar código do convite">
-            <Icon name={copiado ? 'check' : 'copy'} size={18} color={copiado ? accents.verde : colors.textPrimary} />
+            <Icon name={copiado ? 'check' : 'copy'} size={18} color={copiado ? selecao.texto : colors.textPrimary} />
           </Tap>
           <Tap onPress={compartilhar} style={[s.icBtn, s.icBtnCheio]} accessibilityRole="button" accessibilityLabel="Enviar convite">
             <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.preenche}>
@@ -217,7 +224,7 @@ export function CodigoAluno({ a, onAtualizar }: { a: Agendamento; onAtualizar: (
       {!!erro && <View style={{ marginTop: 12 }}><InlineAlert>{erro}</InlineAlert></View>}
       {!codigo && janela === 'aberta' && (
         <>
-          <Button title="Estou no local · ver código" icon="navigation" loading={busy} onPress={() => mostrar(false)} style={{ marginTop: 14 }} color={accents.verde} />
+          <Button title="Estou no local · ver código" icon="navigation" loading={busy} onPress={() => mostrar(false)} style={{ marginTop: 14 }} />
           {!hasBackend && <Button small variant="ghost" icon="zap" title="Prévia: simular que estou no local" onPress={() => mostrar(true)} style={{ marginTop: 4 }} />}
         </>
       )}
@@ -275,7 +282,7 @@ export function CodigoPersonal({ a, d, onAtualizar }: { a: Agendamento; d: Detal
 
   return (
     <Tile cor="verde" style={{ marginBottom: 14 }}>
-      <Cabeca icon="lock" titulo="INICIAR TREINO" direita={a.checkin_personal_em ? <View style={[s.selo, { backgroundColor: alpha(accents.verde, 0.14) }]}><Icon name="map-pin" size={11} color={accents.verde} /><Text style={[s.seloT, { color: accents.verde }]}>No local {hhmm(a.checkin_personal_em)}</Text></View> : null} />
+      <Cabeca icon="lock" titulo="INICIAR TREINO" direita={a.checkin_personal_em ? <SeloOk icon="map-pin" texto={`No local ${hhmm(a.checkin_personal_em)}`} /> : null} />
       {janela === 'cedo' ? (
         <Text style={s.corpo}>A partir das {hhmm(abre)}, no local, você marca a chegada e digita o código que o aluno mostra no app dele.</Text>
       ) : janela === 'encerrada' ? (
@@ -283,7 +290,7 @@ export function CodigoPersonal({ a, d, onAtualizar }: { a: Agendamento; d: Detal
       ) : (
         <>
           <Text style={s.corpo}>Peça ao aluno o código de 4 números que aparece no app dele e digite aqui.</Text>
-          <View style={s.entrada}>
+          <View style={[s.entrada, codigo.length === 4 && !bloqueado && s.entradaOk]}>
             <TextInput
               value={codigo}
               onChangeText={(t) => { setCodigo(t.replace(/\D/g, '').slice(0, 4)); setErro(''); }}
@@ -293,7 +300,7 @@ export function CodigoPersonal({ a, d, onAtualizar }: { a: Agendamento; d: Detal
             />
           </View>
           {bloqueado ? (
-            <View style={[s.linhaInfo, { marginTop: 10 }]}><Icon name="lock" size={13} color={colors.error} /><Text style={[s.linhaInfoT, { color: colors.error }]}>Bloqueado por {restante(segBloqueio)} depois de {CODIGO_TENTATIVAS} tentativas erradas.</Text></View>
+            <View style={[s.linhaInfo, { marginTop: 10 }]}><Icon name="lock" size={13} color={colors.error} /><Text style={[s.linhaInfoT, { color: '#FFB3B5' }]}>Bloqueado por {restante(segBloqueio)} depois de {CODIGO_TENTATIVAS} tentativas erradas.</Text></View>
           ) : restantes < CODIGO_TENTATIVAS ? (
             <View style={[s.linhaInfo, { marginTop: 10 }]}><Icon name="alert-circle" size={13} color={colors.textSecondary} /><Text style={s.linhaInfoT}>{restantes === 1 ? 'Resta 1 tentativa' : `Restam ${restantes} tentativas`} antes de um bloqueio de 10 min.</Text></View>
           ) : null}
@@ -364,7 +371,7 @@ export function ConfirmarTreino({ a, d, onContestar, onAtualizar }: { a: Agendam
       {c && <CartaoContestacao c={c} onOutroMotivo={c.status === 'rejeitada_auto' && pendente ? onContestar : undefined} />}
       {pendente && (
         <Tile cor="verde" style={{ marginBottom: 14 }}>
-          <Cabeca icon="check-circle" titulo="DEU TUDO CERTO?" direita={alvo && seg > 0 ? <Relogio seg={seg} cor={accents.verde} /> : null} />
+          <Cabeca icon="check-circle" titulo="DEU TUDO CERTO?" direita={alvo && seg > 0 ? <Relogio seg={seg} cor={colors.mint} /> : null} />
           <Text style={s.titulo}>Confirme o treino</Text>
           <Text style={s.corpo}>
             Ao confirmar, {nomeP} recebe na hora. Se você não fizer nada, liberamos {alvo ? quando(alvo) : 'no prazo'}, a menos que você conte que algo deu errado.
@@ -419,12 +426,12 @@ export function RepassePersonal({ a, d }: { a: Agendamento; d: DetalheAgendament
   const seg = useCountdown(lib?.liberar_em ?? null);
   const bruto = lib?.valor ?? 0;
   const liquido = a.repasse;
-  const status = lib?.liberado ? { t: 'Liberado na sua carteira', cor: accents.verde, icon: 'check-circle' as IconName }
+  const status = lib?.liberado ? { t: 'Liberado na sua carteira', cor: colors.mint, icon: 'check-circle' as IconName }
     : lib?.congelado || d.contestacoes_abertas > 0 ? { t: 'Em análise: o aluno contou um problema', cor: accents.branco, icon: 'clock' as IconName }
     : { t: lib?.liberar_em ? `Liberação ${quando(lib.liberar_em)}, ou antes se o aluno confirmar` : 'Liberado quando o aluno confirmar', cor: colors.textSecondary, icon: 'clock' as IconName };
   return (
     <Tile cor="verde" style={{ marginBottom: 14 }}>
-      <Cabeca icon="wallet" titulo="SEU REPASSE" direita={!lib?.liberado && lib?.liberar_em && seg > 0 && !lib.congelado ? <Relogio seg={seg} cor={accents.verde} /> : null} />
+      <Cabeca icon="wallet" titulo="SEU REPASSE" direita={!lib?.liberado && lib?.liberar_em && seg > 0 && !lib.congelado ? <Relogio seg={seg} cor={colors.mint} /> : null} />
       <CountUp value={liquido} format={(n) => brl(n)} style={s.grande} />
       {bruto > 0 && <Text style={s.vagaS}>85% de {brl(bruto)} · taxa da plataforma de {brl(Math.round((bruto - liquido) * 100) / 100)}</Text>}
       <View style={[s.linhaInfo, { marginTop: 12 }]}>
@@ -450,7 +457,7 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
         return (
           <View key={r.id} style={s.cartao}>
             <Sheen radius={radius.lg - 1} />
-            <Cabeca icon="rotate-ccw" titulo="DEVOLUÇÃO" direita={passo === 3 ? <View style={[s.selo, { backgroundColor: alpha(accents.verde, 0.14) }]}><Icon name="check" size={11} color={accents.verde} strokeWidth={3} /><Text style={[s.seloT, { color: accents.verde }]}>Concluída</Text></View> : null} />
+            <Cabeca icon="rotate-ccw" titulo="DEVOLUÇÃO" direita={passo === 3 ? <SeloOk icon="check" texto="Concluída" /> : null} />
             <Text style={s.grande}>{brl(r.valor)}</Text>
             <Text style={s.vagaS}>{pix > 0 ? `${brl(pix)} no mesmo Pix do pagamento` : ''}{pix > 0 && r.valor_credito > 0 ? ' · ' : ''}{r.valor_credito > 0 ? `${brl(r.valor_credito)} em crédito` : ''}</Text>
             {passo === -1 ? (
@@ -461,10 +468,10 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
                   const feito = i < passo;
                   return (
                     <React.Fragment key={e}>
-                      {i > 0 && <View style={[s.trilhaL, feito && { backgroundColor: accents.verde }]} />}
+                      {i > 0 && <View style={[s.trilhaL, feito && s.trilhaLOk]} />}
                       <View style={{ alignItems: 'center', width: 84 }}>
-                        <View style={[s.trilhaN, feito && { backgroundColor: accents.verde, borderColor: accents.verde }]}>
-                          {feito ? <Icon name="check" size={11} color={sobreSolido.forte} strokeWidth={3} /> : i === passo ? <PulseDot size={6} color={accents.branco} /> : null}
+                        <View style={[s.trilhaN, feito && s.trilhaNOk, i === passo && s.trilhaNAgora]}>
+                          {feito ? <Icon name="check" size={11} color={selecao.texto} strokeWidth={3} /> : i === passo ? <PulseDot size={6} color={accents.branco} /> : null}
                         </View>
                         <Text style={[s.trilhaT, feito && { color: colors.textPrimary }]} numberOfLines={1}>{e}</Text>
                       </View>
@@ -540,46 +547,49 @@ export function ParqTurma({ d }: { d: DetalheAgendamento }) {
   );
 }
 
-/** Poço: área rebaixada dentro de um cartão de vidro (o brilho fica na borda de baixo). */
-const poco = { backgroundColor: 'rgba(0,0,0,0.3)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderBottomColor: 'rgba(255,255,255,0.12)' } as const;
-
 const s = StyleSheet.create({
   cab: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  over: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.6 },
+  over: { ...kicker, color: colors.textSecondary, flexShrink: 1 },
+  titulo: { color: colors.textPrimary, ...tipo.h2, fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
   corpo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 4 },
-  grande: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1 },
+  grande: { color: colors.textPrimary, ...tipo.numero, fontSize: 32, letterSpacing: -1.1 },
   relogio: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
   relogioT: { fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: 4 },
-  barraP: { flex: 1, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)' },
+  barraP: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.09)' },
+  barraOk: { backgroundColor: colors.primary },
   vaga: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
-  vagaVazia: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
+  vagaVazia: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   vagaN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   vagaS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.pill },
-  seloT: { fontFamily: fonts.semi, fontSize: 11 },
+  seloOk: { backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(69,201,135,0.3)' },
+  seloT: { fontFamily: fonts.semi, fontSize: 11.5 },
   convite: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 12, borderRadius: radius.md, ...poco },
-  conviteR: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 10, letterSpacing: 1 },
-  conviteC: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: 2, marginTop: 2 },
-  icBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
+  conviteR: { ...kicker, color: colors.textSecondary },
+  conviteC: { color: colors.textPrimary, ...tipo.numero, fontSize: 22, letterSpacing: 2, marginTop: 2 },
+  icBtn: { width: 42, height: 42, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
   icBtnCheio: { borderColor: 'rgba(255,255,255,0.16)', borderTopColor: 'rgba(255,255,255,0.38)', overflow: 'hidden' },
   preenche: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   nota: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 10 },
   digitos: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 6 },
-  digito: { width: 58, height: 70, borderRadius: 18, ...poco, alignItems: 'center', justifyContent: 'center' },
-  digitoOn: { borderColor: alpha(accents.verde, 0.5), borderBottomColor: alpha(accents.verde, 0.7), backgroundColor: alpha(accents.verde, 0.1) },
-  digitoT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 34 },
+  digito: { width: 58, height: 70, borderRadius: radius.md, ...poco, alignItems: 'center', justifyContent: 'center' },
+  digitoOn: { borderColor: selecao.borda, borderBottomColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
+  digitoT: { color: colors.textPrimary, ...tipo.numero, fontSize: 34 },
   linhaInfo: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   linhaInfoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, flex: 1 },
-  entrada: { marginTop: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: alpha(accents.verde, 0.4), backgroundColor: 'rgba(0,0,0,0.3)' },
-  entradaT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 36, letterSpacing: 18, textAlign: 'center', paddingVertical: 12 },
+  entrada: { marginTop: 14, borderRadius: radius.md, ...poco, borderColor: 'rgba(255,255,255,0.1)', borderBottomColor: 'rgba(255,255,255,0.16)' },
+  entradaOk: { borderColor: selecao.borda, borderBottomColor: selecao.bordaTopo },
+  entradaT: { color: colors.textPrimary, ...tipo.numero, fontSize: 36, letterSpacing: 18, textAlign: 'center', paddingVertical: 12 },
   previa: { marginTop: 12, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   previaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginBottom: 2 },
   cartao: { padding: 16, borderRadius: radius.lg, ...vidro },
   trilha: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 14 },
-  trilhaL: { flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 9 },
-  trilhaN: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
-  trilhaT: { color: colors.textMuted, fontFamily: fonts.medium, fontSize: 10.5, marginTop: 6 },
+  trilhaL: { flex: 1, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.09)', marginTop: 9 },
+  trilhaLOk: { backgroundColor: alpha(colors.primary, 0.55) },
+  trilhaN: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  trilhaNOk: { borderWidth: 1, borderColor: selecao.borda, backgroundColor: selecao.fundo },
+  trilhaNAgora: { borderColor: 'rgba(255,255,255,0.5)', backgroundColor: colors.surfaceSolid },
+  trilhaT: { color: colors.textMuted, fontFamily: fonts.medium, fontSize: 11, marginTop: 6 },
   ponto: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
 });

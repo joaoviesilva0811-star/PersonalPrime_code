@@ -5,7 +5,7 @@ import { Avatar, StatusBadge, STATUS_INFO } from '@/components/ui/Common';
 import { Tap } from '@/components/ui/Motion';
 import { TreinoStepper, etapaDoTreino } from './TreinoStepper';
 import { Sheen } from '@/components/ui/Glass';
-import { alpha, colors, fonts, radius, vidro } from '@/theme/colors';
+import { accents, alpha, colors, fonts, radius, vidro } from '@/theme/colors';
 import { brl, hhmm, nomeMes } from '@/lib/format';
 import type { Agendamento } from '@/types';
 
@@ -23,9 +23,9 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
     <Tap onPress={onPress} scaleTo={0.98} style={styles.card} accessibilityRole="button" accessibilityLabel={`Treino com ${outro}, ${STATUS_INFO[a.status].label}`}>
       <Sheen radius={radius.lg - 1} />
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={[styles.data, { backgroundColor: alpha(cor, 0.08), borderColor: alpha(cor, 0.24), borderTopColor: alpha(cor, 0.42) }]}>
-          <Text style={[styles.dia, { color: cor }]}>{d.getDate()}</Text>
-          <Text style={[styles.mes, { color: cor }]}>{nomeMes(d)}</Text>
+        <View style={[styles.data, cor === accents.perigo && { backgroundColor: alpha(cor, 0.07), borderColor: alpha(cor, 0.22) }]}>
+          <Text style={[styles.dia, cor === accents.perigo && { color: '#FF9FA2' }]}>{d.getDate()}</Text>
+          <Text style={[styles.mes, { color: cor === accents.verde ? colors.mint : cor === accents.agua ? '#8EDDD2' : cor === accents.perigo ? '#FF9FA2' : colors.textSecondary }]}>{nomeMes(d)}</Text>
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -65,16 +65,16 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
 
 const styles = StyleSheet.create({
   card: { ...vidro, borderRadius: radius.lg, padding: 14, marginBottom: 12 },
-  data: { width: 52, height: 58, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  dia: { fontFamily: fonts.display, fontSize: 21, lineHeight: 25, letterSpacing: -0.5 },
-  mes: { fontFamily: fonts.semi, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: 1.2 },
+  data: { width: 52, height: 58, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.24)', borderColor: 'rgba(255,255,255,0.07)', borderBottomColor: 'rgba(255,255,255,0.12)' },
+  dia: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, lineHeight: 25, letterSpacing: -0.5 },
+  mes: { fontFamily: fonts.semi, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.1 },
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, marginLeft: 8, flexShrink: 1, letterSpacing: -0.2 },
-  meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 5 },
-  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 15, letterSpacing: -0.4 },
-  valorS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 10, marginTop: 2 },
+  meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 5 },
+  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 15, letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
+  valorS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 2 },
   grupo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 12 },
   vaga: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.1)' },
-  vagaOk: { backgroundColor: colors.primary },
-  grupoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginLeft: 6 },
+  vagaOk: { backgroundColor: alpha(colors.primary, 0.75) },
+  grupoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginLeft: 6 },
   pe: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
 });

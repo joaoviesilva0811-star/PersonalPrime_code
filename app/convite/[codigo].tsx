@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Empty, InlineAlert, StarRating } from '@/components/ui/Common';
+import { Avatar, Empty, InlineAlert, StarRating, Carregando, TopoTela } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { colors, fonts, radius, vidro } from '@/theme/colors';
+import { colors, fonts, kicker, radius, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { api, codigoLegivel } from '@/lib/api';
 import { brl, diaRelativo, hhmm, LOCAL_TIPO, quando } from '@/lib/format';
@@ -46,7 +46,7 @@ export default function ConviteTela() {
       <Screen>
         <Topo onVoltar={sair} />
         <View style={{ alignItems: 'center', marginTop: 30 }}>
-          <Pop><AccentIcon name="users" cor="verde" size={80} solid /></Pop>
+          <Pop><AccentIcon name="users" cor="verde" size={80} /></Pop>
           <Text style={[s.titulo, { textAlign: 'center', marginTop: 22 }]}>Você foi convidado para treinar</Text>
           <Text style={[s.sub, { textAlign: 'center' }]}>Entre ou crie sua conta de aluno para ver o treino e pagar a sua parte. O convite {codigoLegivel(codigo)} fica guardado.</Text>
         </View>
@@ -67,7 +67,7 @@ export default function ConviteTela() {
     );
   }
 
-  if (carregando) return <Screen><Topo onVoltar={sair} /><ActivityIndicator color={colors.primary} style={{ marginTop: 60 }} /></Screen>;
+  if (carregando) return <Screen><Topo onVoltar={sair} /><Carregando texto="Abrindo o convite…" /></Screen>;
 
   if (!c) {
     return (
@@ -172,13 +172,7 @@ export default function ConviteTela() {
 }
 
 function Topo({ onVoltar }: { onVoltar: () => void }) {
-  return (
-    <View style={{ flexDirection: 'row', marginBottom: 18 }}>
-      <Tap onPress={onVoltar} style={s.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
-        <Icon name="arrow-left" size={20} color={colors.textPrimary} />
-      </Tap>
-    </View>
-  );
+  return <TopoTela titulo="Convite" onVoltar={onVoltar} />;
 }
 
 function Linha({ icon, t }: { icon: IconName; t: string }) {
@@ -203,19 +197,18 @@ function Garantia({ icon, t, s: sub }: { icon: IconName; t: string; s: string })
 }
 
 const s = StyleSheet.create({
-  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
-  over: { color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9, marginTop: 6 },
+  over: { ...kicker, color: colors.textSecondary },
+  titulo: { color: colors.textPrimary, ...tipo.h1, marginTop: 6 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, marginTop: 8, maxWidth: 340 },
   rot: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.3, marginVertical: 2 },
-  quando: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -1, marginTop: 18, marginBottom: 4 },
+  quando: { color: colors.textPrimary, ...tipo.numero, fontSize: 28, lineHeight: 34, letterSpacing: -1, marginTop: 18, marginBottom: 4 },
   linhaT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, flex: 1 },
   preco: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 14, padding: 16, borderRadius: radius.lg, ...vidro },
-  precoV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 2 },
+  precoV: { color: colors.textPrimary, ...tipo.numero, fontSize: 30, lineHeight: 36, letterSpacing: -1, marginTop: 2 },
   precoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, textAlign: 'right', lineHeight: 18 },
   passo: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.lg, ...vidro },
   passoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
-  passoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
+  passoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2, lineHeight: 18 },
   rodape: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 },
 });

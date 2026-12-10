@@ -9,7 +9,7 @@ import { Checkbox, InlineAlert } from '@/components/ui/Common';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { Marca } from '@/components/brand/Marca';
 import { Tile } from '@/components/brand/Tile';
-import { alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { colors, fonts, glass, kicker, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { useAuth } from '@/store/authStore';
 import { CONTROLADOR, VERSAO_DOCS, contratoDe, docsDoAceite, getDoc, novidadesDocs } from '@/lib/legal';
@@ -73,7 +73,7 @@ export default function Contrato() {
               <View style={{ gap: 10, marginTop: 14 }}>
                 {novidadesDocs(role).map((t) => (
                   <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-                    <View style={s.novIc}><Icon name="check" size={12} color={colors.onPrimary} strokeWidth={3} /></View>
+                    <View style={s.novIc}><Icon name="check" size={12} color={selecao.texto} strokeWidth={3} /></View>
                     <Text style={s.novItem}>{t}</Text>
                   </View>
                 ))}
@@ -95,7 +95,7 @@ export default function Contrato() {
             {anexos.map((d, i) => (
               <Pressable key={d.id} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: d.id } })} accessibilityRole="link"
                 style={({ pressed }) => [s.anexo, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }, pressed && { opacity: 0.6 }]}>
-                <Icon name="file-text" size={18} color={colors.mint} />
+                <View style={s.anexoIc}><Icon name="file-text" size={16} color={colors.textPrimary} /></View>
                 <View style={{ flex: 1, marginHorizontal: 12 }}>
                   <Text style={s.anexoT}>{d.titulo}</Text>
                   <Text style={s.anexoR} numberOfLines={2}>{d.resumo}</Text>
@@ -118,7 +118,7 @@ export default function Contrato() {
             </Pressable>
           )}
           <Button title="Aceitar e continuar" icon="check" onPress={aceitar} disabled={!leu || !ok} loading={busy} />
-          <Pressable onPress={recusar} style={{ alignSelf: 'center', paddingVertical: 12, marginTop: 4 }} accessibilityRole="button">
+          <Pressable onPress={recusar} style={({ pressed }) => [{ alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 12, marginTop: 4 }, pressed && { opacity: 0.6 }]} accessibilityRole="button">
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 }}>Não aceito, sair</Text>
           </Pressable>
         </View>
@@ -129,9 +129,9 @@ export default function Contrato() {
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },
-  mark: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, borderColor: alpha(colors.primary, 0.28), borderTopColor: alpha(colors.primary, 0.5), backgroundColor: alpha(colors.primary, 0.06), alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 44, height: 44, borderRadius: radius.sm, ...vidro, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
   kicker: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.7, marginTop: 2 },
+  titulo: { color: colors.textPrimary, ...tipo.h2, marginTop: 2 },
   track: { height: 2, backgroundColor: 'rgba(255,255,255,0.08)' },
   fill: { height: 2, backgroundColor: colors.primary },
   resumo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
@@ -140,13 +140,14 @@ const s = StyleSheet.create({
   anexos: { borderRadius: radius.lg, ...vidro, overflow: 'hidden' },
   anexo: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 14 },
   anexoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
+  anexoIc: { width: 34, height: 34, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   anexoR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 2 },
   footer: { paddingHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: glass.highlight, backgroundColor: colors.surfaceSolid },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 12, paddingVertical: 6 },
   hintT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginLeft: 6 },
-  novOver: { color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  novT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.9, marginTop: 4 },
-  novIc: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  novOver: { ...kicker, color: colors.mint },
+  novT: { color: colors.textPrimary, ...tipo.h1, fontSize: 24, lineHeight: 30, marginTop: 4 },
+  novIc: { width: 20, height: 20, borderRadius: 10, backgroundColor: selecao.fundo, borderWidth: 1, borderColor: selecao.borda, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   novItem: { flex: 1, color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
   novNota: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 14 },
 });

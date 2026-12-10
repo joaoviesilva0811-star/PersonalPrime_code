@@ -1,11 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { create } from 'zustand';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Sheen } from '@/components/ui/Glass';
-import { alpha, colors, fonts, glass, radius } from '@/theme/colors';
+import { Sheen, Veu } from '@/components/ui/Glass';
+import { alpha, colors, fonts, glass, radius, sombra, tipo } from '@/theme/colors';
 
 interface Pedido {
   titulo: string;
@@ -46,18 +46,17 @@ export function DialogoHost() {
   const icone = pedido.icone ?? (pedido.perigo ? 'alert-triangle' : 'check-circle');
   return (
     <Modal visible transparent animationType="none" onRequestClose={() => fechar(false)} statusBarTranslucent>
-      <Animated.View entering={FadeIn.duration(160)} style={styles.fundo}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => pedido.cancelar && fechar(false)} accessibilityLabel="Fechar" />
-        <Animated.View entering={ZoomIn.springify().damping(18).stiffness(260)} style={styles.caixa} accessibilityViewIsModal accessibilityRole="alert">
-          <Sheen radius={radius.xl - 1} />
-          <View style={[styles.icone, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.3), borderTopColor: alpha(cor, 0.5) }]}>
-            <Sheen radius={18} tint={cor} />
-            <Icon name={icone} size={26} color={cor} />
+      <Animated.View entering={FadeIn.duration(180)} style={styles.fundo}>
+        <Veu onPress={pedido.cancelar ? () => fechar(false) : undefined} />
+        <Animated.View entering={ZoomIn.springify().damping(20).stiffness(260)} style={[styles.caixa, Platform.OS !== 'android' && sombra.flutuante]} accessibilityViewIsModal accessibilityRole="alert">
+          <Sheen radius={radius.xl - 1} forca={0.8} />
+          <View style={[styles.icone, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.26), borderTopColor: alpha(cor, 0.42) }]}>
+            <Icon name={icone} size={26} color={pedido.perigo ? cor : colors.mint} />
           </View>
           <Text style={styles.titulo}>{pedido.titulo}</Text>
           {pedido.texto ? <Text style={styles.texto}>{pedido.texto}</Text> : null}
-          <View style={{ gap: 10, marginTop: 22, alignSelf: 'stretch' }}>
-            <Button title={pedido.confirmar} onPress={() => fechar(true)} color={pedido.perigo ? colors.error : undefined} />
+          <View style={{ gap: 8, marginTop: 24, alignSelf: 'stretch' }}>
+            <Button title={pedido.confirmar} onPress={() => fechar(true)} variant={pedido.perigo ? 'destructive' : 'primary'} />
             {pedido.cancelar ? <Button title={pedido.cancelar} variant="ghost" onPress={() => fechar(false)} /> : null}
           </View>
         </Animated.View>
@@ -67,9 +66,9 @@ export function DialogoHost() {
 }
 
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: 'rgba(0,3,2,0.74)', alignItems: 'center', justifyContent: 'center', padding: 28 },
-  caixa: { width: '100%', maxWidth: 360, backgroundColor: colors.surfaceSolid, borderRadius: radius.xl, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, padding: 24, alignItems: 'center' },
-  icone: { width: 60, height: 60, borderRadius: 19, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.5, textAlign: 'center' },
+  fundo: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
+  caixa: { width: '100%', maxWidth: 360, backgroundColor: colors.surfaceSolid, borderRadius: radius.xl, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.16)', padding: 24, paddingBottom: 16, alignItems: 'center' },
+  icone: { width: 56, height: 56, borderRadius: radius.lg - 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  titulo: { color: colors.textPrimary, ...tipo.h2, textAlign: 'center' },
   texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8 },
 });

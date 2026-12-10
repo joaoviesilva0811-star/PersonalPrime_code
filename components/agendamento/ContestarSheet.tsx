@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { accents, alpha, colors, fonts, glass, radius } from '@/theme/colors';
+import { Tap } from '@/components/ui/Motion';
+import { colors, fonts, glass, radius, selecao, tipo } from '@/theme/colors';
 import type { MotivoContestacao } from '@/types';
 
 export const MOTIVOS_CONTESTACAO: { id: MotivoContestacao; titulo: string; texto: string; icon: IconName }[] = [
@@ -39,16 +41,16 @@ export function ContestarSheet({ visible, onClose, onEnviar, semNaoAconteceu = f
         {opcoes.map((m) => {
           const on = motivo === m.id;
           return (
-            <Pressable key={m.id} onPress={() => setMotivo(m.id)} style={[styles.op, on && styles.opOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-              <View style={[styles.opIcon, on && { backgroundColor: alpha(accents.verde, 0.16), borderColor: alpha(accents.verde, 0.4) }]}>
-                <Icon name={m.icon} size={16} color={on ? colors.mint : colors.textSecondary} />
+            <Tap key={m.id} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); setMotivo(m.id); }} scaleTo={0.98} style={[styles.op, on && styles.opOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+              <View style={[styles.opIcon, on && styles.opIconOn]}>
+                <Icon name={m.icon} size={16} color={on ? selecao.texto : colors.textSecondary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.opT}>{m.titulo}</Text>
                 <Text style={styles.opS}>{m.texto}</Text>
               </View>
               <View style={[styles.radio, on && styles.radioOn]}>{on && <View style={styles.radioDot} />}</View>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -60,14 +62,15 @@ export function ContestarSheet({ visible, onClose, onEnviar, semNaoAconteceu = f
 }
 
 const styles = StyleSheet.create({
-  intro: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginBottom: 14 },
+  intro: { color: colors.textSecondary, ...tipo.legenda, fontSize: 13, lineHeight: 19, marginBottom: 14 },
   op: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill },
-  opOn: { borderColor: alpha(accents.verde, 0.45), borderTopColor: alpha(accents.verde, 0.6), backgroundColor: alpha(accents.verde, 0.07) },
-  opIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong },
+  opOn: { borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
+  opIcon: { width: 34, height: 34, borderRadius: radius.sm - 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong },
+  opIconOn: { borderColor: selecao.borda, backgroundColor: 'rgba(69,201,135,0.16)' },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
-  opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
+  opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: accents.verde },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: accents.verde },
-  nota: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 17, marginTop: -4, marginBottom: 16 },
+  radioOn: { borderColor: colors.primary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
+  nota: { color: colors.textMuted, ...tipo.legenda, fontSize: 12, lineHeight: 17, marginTop: -4, marginBottom: 16 },
 });

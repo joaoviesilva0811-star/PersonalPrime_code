@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { CardSkeleton, Reveal } from '@/components/ui/Motion';
-import { Avatar, Empty, InlineAlert, Sheet } from '@/components/ui/Common';
+import { CardSkeleton, Reveal, Tap } from '@/components/ui/Motion';
+import { Avatar, Empty, InlineAlert, Segmentos, Sheet } from '@/components/ui/Common';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -13,7 +13,7 @@ import { TreinoStepper, textoDaEtapa } from '@/components/agendamento/TreinoStep
 import { api } from '@/lib/api';
 import { brl, hhmm, quando } from '@/lib/format';
 import { janelaCodigo, normalizarConvite } from '@/lib/rules';
-import { accents, alpha, colors, fonts, radius, type Accent } from '@/theme/colors';
+import { accents, colors, fonts, kicker, radius, tipo, vidro, type Accent } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
 const ATIVOS = ['pendente_pagamento', 'aguardando_grupo', 'confirmado', 'em_andamento'];
@@ -101,16 +101,6 @@ export default function MeusTreinos() {
     router.push(`/convite/${c}`);
   };
 
-  const Aba = ({ id, label, n, cor }: { id: 'proximos' | 'historico'; label: string; n: number; cor: string }) => {
-    const on = aba === id;
-    return (
-      <Pressable onPress={() => setAba(id)} style={[styles.aba, on && { borderBottomColor: cor }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-        <Text style={[styles.abaT, on && { color: colors.textPrimary }]}>{label}</Text>
-        {n > 0 && <View style={[styles.abaN, { backgroundColor: on ? cor : colors.surfaceAlt }]}><Text style={[styles.abaNT, on && { color: colors.onPrimary }]}>{n}</Text></View>}
-      </Pressable>
-    );
-  };
-
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
@@ -118,10 +108,10 @@ export default function MeusTreinos() {
           <Text style={styles.h}>Treinos</Text>
           <Text style={styles.sub}>Do Pix ao fim do treino, tudo aqui.</Text>
         </View>
-        <Pressable onPress={() => setConvite(true)} style={styles.conviteBtn} accessibilityRole="button" accessibilityLabel="Tenho um código de convite">
-          <Icon name="users" size={15} color={colors.mint} />
+        <Tap onPress={() => setConvite(true)} scaleTo={0.95} style={styles.conviteBtn} accessibilityRole="button" accessibilityLabel="Tenho um código de convite">
+          <Icon name="users" size={15} color={colors.textPrimary} />
           <Text style={styles.conviteBtnT}>Convite</Text>
-        </Pressable>
+        </Tap>
       </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
 
@@ -129,18 +119,22 @@ export default function MeusTreinos() {
         <>
           {destaque && <Reveal i={0} style={{ marginBottom: 22 }}><Destaque a={destaque} /></Reveal>}
 
-          <View style={styles.abas}>
-            <Aba id="proximos" label="Próximos" n={prox.length} cor={colors.mint} />
-            <Aba id="historico" label="Histórico" n={avaliar} cor={colors.mint} />
-          </View>
+          <Segmentos<'proximos' | 'historico'>
+            opcoes={[
+              { id: 'proximos', label: prox.length ? `Próximos · ${prox.length}` : 'Próximos' },
+              { id: 'historico', label: avaliar ? `Histórico · ${avaliar}` : 'Histórico' },
+            ]}
+            valor={aba}
+            onChange={setAba}
+            style={{ marginBottom: 16 }}
+          />
 
           {resto.length === 0 ? (
             aba === 'proximos' ? (
               destaque ? <Text style={styles.nada}>Nenhum outro treino marcado.</Text> : (
-                <View>
-                  <Empty icon="stopwatch" title="Nenhum treino marcado" text="Escolha um personal, reserve o horário e pague por Pix. O treino aparece aqui na hora." />
+                <Empty icon="stopwatch" title="Nenhum treino marcado" text="Escolha um personal, reserve o horário e pague por Pix. O treino aparece aqui na hora.">
                   <Button title="Encontrar personal" icon="search" onPress={() => router.push('/(aluno)/(tabs)/busca')} />
-                </View>
+                </Empty>
               )
             ) : <Empty icon="trophy" title="Seu histórico começa no primeiro treino" text="Treinos concluídos e cancelados ficam guardados aqui." />
           ) : resto.map((a, i) => (
@@ -172,22 +166,17 @@ export default function MeusTreinos() {
 }
 
 const styles = StyleSheet.create({
-  h: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 },
+  h: { color: colors.textPrimary, ...tipo.h1 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, marginTop: 4, marginBottom: 20 },
-  kicker: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  quando: { fontFamily: fonts.semi, fontSize: 12 },
+  kicker,
+  quando: { fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.4 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 4, flex: 1 },
-  valor: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.5 },
+  valor: { color: colors.textPrimary, ...tipo.numero, fontSize: 17, letterSpacing: -0.5 },
   passos: { marginTop: 18, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   etapa: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginTop: 12 },
-  abas: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 16 },
-  aba: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, marginRight: 24, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
-  abaT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.2 },
-  abaN: { marginLeft: 8, minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
-  abaNT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11 },
   nada: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginVertical: 18 },
   acoes: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  conviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13, height: 38, borderRadius: radius.pill, borderWidth: 1, borderColor: alpha(accents.verde, 0.28), borderTopColor: alpha(accents.verde, 0.5), backgroundColor: alpha(accents.verde, 0.08), marginTop: 4 },
-  conviteBtnT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
+  conviteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: radius.pill, ...vidro, marginTop: 4 },
+  conviteBtnT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
 });

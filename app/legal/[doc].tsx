@@ -2,9 +2,9 @@ import React, { useRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Icon } from '@/components/ui/Icon';
-import { Empty } from '@/components/ui/Common';
-import { colors, fonts, vidro } from '@/theme/colors';
+
+import { BotaoVoltar, Empty } from '@/components/ui/Common';
+import { colors, fonts, kicker, radius, tipo, vidro } from '@/theme/colors';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { CONTROLADOR, VERSAO_DOCS, getDoc } from '@/lib/legal';
 
@@ -13,23 +13,24 @@ export default function DocLegal() {
   const d = getDoc(String(doc));
   const scroll = useRef<any>(null);
   const pos = useRef<number[]>([]);
-  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><Empty icon="file-text" title="Documento não encontrado" /></SafeAreaView>;
+  const voltar = () => (router.canGoBack() ? router.back() : router.replace('/legal'));
+  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><View style={{ padding: 20 }}><BotaoVoltar onPress={voltar} /></View><Empty icon="file-text" title="Documento não encontrado" /></SafeAreaView>;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <GlowBackdrop />
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/legal'))} hitSlop={12} accessibilityLabel="Voltar"><Icon name="arrow-left" size={22} /></Pressable>
-        <Text numberOfLines={1} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, marginLeft: 14 }}>{d.titulo}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+        <BotaoVoltar onPress={voltar} />
+        <Text numberOfLines={1} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, marginLeft: 12 }}>{d.titulo}</Text>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
-        <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.9, lineHeight: 32 }}>{d.titulo}</Text>
+        <Text style={{ color: colors.textPrimary, ...tipo.h1 }}>{d.titulo}</Text>
         <Text style={{ color: colors.textMuted, fontFamily: fonts.medium, fontSize: 12, marginTop: 8 }}>Vigente desde {VERSAO_DOCS.split('-').reverse().join('/')}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 14 }}>{d.resumo}</Text>
 
         {d.blocos.length > 4 && (
-          <View style={{ marginTop: 22, padding: 16, borderRadius: 16, ...vidro }}>
-            <Text style={{ color: colors.textMuted, fontFamily: fonts.semi, fontSize: 12, marginBottom: 8 }}>Nesta página</Text>
+          <View style={{ marginTop: 22, padding: 16, borderRadius: radius.md, ...vidro }}>
+            <Text style={{ ...kicker, color: colors.textMuted, marginBottom: 8 }}>Nesta página</Text>
             {d.blocos.map((b, i) => (
               <Pressable key={b.h} onPress={() => scroll.current?.scrollTo({ y: (pos.current[i] ?? 0) - 12, animated: true })} style={{ paddingVertical: 6 }}>
                 <Text style={{ color: colors.mint, fontFamily: fonts.medium, fontSize: 14 }}>{b.h}</Text>

@@ -3,7 +3,7 @@ import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextI
 import { router } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { CardSkeleton, Reveal, Skeleton } from '@/components/ui/Motion';
+import { CardSkeleton, Reveal, Skeleton, Tap } from '@/components/ui/Motion';
 import { Avatar, Chip, Empty, InlineAlert } from '@/components/ui/Common';
 import { semContorno } from '@/components/ui/Input';
 import { PersonalCard } from '@/components/personal/PersonalCard';
@@ -12,7 +12,8 @@ import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
 import { Categorias } from '@/components/home/Categorias';
 import { Banners, type Banner } from '@/components/home/Banners';
 import { TreinoAtivo } from '@/components/home/TreinoAtivo';
-import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { accents, colors, fonts, glass, poco, radius, selecao, tipo, vidro } from '@/theme/colors';
+import { corDoSimbolo } from '@/components/brand/Tile';
 import { api } from '@/lib/api';
 import { distanciaMetros, MAX_PARTICIPANTES } from '@/lib/rules';
 import { modalidade } from '@/lib/modalidades';
@@ -36,7 +37,7 @@ function Secao({ titulo, sub, cor, acao, children }: { titulo: string; sub?: str
           </View>
           {!!sub && <Text style={styles.secaoS}>{sub}</Text>}
         </View>
-        {acao && <Pressable onPress={acao.onPress} hitSlop={10} accessibilityRole="button"><Text style={styles.secaoA}>{acao.label}</Text></Pressable>}
+        {acao && <Pressable onPress={acao.onPress} hitSlop={10} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}><Text style={styles.secaoA}>{acao.label}</Text></Pressable>}
       </View>
       {children}
     </View>
@@ -133,10 +134,10 @@ export default function Inicio() {
           <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
           {!!filtros.busca && <Pressable onPress={() => setFiltros({ ...filtros, busca: '' })} hitSlop={10} accessibilityLabel="Limpar busca"><Icon name="x" size={16} color={colors.textSecondary} /></Pressable>}
         </View>
-        <Pressable onPress={() => setSheet(true)} style={[styles.filtro, filtrosAtivos > 0 && { backgroundColor: colors.mint, borderColor: colors.mint }]} accessibilityLabel="Abrir filtros">
-          <Icon name="sliders" size={20} color={filtrosAtivos ? colors.onPrimary : colors.mint} />
+        <Tap onPress={() => setSheet(true)} scaleTo={0.92} style={[styles.filtro, filtrosAtivos > 0 && styles.filtroOn]} accessibilityRole="button" accessibilityLabel={filtrosAtivos > 0 ? `Abrir filtros, ${filtrosAtivos} ativos` : 'Abrir filtros'}>
+          <Icon name="sliders" size={20} color={filtrosAtivos ? selecao.texto : colors.textPrimary} />
           {filtrosAtivos > 0 && <View style={styles.badge}><Text style={styles.badgeT}>{filtrosAtivos}</Text></View>}
-        </Pressable>
+        </Tap>
       </View>
 
       <Categorias ativa={filtros.especialidade} onChange={(m) => setFiltros({ ...filtros, especialidade: m })} />
@@ -146,7 +147,7 @@ export default function Inicio() {
       {buscando ? (
         <View style={{ marginTop: 22 }}>
           <View style={styles.resHead}>
-            <Text style={styles.secaoT}>{loading ? 'Buscando…' : `${resultado.length} ${resultado.length === 1 ? 'personal' : 'personais'}`}{espAtiva ? <Text style={{ color: accents[espAtiva.cor] }}>{`  ·  ${espAtiva.curto}`}</Text> : null}</Text>
+            <Text style={styles.secaoT}>{loading ? 'Buscando…' : `${resultado.length} ${resultado.length === 1 ? 'personal' : 'personais'}`}{espAtiva ? <Text style={{ color: corDoSimbolo(espAtiva.cor) }}>{`  ·  ${espAtiva.curto}`}</Text> : null}</Text>
             <Chip label="Limpar" icon="x" onPress={() => setFiltros(FILTROS_PADRAO)} />
           </View>
           {loading ? <CardSkeleton n={3} /> : resultado.length === 0 ? (
@@ -174,7 +175,7 @@ export default function Inicio() {
                 </Secao>
               )}
               {favoritos.length > 0 && (
-                <Secao titulo="Seus favoritos" sub="Quem você salvou para treinar de novo" cor={accents.verde}>
+                <Secao titulo="Seus favoritos" sub="Quem você salvou para treinar de novo" cor={accents.branco}>
                   <Trilho itens={favoritos} />
                 </Secao>
               )}
@@ -201,22 +202,23 @@ export default function Inicio() {
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   local: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 },
-  pino: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(accents.verde, 0.1), borderWidth: 1, borderColor: alpha(accents.verde, 0.24), borderTopColor: alpha(accents.verde, 0.42) },
-  localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11, letterSpacing: 0.2 },
+  pino: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  localK: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12, letterSpacing: 0.1 },
   localT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, flexShrink: 1, letterSpacing: -0.2 },
   ola: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },
-  h: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, lineHeight: 33, letterSpacing: -0.9, marginTop: 2, marginBottom: 18 },
+  h: { color: colors.textPrimary, ...tipo.h1, fontSize: 27, lineHeight: 33, marginTop: 2, marginBottom: 18 },
   buscaLinha: { flexDirection: 'row', gap: 10, marginBottom: 20 },
-  busca: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.035)', borderRadius: 18, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 15 },
+  busca: { flex: 1, flexDirection: 'row', alignItems: 'center', ...poco, borderRadius: radius.md, paddingHorizontal: 15 },
   buscaInput: { flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 15, marginLeft: 10 },
-  filtro: { width: 54, borderRadius: 18, ...vidro, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.onPrimary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeT: { color: colors.mint, fontFamily: fonts.semi, fontSize: 10 },
+  filtro: { width: 54, borderRadius: radius.md, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  filtroOn: { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
+  badge: { position: 'absolute', top: 5, right: 5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 1.5, borderColor: colors.background },
+  badgeT: { color: colors.onPrimary, fontFamily: fonts.bold, fontSize: 10.5, fontVariant: ['tabular-nums'] },
   secao: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 14 },
   marcador: { width: 4, height: 16, borderRadius: 2, marginRight: 9, transform: [{ skewX: '-14deg' }] },
   secaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.45 },
   secaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 3 },
-  secaoA: { color: colors.primary, fontFamily: fonts.semi, fontSize: 13 },
+  secaoA: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
   resHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   vazio: { marginTop: 28, borderRadius: radius.xl, ...vidro, paddingVertical: 8 },
 });

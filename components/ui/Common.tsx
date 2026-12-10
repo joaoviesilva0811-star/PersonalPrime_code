@@ -1,23 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, ViewStyle, PanResponder, LayoutChangeEvent } from 'react-native';
+import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { Marca } from '@/components/brand/Marca';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { semContorno } from '@/components/ui/Input';
 import * as Haptics from 'expo-haptics';
 import { PulseDot, Tap } from '@/components/ui/Motion';
-import { Glass, Sheen } from '@/components/ui/Glass';
-import { LinearGradient } from 'expo-linear-gradient';
-import { accents, alpha, colors, fonts, glass, gradients, radius } from '@/theme/colors';
+import { Glass, Sheen, Veu } from '@/components/ui/Glass';
+import { accents, alpha, colors, fonts, glass, poco, radius, selecao, sombra, tipo } from '@/theme/colors';
 import { iniciais } from '@/lib/format';
 import { senhaForte } from '@/lib/rules';
 import type { AgendamentoStatus } from '@/types';
 
 export function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
-    <View style={{ marginBottom: 18 }}>
+    <View style={{ marginBottom: 20 }}>
       <Text style={styles.h1}>{children}</Text>
-      {!!sub && <Text style={styles.sub}>{sub}</Text>}
+      {!!sub && <Text style={[styles.sub, { marginTop: 4 }]}>{sub}</Text>}
     </View>
   );
 }
@@ -35,7 +37,8 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   return <Glass style={[styles.card, style]} onPress={onPress}>{children}</Glass>;
 }
 
-const CORES_AVATAR = [accents.verde, accents.agua, accents.branco];
+/** Tons suaves das iniciais: menta, verde-água claro e branco gelo (sem blocos de cor). */
+const CORES_AVATAR = [colors.mint, '#97DDD3', '#E4EAE7'];
 /** Cor estável por nome: cada pessoa tem sempre a mesma cor nas iniciais. */
 export function corDoNome(nome: string) {
   let h = 0;
@@ -49,8 +52,8 @@ export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: st
   if (!uri || erro) {
     const cor = corDoNome(nome);
     return (
-      <View style={[s, styles.avatarFallback, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.3), borderTopColor: alpha(cor, 0.5) }]}>
-        <Sheen radius={s.borderRadius - 1} tint={cor} />
+      <View style={[s, styles.avatarFallback]}>
+        <Sheen radius={s.borderRadius - 1} />
         <Text style={{ color: cor, fontFamily: fonts.semi, fontSize: size * 0.34, letterSpacing: 0.4 }}>{iniciais(nome)}</Text>
       </View>
     );
@@ -59,10 +62,12 @@ export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: st
 }
 
 export function Badge({ label, color = colors.primary, icon }: { label: string; color?: string; icon?: IconName }) {
+  // texto em tom mais claro que a cor, para ler bem sobre o fundo tingido
+  const txt = color === colors.primary || color === accents.verde ? colors.mint : color;
   return (
-    <View style={[styles.badge, { backgroundColor: alpha(color, 0.12), borderColor: alpha(color, 0.3) }]}>
-      {icon && <Icon name={icon} size={11} color={color} style={{ marginRight: 4 }} />}
-      <Text style={[styles.badgeTxt, { color }]}>{label}</Text>
+    <View style={[styles.badge, { backgroundColor: alpha(color, 0.1), borderColor: alpha(color, 0.26) }]}>
+      {icon && <Icon name={icon} size={11} color={txt} style={{ marginRight: 5 }} />}
+      <Text style={[styles.badgeTxt, { color: txt }]} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
@@ -89,14 +94,22 @@ export function StatusBadge({ status }: { status: AgendamentoStatus }) {
   );
 }
 
+/**
+ * Filtro ou opção curta. Escolhido: esmeralda tingido (ou a cor pedida), sem bloco sólido.
+ * Livre: vidro grafite.
+ */
 export function Chip({ label, active, onPress, color, icon }: { label: string; active?: boolean; onPress?: () => void; color?: string; icon?: IconName }) {
-  // ativo: menta (ou a cor pedida) com texto escuro; inativo: vidro
-  const fundo = color ?? colors.mint;
-  const c = color ?? colors.primary;
+  const c = color && color !== colors.primary && color !== accents.verde ? color : null;
+  const on = active
+    ? c
+      ? { backgroundColor: alpha(c, 0.12), borderColor: alpha(c, 0.45), borderTopColor: alpha(c, 0.6) }
+      : { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo }
+    : null;
+  const txt = active ? (c ?? selecao.texto) : '#C9D1CD';
   return (
-    <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.93} style={[styles.chip, { flexDirection: 'row', alignItems: 'center' }, active && { backgroundColor: fundo, borderColor: fundo }]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
-      {icon && <Icon name={icon} size={14} color={active ? colors.onPrimary : c} style={{ marginRight: 6 }} />}
-      <Text style={[styles.chipTxt, active && { color: colors.onPrimary, fontFamily: fonts.semi }]}>{label}</Text>
+    <Tap onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress?.(); }} scaleTo={0.94} style={[styles.chip, on]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
+      {icon && <Icon name={icon} size={14} color={active ? txt : (color === accents.verde || color === colors.primary ? colors.mint : colors.textSecondary)} style={{ marginRight: 6 }} />}
+      <Text style={[styles.chipTxt, { color: txt }, active && { fontFamily: fonts.semi }]}>{label}</Text>
     </Tap>
   );
 }
@@ -106,7 +119,7 @@ export function StarRating({ value, size = 14, count, numero = true }: { value: 
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <View key={i} style={{ width: size, height: size }}>
-          <Icon name="star" size={size} color={colors.textMuted} strokeWidth={1.6} />
+          <Icon name="star" size={size} color={colors.textDisabled} strokeWidth={1.6} />
           {value >= i - 0.5 && (
             <View style={{ position: 'absolute', left: 0, top: 0, height: size, width: value >= i ? size : size / 2, overflow: 'hidden' }}>
               <Icon name="star" size={size} color={colors.star} fill strokeWidth={1.6} />
@@ -114,8 +127,8 @@ export function StarRating({ value, size = 14, count, numero = true }: { value: 
           )}
         </View>
       ))}
-      {numero && <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: size - 1, marginLeft: 6 }}>{value.toFixed(1)}</Text>}
-      {count !== undefined && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: size - 2, marginLeft: 4 }}>({count})</Text>}
+      {numero && <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: Math.max(12, size - 1), marginLeft: 6 }}>{value.toFixed(1)}</Text>}
+      {count !== undefined && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: Math.max(12, size - 2), marginLeft: 4 }}>({count})</Text>}
     </View>
   );
 }
@@ -139,65 +152,174 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
   return (
     <View onLayout={(e: LayoutChangeEvent) => { w.current = e.nativeEvent.layout.width; }} {...pan.panHandlers} style={{ flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' }} accessibilityRole="adjustable" accessibilityLabel={`Nota ${value} de 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <View key={i} pointerEvents="none"><Icon name="star" size={46} color={value >= i ? colors.star : colors.textMuted} fill={value >= i} strokeWidth={1.6} /></View>
+        <View key={i} pointerEvents="none"><Icon name="star" size={46} color={value >= i ? colors.star : colors.textDisabled} fill={value >= i} strokeWidth={1.6} /></View>
       ))}
     </View>
   );
 }
 
+/**
+ * Aviso dentro da tela: faixa grafite com uma borda lateral na cor do tipo e o ícone. O texto
+ * fica claro, para ler bem; a cor só marca o tipo.
+ */
 export function InlineAlert({ kind = 'error', children }: { kind?: 'error' | 'success' | 'warning' | 'info'; children: React.ReactNode }) {
-  const c = kind === 'error' ? colors.error : kind === 'success' ? colors.primary : kind === 'info' ? colors.info : colors.warning;
+  const c = kind === 'error' ? colors.error : kind === 'success' ? colors.primary : kind === 'info' ? colors.textSecondary : colors.warning;
   const icon = kind === 'error' ? 'alert-circle' : kind === 'success' ? 'check-circle' : kind === 'info' ? 'info' : 'alert-triangle';
   return (
-    <View style={[styles.alert, { backgroundColor: alpha(c, 0.07), borderColor: alpha(c, 0.26), borderTopColor: alpha(c, 0.4) }]} accessibilityRole="alert">
-      <Icon name={icon} size={18} color={c} style={{ marginRight: 10, marginTop: 1 }} />
-      <Text style={{ color: c, fontFamily: fonts.medium, fontSize: 13, flex: 1, lineHeight: 19 }}>{children}</Text>
-    </View>
+    <Animated.View entering={FadeIn.duration(200)} style={[styles.alert, { backgroundColor: alpha(kind === 'warning' || kind === 'info' ? '#FFFFFF' : c, kind === 'warning' || kind === 'info' ? 0.045 : 0.07), borderColor: alpha(c, 0.2), borderLeftColor: c }]} accessibilityRole="alert">
+      <Icon name={icon} size={18} color={kind === 'success' ? colors.mint : c} style={{ marginRight: 10, marginTop: 1 }} />
+      <Text style={{ color: kind === 'error' ? '#FFD2D3' : colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, flex: 1, lineHeight: 19 }}>{children}</Text>
+    </Animated.View>
   );
 }
 
+/**
+ * Estado vazio: ícone num quadrado grafite com dois anéis de luz bem fracos, título, texto curto
+ * e, quando houver, a ação que resolve.
+ */
 export function Empty({ icon, title, text, children }: { icon?: IconName; title: string; text?: string; children?: React.ReactNode }) {
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}>
-      <View style={styles.emptyIcon}>
-        <Sheen radius={21} tint={colors.primary} />
-        {icon ? <Icon name={icon} size={30} color={colors.mint} /> : <Marca altura={38} />}
+    <Animated.View entering={FadeIn.duration(260)} style={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 }}>
+      <View style={styles.emptyAneis}>
+        <View style={[styles.emptyAnel, { width: 132, height: 132, borderRadius: 66, opacity: 0.5 }]} />
+        <View style={[styles.emptyAnel, { width: 100, height: 100, borderRadius: 50 }]} />
+        <View style={styles.emptyIcon}>
+          <Sheen radius={radius.lg - 1} />
+          {icon ? <Icon name={icon} size={28} color={colors.textSecondary} /> : <Marca altura={36} />}
+        </View>
       </View>
-      <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
-      {!!text && <Text style={[styles.sub, { textAlign: 'center', marginTop: 6 }]}>{text}</Text>}
-      {children ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}>{children}</View> : null}
+      <Text style={[styles.h3, { textAlign: 'center' }]}>{title}</Text>
+      {!!text && <Text style={[styles.sub, { textAlign: 'center', marginTop: 6, maxWidth: 320 }]}>{text}</Text>}
+      {children ? <View style={{ marginTop: 20, alignSelf: 'stretch' }}>{children}</View> : null}
+    </Animated.View>
+  );
+}
+
+/** Voltar padrão de todas as telas internas: círculo de vidro com a seta. */
+export function BotaoVoltar({ onPress, rotulo = 'Voltar', style }: { onPress?: () => void; rotulo?: string; style?: ViewStyle }) {
+  return (
+    <Tap
+      onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
+      hitSlop={8} scaleTo={0.9} style={[styles.voltar, style]}
+      accessibilityRole="button" accessibilityLabel={rotulo}
+    >
+      <Icon name="arrow-left" size={20} color={colors.textPrimary} />
+    </Tap>
+  );
+}
+
+/** Topo das telas internas: voltar, título curto no centro e um espaço (ou ação) à direita. */
+export function TopoTela({ titulo, onVoltar, direita }: { titulo?: string; onVoltar?: () => void; direita?: React.ReactNode }) {
+  return (
+    <View style={styles.topo}>
+      <BotaoVoltar onPress={onVoltar} />
+      {!!titulo && <Text style={styles.topoT} numberOfLines={1}>{titulo}</Text>}
+      {direita ?? <View style={{ width: 42 }} />}
     </View>
   );
 }
 
-export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+/** Carregando uma tela inteira: um indicador discreto com o que está vindo. */
+export function Carregando({ texto = 'Carregando…' }: { texto?: string }) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet}>
-        <Sheen radius={27} forca={0.8} />
-        <View style={styles.grabber} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <Text style={styles.h2}>{title}</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Fechar"><Icon name="x" size={22} color={colors.textSecondary} /></Pressable>
-        </View>
-        {children}
+    <Animated.View entering={FadeIn.delay(120).duration(260)} style={{ alignItems: 'center', paddingVertical: 64 }} accessibilityRole="progressbar" accessibilityLabel={texto}>
+      <View style={styles.carregandoCaixa}>
+        <Sheen radius={radius.md - 1} />
+        <ActivityIndicator color={colors.mint} />
       </View>
+      <Text style={[styles.sub, { marginTop: 12, fontSize: 13 }]}>{texto}</Text>
+    </Animated.View>
+  );
+}
+
+/**
+ * Folha que sobe de baixo: véu que escurece e desfoca de leve a tela atrás, grafite opaco com a
+ * borda de cima acesa, alça, título e conteúdo que rola quando passa da altura.
+ */
+export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const android = Platform.OS === 'android';
+  return (
+    <Modal visible={visible} transparent animationType={android ? 'slide' : 'fade'} onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Veu onPress={onClose} />
+        <Animated.View entering={android ? undefined : SlideInDown.springify().damping(22).stiffness(210)} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 14 }, !android && sombra.flutuante]}>
+          <Sheen radius={radius.sheet - 1} forca={0.7} />
+          <View style={styles.grabber} />
+          <View style={styles.sheetTopo}>
+            <Text style={[styles.h2, { flex: 1 }]} numberOfLines={2}>{title}</Text>
+            <Pressable onPress={onClose} hitSlop={12} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar"><Icon name="x" size={18} color={colors.textSecondary} /></Pressable>
+          </View>
+          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
+            {children}
+          </ScrollView>
+        </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
+
+/**
+ * Abas internas de uma tela (extrato/saques, próximos/histórico): trilho grafite e um indicador
+ * mais claro que desliza até a aba escolhida.
+ */
+export function Segmentos<T extends string>({ opcoes, valor, onChange, style }: { opcoes: { id: T; label: string }[]; valor: T; onChange: (v: T) => void; style?: ViewStyle }) {
+  const [w, setW] = useState(0);
+  const i = Math.max(0, opcoes.findIndex((o) => o.id === valor));
+  const larg = w > 0 ? (w - 8) / opcoes.length : 0;
+  const x = useSharedValue(0);
+  useEffect(() => { x.value = withSpring(i * larg, { damping: 20, stiffness: 240 }); }, [i, larg, x]);
+  const ind = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View style={[styles.segTrilho, style]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
+      {larg > 0 && <Animated.View pointerEvents="none" style={[styles.segInd, { width: larg }, ind]} />}
+      {opcoes.map((o) => {
+        const on = o.id === valor;
+        return (
+          <Pressable key={o.id} onPress={() => { if (!on) { Haptics.selectionAsync().catch(() => {}); onChange(o.id); } }} style={styles.seg} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={o.label}>
+            <Text style={[styles.segT, on && styles.segTOn]} numberOfLines={1}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * Interruptor só visual: trilho grafite que acende em esmeralda e bolinha que desliza. O toque e
+ * a acessibilidade (papel "switch") ficam com a linha inteira que o contém.
+ */
+export function Chave({ on }: { on: boolean }) {
+  const x = useSharedValue(on ? 18 : 0);
+  useEffect(() => { x.value = withSpring(on ? 18 : 0, { damping: 18, stiffness: 260 }); }, [on, x]);
+  const bola = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View style={[styles.chave, on && styles.chaveOn]} pointerEvents="none">
+      <Animated.View style={[styles.chaveBola, on && styles.chaveBolaOn, bola]} />
+    </View>
+  );
+}
+
+/**
+ * Cores dos interruptores nativos: trilho grafite que acende na cor dada e bolinha branca.
+ * activeThumbColor vale só na prévia web, que senão pinta a bolinha ligada de verde-azulado.
+ */
+export const coresDaChave = (ligado: string = colors.primary) => ({
+  trackColor: { true: ligado, false: colors.borderStrong },
+  thumbColor: '#FFFFFF',
+  ios_backgroundColor: colors.borderStrong,
+  ...({ activeThumbColor: '#FFFFFF' } as object),
+});
 
 export function StepIndicator({ total, atual, labels }: { total: number; atual: number; labels?: string[] }) {
   return (
     <View style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {Array.from({ length: total }, (_, i) => (
-          i <= atual
-            ? <LinearGradient key={i} colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.step} />
-            : <View key={i} style={styles.step} />
+          <View key={i} style={[styles.step, i < atual && { backgroundColor: alpha(colors.primary, 0.55) }, i === atual && { backgroundColor: colors.primary }]} />
         ))}
       </View>
-      {labels && <Text style={[styles.sub, { marginTop: 8 }]}>Passo {atual + 1} de {total} · <Text style={{ color: colors.mint }}>{labels[atual]}</Text></Text>}
+      {labels && <Text style={[styles.sub, { marginTop: 8, fontSize: 13 }]}>Passo {atual + 1} de {total} · <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{labels[atual]}</Text></Text>}
     </View>
   );
 }
@@ -208,15 +330,18 @@ export function PasswordStrengthMeter({ senha }: { senha: string }) {
   const txt = senha.length === 0 ? '' : r.score <= 1 ? 'Fraca' : r.score <= 3 ? 'Média' : 'Forte';
   const req = [['8+ caracteres', r.tamanho], ['Maiúscula', r.maiuscula], ['Número', r.numero], ['Símbolo', r.especial]] as const;
   return (
-    <View style={{ marginTop: -6, marginBottom: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 4, marginBottom: 6 }}>
+    <View style={{ marginTop: -6, marginBottom: 16 }}>
+      <View style={{ flexDirection: 'row', gap: 4, marginBottom: 8 }}>
         {[0, 1, 2, 3].map((i) => <View key={i} style={[styles.step, { height: 4 }, i < r.score && { backgroundColor: cor }]} />)}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
         {req.map(([l, ok]) => (
-          <Text key={l} style={{ color: ok ? colors.primary : colors.textMuted, fontFamily: fonts.medium, fontSize: 11 }}>{ok ? '+' : '-'} {l}</Text>
+          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Icon name={ok ? 'check' : 'minus'} size={11} color={ok ? colors.mint : colors.textMuted} strokeWidth={2.4} />
+            <Text style={{ color: ok ? colors.textPrimary : colors.textMuted, fontFamily: fonts.medium, fontSize: 12 }}>{l}</Text>
+          </View>
         ))}
-        {!!txt && <Text style={{ color: cor, fontFamily: fonts.semi, fontSize: 11 }}>{txt}</Text>}
+        {!!txt && <Text style={{ color: cor === colors.primary ? colors.mint : cor, fontFamily: fonts.semi, fontSize: 12 }}>{txt}</Text>}
       </View>
     </View>
   );
@@ -228,7 +353,7 @@ export function OtpInput({ value, onChange, length = 6 }: { value: string; onCha
   return (
     <Pressable onPress={() => ref.current?.focus()} style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 20 }}>
       {Array.from({ length }, (_, i) => (
-        <View key={i} style={[styles.otp, !!value[i] && { borderColor: alpha(colors.primary, 0.4) }, i === value.length && { borderColor: colors.primary, backgroundColor: alpha(colors.primary, 0.07) }]}>
+        <View key={i} style={[styles.otp, !!value[i] && { borderColor: 'rgba(255,255,255,0.16)' }, i === value.length && { borderColor: alpha(colors.primary, 0.7), borderBottomColor: colors.primary, backgroundColor: 'rgba(0,0,0,0.34)' }]}>
           <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 24 }}>{value[i] ?? ''}</Text>
         </View>
       ))}
@@ -245,21 +370,21 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
     setTxt('');
   };
   return (
-    <View style={{ marginBottom: 14 }}>
-      <Text style={[styles.sub, { marginBottom: 6, marginLeft: 4, fontSize: 12 }]}>Especialidades</Text>
+    <View style={{ marginBottom: 16 }}>
+      <Text style={[styles.sub, { marginBottom: 8, marginLeft: 2, fontSize: 12.5, fontFamily: fonts.medium }]}>Especialidades</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         {tags.map((t) => (
-          <Pressable key={t} onPress={() => onChange(tags.filter((x) => x !== t))} style={[styles.chip, styles.chipOn, { flexDirection: 'row', alignItems: 'center' }]}>
-            <Text style={[styles.chipTxt, { color: colors.onPrimary, fontFamily: fonts.semi }]}>{t}</Text>
-            <Icon name="x" size={12} color={colors.onPrimary} style={{ marginLeft: 6 }} />
-          </Pressable>
+          <Tap key={t} onPress={() => onChange(tags.filter((x) => x !== t))} scaleTo={0.94} style={[styles.chip, styles.chipOn]} accessibilityRole="button" accessibilityLabel={`Remover ${t}`}>
+            <Text style={[styles.chipTxt, { color: selecao.texto, fontFamily: fonts.semi }]}>{t}</Text>
+            <Icon name="x" size={12} color={selecao.texto} style={{ marginLeft: 6 }} />
+          </Tap>
         ))}
       </View>
       <View style={styles.tagBox}>
-        <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={() => add(txt)} placeholder="Adicionar e tocar em OK" placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, paddingVertical: 12, ...semContorno }} returnKeyType="done" />
-        <Pressable onPress={() => add(txt)} hitSlop={10}><Icon name="plus-circle" size={22} color={colors.primary} /></Pressable>
+        <TextInput value={txt} onChangeText={setTxt} onSubmitEditing={() => add(txt)} placeholder="Adicionar e tocar em OK" placeholderTextColor={colors.textMuted} selectionColor={colors.primary} style={{ flex: 1, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 15, paddingVertical: 14, ...semContorno }} returnKeyType="done" />
+        <Pressable onPress={() => add(txt)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Adicionar especialidade"><Icon name="plus-circle" size={22} color={colors.mint} /></Pressable>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {sugestoes.filter((s) => !tags.includes(s)).slice(0, 6).map((s) => <Chip key={s} label={`+ ${s}`} onPress={() => add(s)} />)}
       </View>
     </View>
@@ -268,9 +393,9 @@ export function TagInput({ tags, onChange, sugestoes = [] }: { tags: string[]; o
 
 export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: React.ReactNode }) {
   return (
-    <Pressable onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }} accessibilityRole="checkbox" accessibilityState={{ checked }}>
-      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Icon name="check" size={14} color={colors.onPrimary} />}</View>
-      <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 }}>{label}</Text>
+    <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(!checked); }} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+      <View style={[styles.cb, checked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{checked && <Icon name="check" size={14} color={colors.onPrimary} strokeWidth={2.6} />}</View>
+      <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, flex: 1 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -278,7 +403,7 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
 export function Row({ icon, label, value, color }: { icon: IconName; label: string; value: string; color?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 }}>
-      <View style={styles.rowIcon}><Icon name={icon} size={16} color={colors.mint} /></View>
+      <View style={styles.rowIcon}><Icon name={icon} size={16} color={colors.textSecondary} /></View>
       <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, flex: 1 }}>{label}</Text>
       <Text style={{ color: color ?? colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>{value}</Text>
     </View>
@@ -286,27 +411,44 @@ export function Row({ icon, label, value, color }: { icon: IconName; label: stri
 }
 
 export const styles = StyleSheet.create({
-  h1: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.9 },
-  h2: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.3 },
+  voltar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, minHeight: 42 },
+  topoT: { flex: 1, textAlign: 'center', color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.1, marginHorizontal: 8 },
+  h1: { color: colors.textPrimary, ...tipo.h1 },
+  h2: { color: colors.textPrimary, ...tipo.h2 },
+  h3: { color: colors.textPrimary, ...tipo.h3 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, marginBottom: 12 },
-  section: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.35 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 28, marginBottom: 12 },
+  section: { color: colors.textPrimary, ...tipo.h3 },
   card: { borderRadius: radius.lg, padding: 16 },
-  avatarFallback: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  avatarFallback: { backgroundColor: 'rgba(255,255,255,0.07)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, alignSelf: 'flex-start' },
-  badgeTxt: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 0.2 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.13)' },
-  chipOn: { backgroundColor: colors.mint, borderColor: colors.mint },
-  chipTxt: { color: '#C9D4CE', fontFamily: fonts.medium, fontSize: 13 },
-  alert: { flexDirection: 'row', padding: 13, borderRadius: radius.md, borderWidth: 1, marginBottom: 14 },
-  emptyIcon: { width: 70, height: 70, borderRadius: 22, borderWidth: 1, borderColor: alpha(colors.primary, 0.3), borderTopColor: alpha(colors.primary, 0.5), backgroundColor: alpha(colors.primary, 0.08), alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,3,2,0.7)' },
-  sheet: { backgroundColor: colors.surfaceSolid, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 34, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.border, borderTopColor: glass.highlight, maxHeight: '88%' },
-  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', alignSelf: 'center', marginBottom: 14 },
-  step: { flex: 1, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)' },
-  otp: { width: 46, height: 58, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.13)', backgroundColor: glass.fill, alignItems: 'center', justifyContent: 'center' },
+  badgeTxt: { fontFamily: fonts.semi, fontSize: 11.5, letterSpacing: 0.15 },
+  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  chipOn: { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
+  chipTxt: { color: '#C9D1CD', fontFamily: fonts.medium, fontSize: 13 },
+  alert: { flexDirection: 'row', padding: 14, borderRadius: radius.md, borderWidth: 1, borderLeftWidth: 3, marginBottom: 14 },
+  emptyAneis: { width: 132, height: 132, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  emptyAnel: { position: 'absolute', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  emptyIcon: { width: 68, height: 68, borderRadius: radius.lg, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  carregandoCaixa: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  sheet: { backgroundColor: colors.surfaceSolid, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 20, paddingTop: 10, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.16)', maxHeight: '90%' },
+  sheetTopo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  grabber: { width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', alignSelf: 'center', marginBottom: 14 },
+  fechar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border },
+  step: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)' },
+  chave: { width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  chaveOn: { backgroundColor: colors.primary, borderColor: 'rgba(255,255,255,0.18)' },
+  chaveBola: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.textSecondary },
+  chaveBolaOn: { backgroundColor: '#FFFFFF' },
+  segTrilho: { flexDirection: 'row', padding: 4, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.24)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderBottomColor: 'rgba(255,255,255,0.1)' },
+  segInd: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.09)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderTopColor: 'rgba(255,255,255,0.2)' },
+  seg: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  segT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13.5 },
+  segTOn: { color: colors.textPrimary, fontFamily: fonts.semi },
+  otp: { width: 46, height: 58, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', ...poco },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
-  tagBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.035)', borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14 },
-  cb: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)', marginRight: 10, alignItems: 'center', justifyContent: 'center' },
-  rowIcon: { width: 32, height: 32, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  tagBox: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, paddingHorizontal: 16, minHeight: 54, ...poco, backgroundColor: 'rgba(0,0,0,0.26)' },
+  cb: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.22)', marginRight: 10, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 32, height: 32, borderRadius: radius.sm - 2, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
 });

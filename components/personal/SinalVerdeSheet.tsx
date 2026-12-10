@@ -20,7 +20,7 @@ export function SinalVerdeSheet({ visible, onClose, ativo, local, onSave }: { vi
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Input label="Onde você está?" icon="map-pin" value={txt} onChangeText={setTxt} placeholder="Nome do local e um ponto de referência" />
       <Button title={ativo ? 'Atualizar Sinal Verde' : 'Ativar Sinal Verde'} icon="radio" onPress={() => go(true)} loading={busy} />
-      {ativo && <Button title="Desativar" variant="danger" onPress={() => go(false)} style={{ marginTop: 10 }} />}
+      {ativo && <Button title="Desativar Sinal Verde" variant="secondary" icon="x-circle" onPress={() => go(false)} style={{ marginTop: 10 }} />}
     </Sheet>
   );
 }

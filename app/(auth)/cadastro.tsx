@@ -4,16 +4,17 @@ import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Motion';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { AccentIcon, Tile, corDoSimbolo } from '@/components/brand/Tile';
+import { BotaoVoltar } from '@/components/ui/Common';
 import { Logo } from '@/components/brand/Marca';
-import { accents, colors, fonts, type Accent } from '@/theme/colors';
+import { colors, fonts, type Accent } from '@/theme/colors';
 
 function Perfil({ cor, icon, titulo, texto, itens, onPress }: { cor: Accent; icon: IconName; titulo: string; texto: string; itens: string[]; onPress: () => void }) {
-  const c = accents[cor];
+  const c = corDoSimbolo(cor);
   return (
     <Tile cor={cor} onPress={onPress} accessibilityLabel={titulo} style={{ padding: 20, marginBottom: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <AccentIcon name={icon} cor={cor} size={52} solid />
+        <AccentIcon name={icon} cor={cor} size={52} />
         <View style={{ flex: 1, marginLeft: 14 }}>
           <Text style={styles.t}>{titulo}</Text>
           <Text style={styles.s}>{texto}</Text>
@@ -35,9 +36,7 @@ function Perfil({ cor, icon, titulo, texto, itens, onPress }: { cor: Accent; ico
 export default function Cadastro() {
   return (
     <Screen>
-      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/login'))} hitSlop={12} style={{ marginBottom: 22 }} accessibilityLabel="Voltar">
-        <Icon name="arrow-left" size={24} color={colors.textPrimary} />
-      </Pressable>
+      <BotaoVoltar onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/login'))} style={{ marginBottom: 22 }} />
       <Reveal i={0}><Logo layout="horizontal" largura={150} /></Reveal>
       <Reveal i={1}>
         <Text style={styles.h}>Como você vai usar o app?</Text>

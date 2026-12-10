@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Chip, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { accents, alpha, colors, fonts, glass, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, kicker, radius, selecao, tipo } from '@/theme/colors';
 import { brl, restante } from '@/lib/format';
 import { faixaCancelamento, CANCEL_PERSONAL_LIMITE_H, CREDITO_FALHA_PERSONAL } from '@/lib/rules';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -45,7 +45,7 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
   return (
     <Sheet visible={visible} onClose={onClose} title={titulo}>
       {souPersonal ? (
-        <View style={[styles.caixa, { borderColor: alpha(tardio && alguemPagou ? accents.perigo : accents.verde, 0.35) }]}>
+        <View style={[styles.caixa, tardio && alguemPagou ? styles.caixaPerigo : null]}>
           <Text style={styles.rotulo}>{alguemPagou ? 'QUEM PAGOU RECEBE' : 'NINGUÉM PAGOU AINDA'}</Text>
           <Text style={styles.grande}>{alguemPagou ? '100% de volta' : 'Sem cobrança'}</Text>
           <Text style={styles.txt}>
@@ -58,9 +58,9 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
         </View>
       ) : (
         <>
-          <View style={[styles.caixa, { borderColor: alpha(pct === 1 ? accents.verde : pct > 0 ? accents.branco : accents.perigo, 0.35) }]}>
+          <View style={[styles.caixa, pct === 0 && a.meu_valor > 0 ? styles.caixaPerigo : null]}>
             <Text style={styles.rotulo}>{a.meu_valor > 0 ? 'VOCÊ RECEBE DE VOLTA' : 'NADA FOI COBRADO'}</Text>
-            <Text style={[styles.grande, { color: pct === 0 && a.meu_valor > 0 ? colors.error : colors.textPrimary }]}>{brl(devolve)}</Text>
+            <Text style={[styles.grande, { color: pct === 0 && a.meu_valor > 0 ? '#FF9FA2' : colors.textPrimary }]}>{brl(devolve)}</Text>
             <Text style={styles.txt}>
               {a.meu_valor > 0
                 ? `${Math.round(pct * 100)}% do que você pagou, no mesmo Pix${creditoUsado > 0 ? ' (a parte paga com crédito volta como crédito)' : ''}.`
@@ -74,10 +74,11 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
               <View style={styles.regua}>
                 {FAIXAS.map((f) => {
                   const ativa = f.pct === pct;
-                  const c = f.pct === 1 ? accents.verde : f.pct > 0 ? accents.branco : accents.perigo;
+                  const estilo = !ativa ? null : f.pct === 1 ? styles.faixaVerde : f.pct > 0 ? styles.faixaNeutra : styles.faixaPerigo;
+                  const cor = !ativa ? colors.textSecondary : f.pct === 1 ? selecao.texto : f.pct > 0 ? colors.textPrimary : '#FF9FA2';
                   return (
-                    <View key={f.titulo} style={[styles.faixa, ativa && { borderColor: alpha(c, 0.6), backgroundColor: alpha(c, 0.1) }]}>
-                      <Text style={[styles.faixaV, { color: ativa ? c : colors.textSecondary }]}>{f.valor}</Text>
+                    <View key={f.titulo} style={[styles.faixa, estilo]} accessibilityState={{ selected: ativa }}>
+                      <Text style={[styles.faixaV, { color: cor }]}>{f.valor}</Text>
                       <Text style={styles.faixaT}>{f.titulo}</Text>
                     </View>
                   );
@@ -98,22 +99,26 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
         {motivos.map((m) => <Chip key={m} label={m} active={motivo === m} onPress={() => setMotivo(m)} />)}
       </View>
-      <Button title={tudo ? 'Confirmar cancelamento' : 'Sair do treino'} variant="danger" loading={busy} onPress={async () => { setBusy(true); try { await onConfirm(motivo); } finally { setBusy(false); } }} />
+      <Button title={tudo ? 'Confirmar cancelamento' : 'Sair do treino'} variant="destructive" loading={busy} onPress={async () => { setBusy(true); try { await onConfirm(motivo); } finally { setBusy(false); } }} />
       <Button title="Manter treino" variant="ghost" onPress={onClose} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  caixa: { padding: 16, borderRadius: radius.lg, borderWidth: 1, backgroundColor: glass.fillStrong, borderTopColor: glass.highlight, marginBottom: 14 },
-  rotulo: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  grande: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1, marginTop: 4 },
-  txt: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  caixa: { padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong, borderTopColor: glass.highlight, marginBottom: 14 },
+  caixaPerigo: { borderColor: alpha(accents.perigo, 0.3), borderTopColor: alpha(accents.perigo, 0.45), backgroundColor: alpha(accents.perigo, 0.06) },
+  rotulo: { ...kicker, color: colors.textSecondary },
+  grande: { color: colors.textPrimary, ...tipo.numero, fontSize: 32, letterSpacing: -1.1, marginTop: 4 },
+  txt: { color: colors.textSecondary, ...tipo.legenda, fontSize: 13, lineHeight: 19, marginTop: 6 },
   regua: { flexDirection: 'row', gap: 6 },
   faixa: { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fill },
+  faixaVerde: { borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
+  faixaNeutra: { borderColor: colors.borderStrong, borderTopColor: 'rgba(255,255,255,0.22)', backgroundColor: glass.fillStrong },
+  faixaPerigo: { borderColor: alpha(accents.perigo, 0.45), backgroundColor: alpha(accents.perigo, 0.08) },
   faixaV: { fontFamily: fonts.semi, fontSize: 13 },
-  faixaT: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 10.5, marginTop: 2 },
+  faixaT: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 2 },
   muda: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   mudaT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 },
-  secao: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6, marginBottom: 8 },
+  secao: { ...kicker, color: colors.textSecondary, marginBottom: 8 },
 });

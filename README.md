@@ -136,18 +136,22 @@ O alvo oficial continua sendo Android e iOS.
 - Logo: pino de localização verde com a pessoa de braços erguidos, o halter branco no peito e o anel de chegada no chão; abaixo, **Personal** em branco e ***Prime*** em verde itálico.
   - Matrizes em vetor: `assets/brand/personal-prime-logo.svg` (completa) e `assets/brand/personal-prime-marca.svg` (só o símbolo). Ícone, ícone adaptativo, splash e favicon em `assets/` saem dessas matrizes.
   - No app: `components/brand/Marca.tsx` tem `Marca` (símbolo), `Logo` (vertical ou horizontal) e `NomeMarca` (só o nome). `components/brand/LogoAnimada.tsx` faz o pino descer e pousar enquanto o anel solta ondas; aparece na introdução e no login.
-- Direção: escuro premium com vidro. Fundo preto-esverdeado, cartões translúcidos com borda fina e brilho suave no topo, gradientes discretos e destaques em verde-esmeralda e verde-água. Sem neon, sem desfoque pesado, sem sombras fortes.
-- Tipografia: Sora em todo o app. Títulos e números em Sora SemiBold (`fonts.display`), rótulos e botões em `fonts.semi`, sobretítulos em maiúsculas espaçadas (`kicker`). Montserrat ExtraBold (`fonts.marca`) só no nome da logo.
-- Cores (`theme/colors.ts`):
-  - **Esmeralda** `#45C987` (`primary`) para ação, Sinal Verde e estado ativo.
-  - **Verde-água** `#3CC8B4` (`aqua`) como segundo tom.
-  - **Menta** `#9BE7C4` (`mint`) para links, valores em destaque e ícones ativos.
-  - **Fundo** `#030806`. O verde da logo `#3AB46C` (`marca`) fica só na marca.
-  - Texto quase branco `#F3F7F5`. Sobre verde, o texto é verde bem escuro (`onPrimary`, `sobreSolido`).
-- Tons de apoio (`accents`): prata `#A3B2AA` para estados neutros. Vermelho `#FF5A5F` só para SOS, cancelamento e erro.
-- Vidro: `vidro` (preenchimento, borda e borda de cima mais clara) e `Sheen` (reflexo diagonal) em `components/ui/Glass.tsx`. Rodapés, folhas e janelas usam a superfície opaca `surfaceSolid`. Campos e códigos ficam num "poço" escuro, mais fundo que o cartão.
-- Botão principal com gradiente esmeralda → verde-água (`gradients.primary`). Botão secundário em vidro. Barra de abas flutuante em cápsula de vidro.
-- Blocos de destaque (`Tile`): vidro tingido pela cor do bloco ou sólido (`solido`). O sólido verde usa o gradiente esmeralda → verde-água, e o branco, o gradiente menta.
+- Direção: escuro premium, vidro moderado e fintech moderna. Fundo preto-esverdeado, superfícies grafite translúcidas com borda fina e luz no alto, gradientes discretos. Sem neon, sem desfoque pesado, sem sombras fortes.
+- Hierarquia de cor (`theme/colors.ts`), para o verde não tomar a tela:
+  1. **Esmeralda sólido** (`gradients.primary`): só a ação principal da tela, o estado ligado e o dado atual de um gráfico.
+  2. **Esmeralda tingido** (`selecao`): item escolhido (dia, horário, opção, filtro) e status positivo.
+  3. **Menta** `#9BE7C4` (`mint`): detalhes pequenos, como valores positivos, links e ícones ativos.
+  4. **Grafite e branco**: todo o resto, incluindo superfícies, ícones, rótulos e botões secundários.
+  5. **Vermelho** `#FF5A5F`: só SOS, ações destrutivas e erros.
+- Cores de base: esmeralda `#45C987` (`primary`), verde-água `#3CC8B4`, fundo `#030806`, superfícies `surfaceSolid` `#0F1312` e `surfaceRaised` `#161B19`. Texto em quatro níveis (`textPrimary`, `textSecondary`, `textMuted`, `textDisabled`). O verde da logo `#3AB46C` (`marca`) fica só na marca.
+- Tipografia: Sora em todo o app, numa escala única (`tipo`: `display`, `h1`, `h2`, `h3`, `corpo`, `corpoP`, `legenda`, `rotulo`). Valores em dinheiro usam `tipo.numero`, com algarismos de largura fixa. Corpo a partir de 12 px; 11 px só em sobretítulos em maiúsculas espaçadas (`kicker`). Montserrat ExtraBold (`fonts.marca`) só no nome da logo.
+- Escalas: raios (`radius`: 8, 12, 16, 20, 24, 28 nas folhas e pílula), espaçamentos (`space`), sombras (`sombra.cartao`, `flutuante` e `acao`; no Android só elevação em superfícies opacas) e tempos de animação (`tempo`).
+- Vidro (`components/ui/Glass.tsx`): `vidro` e `Sheen` nos cartões; `CartaoDestaque` para o bloco principal de uma tela (saldo, Pix, resumo do treino); "poço" (`poco`) para campos, códigos e valores copiáveis. Desfoque real (`expo-blur`) só no que fica por cima do conteúdo: `Veu` atrás de folhas e janelas, `Fosco` na barra do mapa e na folha de resultados, `BotaoFosco` nos botões sobre fotos. No Android, onde o desfoque custa caro, essas peças usam grafite quase opaco.
+- Botões em níveis (`components/ui/Button.tsx`): `primary` (degradê esmeralda, um por tela), `secondary` (vidro grafite), `ghost` (só texto), `danger` (entrada para algo destrutivo, vidro tingido de vermelho) e `destructive` (a confirmação final, vermelho sólido). Desligado fica grafite com texto apagado, sem verde desbotado.
+- Peças comuns (`components/ui/Common.tsx`): `TopoTela` e `BotaoVoltar` (voltar em círculo de vidro em toda tela interna), `Segmentos` (controle segmentado com indicador que desliza), `Chave` (interruptor visual animado) e `coresDaChave` (cores dos interruptores nativos), `Carregando` e `Empty` (estado vazio com a ação dentro). Esqueletos (`Skeleton`, `CardSkeleton`, `TimeGridCarregando`) no formato do conteúdo que vai chegar.
+- Perfil do aluno e do personal com o mesmo cabeçalho (`components/ui/Perfil.tsx`: `CabecalhoPerfil` e `SelosConta`).
+- Microinterações: toque com leve escala (`Tap`) e vibração curta; entradas em fade e subida (`Reveal`); valores que contam até o número (`CountUp`). Tudo curto (120 a 320 ms).
+- Blocos de destaque (`Tile`): vidro tingido pela cor do bloco ou sólido (`solido`), usados com moderação.
 - Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`). O fundo das telas tem uma luz esmeralda suave no topo (`GlowBackdrop`). Avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones). Confirmações e avisos usam a janela do próprio app (`components/ui/Dialogo.tsx`), que também funciona na web.
 - Fluxo inspirado em apps de entrega e mobilidade: o treino do dia fica no topo do Início, como um pedido a caminho (ao vivo, código liberado, Pix a pagar ou turma se formando); vitrines com Sinal Verde, favoritos e mais bem avaliados; mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Código → Treino → Feito).

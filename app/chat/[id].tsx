@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon, type IconName } from '@/components/ui/Icon';
-import { Avatar, Empty } from '@/components/ui/Common';
+import { Icon } from '@/components/ui/Icon';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { Avatar, BotaoVoltar, Empty } from '@/components/ui/Common';
+import { Tap } from '@/components/ui/Motion';
 import { semContorno } from '@/components/ui/Input';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { LinearGradient } from 'expo-linear-gradient';
-import { accents, alpha, colors, fonts, glass, gradients, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, poco, radius } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { diaRelativo, hhmm } from '@/lib/format';
 import { useAuth } from '@/store/authStore';
@@ -44,21 +46,21 @@ export default function Chat() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <GlowBackdrop />
       <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityLabel="Voltar"><Icon name="arrow-left" size={24} color={colors.textPrimary} /></Pressable>
-          <View style={{ marginLeft: 14 }}><Avatar uri={!souPersonal ? a?.personal_avatar : undefined} nome={nome || '?'} size={38} /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <BotaoVoltar />
+          <View style={{ marginLeft: 12 }}><Avatar uri={!souPersonal ? a?.personal_avatar : undefined} nome={nome || '?'} size={38} /></View>
           <View style={{ marginLeft: 10, flex: 1 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.2 }} numberOfLines={1}>{nome}</Text>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 }} numberOfLines={1}>{a ? `Treino ${diaRelativo(a.inicio).toLowerCase()} às ${hhmm(a.inicio)}` : 'Chat do treino'}{grupo && a ? ` · ${a.nomes.join(', ')}` : ''}</Text>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }} numberOfLines={1}>{a ? `Treino ${diaRelativo(a.inicio).toLowerCase()} às ${hhmm(a.inicio)}` : 'Chat do treino'}{grupo && a ? ` · ${a.nomes.join(', ')}` : ''}</Text>
           </View>
           {a && (
-            <Pressable onPress={() => router.push(souPersonal ? `/(personal)/agendamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)} hitSlop={10} accessibilityLabel="Ver treino" style={{ width: 38, height: 38, borderRadius: 12, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="calendar" size={17} color={colors.mint} />
-            </Pressable>
+            <Tap onPress={() => router.push(souPersonal ? `/(personal)/agendamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)} hitSlop={10} scaleTo={0.9} accessibilityRole="button" accessibilityLabel="Ver treino" style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="calendar" size={17} color={colors.textPrimary} />
+            </Tap>
           )}
         </View>
         {liberado && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, padding: 10, borderRadius: radius.md, backgroundColor: alpha(accents.verde, 0.07), borderWidth: 1, borderColor: alpha(accents.verde, 0.2), borderTopColor: alpha(accents.verde, 0.38) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, padding: 10, borderRadius: radius.md, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }}>
             <Icon name="shield" size={16} color={colors.mint} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, flex: 1 }}>
               <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>Chat protegido. </Text>
@@ -80,31 +82,31 @@ export default function Chat() {
               renderItem={({ item }) => {
                 const meu = item.autor_id === user.id;
                 const doPersonal = !!a && item.autor_id === a.personal_profile_id;
+                // a minha mensagem: esmeralda tingido com texto claro (o verde sólido fica para o botão de enviar)
                 return (
-                  <View style={{ alignSelf: meu ? 'flex-end' : 'flex-start', maxWidth: '80%', overflow: 'hidden', backgroundColor: meu ? colors.primary : glass.fill, borderRadius: radius.lg, borderBottomRightRadius: meu ? 4 : radius.lg, borderBottomLeftRadius: meu ? radius.lg : 4, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: meu ? 'rgba(255,255,255,0.16)' : glass.border, borderTopColor: meu ? 'rgba(255,255,255,0.36)' : glass.highlight }}>
-                    {meu && <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
-                    {grupo && !meu && <Text style={{ color: doPersonal ? colors.mint : colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginBottom: 3 }}>{doPersonal ? a!.personal_nome.split(' ')[0] : 'Turma'}</Text>}
-                    <Text style={{ color: meu ? colors.onPrimary : colors.textPrimary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 }}>{item.texto}</Text>
-                    <Text style={{ color: meu ? alpha(colors.onPrimary, 0.6) : colors.textMuted, fontFamily: fonts.regular, fontSize: 10, marginTop: 4, textAlign: 'right' }}>{hhmm(item.criado_em)}</Text>
-                  </View>
+                  <Animated.View entering={FadeIn.duration(220)} style={{ alignSelf: meu ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: meu ? 'rgba(69,201,135,0.16)' : glass.fill, borderRadius: radius.lg, borderBottomRightRadius: meu ? 6 : radius.lg, borderBottomLeftRadius: meu ? radius.lg : 6, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: meu ? 'rgba(69,201,135,0.3)' : glass.border, borderTopColor: meu ? 'rgba(155,231,196,0.45)' : glass.highlight }}>
+                    {grupo && !meu && <Text style={{ color: doPersonal ? colors.mint : colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginBottom: 3 }}>{doPersonal ? a!.personal_nome.split(' ')[0] : 'Turma'}</Text>}
+                    <Text style={{ color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21 }}>{item.texto}</Text>
+                    <Text style={{ color: meu ? 'rgba(155,231,196,0.75)' : colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{hhmm(item.criado_em)}</Text>
+                  </Animated.View>
                 );
               }}
             />
             {!!erro && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: alpha(accents.perigo, 0.1), borderWidth: 1, borderColor: alpha(accents.perigo, 0.35) }}>
+              <Animated.View entering={FadeIn.duration(200)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: alpha(accents.perigo, 0.1), borderWidth: 1, borderColor: alpha(accents.perigo, 0.35), borderLeftWidth: 3, borderLeftColor: colors.error }}>
                 <Icon name="shield-off" size={15} color={colors.error} />
-                <Text style={{ color: colors.error, fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, flex: 1 }}>{erro}</Text>
-              </View>
+                <Text style={{ color: '#FFD2D3', fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 18, flex: 1 }}>{erro}</Text>
+              </Animated.View>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', padding: 12, gap: 10, borderTopWidth: 1, borderTopColor: glass.highlight, backgroundColor: colors.surfaceSolid }}>
-              <TextInput value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline style={{ flex: 1, maxHeight: 110, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: glass.border, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 10, color: colors.textPrimary, fontFamily: fonts.regular, ...semContorno }} accessibilityLabel="Escrever mensagem" />
-              <Pressable onPress={enviar} disabled={!txt.trim()} style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', backgroundColor: txt.trim() ? colors.primary : 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Enviar">
+              <TextInput value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline selectionColor={colors.primary} style={{ flex: 1, maxHeight: 110, minHeight: 46, ...poco, borderRadius: 23, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 14.5, ...semContorno }} accessibilityLabel="Escrever mensagem" />
+              <Tap onPress={enviar} disabled={!txt.trim()} scaleTo={0.9} style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', backgroundColor: txt.trim() ? colors.primary : 'rgba(255,255,255,0.06)', borderWidth: txt.trim() ? 0 : 1, borderColor: glass.border, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Enviar" accessibilityState={{ disabled: !txt.trim() }}>
                 {txt.trim() ? (
                   <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name="send" size={20} color={colors.onPrimary} />
                   </LinearGradient>
-                ) : <Icon name="send" size={20} color={colors.textMuted} />}
-              </Pressable>
+                ) : <Icon name="send" size={20} color={colors.textDisabled} />}
+              </Tap>
             </View>
           </KeyboardAvoidingView>
         )}

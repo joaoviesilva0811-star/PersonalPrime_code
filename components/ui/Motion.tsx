@@ -10,16 +10,16 @@ import { colors, radius } from '@/theme/colors';
 /** Entrada escalonada: <Reveal i={n}> — cada item sobe e aparece com mola. */
 export function Reveal({ i = 0, children, style }: { i?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(i, 10) * 70).duration(480).springify().damping(16)} style={style}>
+    <Animated.View entering={FadeInDown.delay(Math.min(i, 10) * 60).duration(420).springify().damping(20).stiffness(170)} style={style}>
       {children}
     </Animated.View>
   );
 }
 export const RevealUp = ({ i = 0, children, style }: { i?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) => (
-  <Animated.View entering={FadeInUp.delay(i * 70).duration(480).springify().damping(16)} style={style}>{children}</Animated.View>
+  <Animated.View entering={FadeInUp.delay(i * 60).duration(420).springify().damping(20).stiffness(170)} style={style}>{children}</Animated.View>
 );
 export const Pop = ({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) => (
-  <Animated.View entering={ZoomIn.delay(delay).springify().damping(11)} style={style}>{children}</Animated.View>
+  <Animated.View entering={ZoomIn.delay(delay).springify().damping(14).stiffness(180)} style={style}>{children}</Animated.View>
 );
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -67,9 +67,9 @@ export function Skeleton({ height = 16, width = '100%', radiusPx = 12, style }: 
   useEffect(() => { p.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.linear }), -1); }, [p]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [-260, 260]) }] }));
   return (
-    <View style={[{ height, width, borderRadius: radiusPx, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, borderTopColor: 'rgba(255,255,255,0.13)' }, style]}>
+    <View style={[{ height, width, borderRadius: radiusPx, backgroundColor: 'rgba(255,255,255,0.05)', overflow: 'hidden' }, style]}>
       <Animated.View style={[{ ...absolute }, a]}>
-        <LinearGradient colors={['transparent', 'rgba(155,231,196,0.06)', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
+        <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.06)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, width: 260 }} />
       </Animated.View>
     </View>
   );
@@ -81,10 +81,10 @@ export function CardSkeleton({ n = 3 }: { n?: number }) {
     <View style={{ gap: 16 }}>
       {Array.from({ length: n }, (_, i) => (
         <Reveal key={i} i={i}>
-          <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
-            <Skeleton height={120} radiusPx={0} />
-            <View style={{ padding: 16, gap: 10, backgroundColor: colors.surface }}>
-              <Skeleton height={18} width="60%" /><Skeleton height={12} width="40%" /><Skeleton height={12} width="80%" />
+          <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, borderTopColor: 'rgba(255,255,255,0.12)', backgroundColor: colors.surface }}>
+            <Skeleton height={112} radiusPx={0} />
+            <View style={{ padding: 16, gap: 10 }}>
+              <Skeleton height={16} width="58%" radiusPx={6} /><Skeleton height={12} width="38%" radiusPx={6} /><Skeleton height={12} width="78%" radiusPx={6} />
             </View>
           </View>
         </Reveal>
@@ -106,7 +106,7 @@ export function CountUp({ value, format = (n: number) => String(Math.round(n)), 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value, duration]);
-  return <Text style={style}>{format(v)}</Text>;
+  return <Text style={[{ fontVariant: ['tabular-nums'] }, style]}>{format(v)}</Text>;
 }
 
 /** Barra que cresce de baixo para cima. */

@@ -1,17 +1,18 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/ui/Icon';
 import { api } from '@/lib/api';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Badge, Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
+import { Avatar, Card, InlineAlert, SectionTitle } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { colors, fonts, radius, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
-import { AccentIcon, Pilar, Tile } from '@/components/brand/Tile';
+import { AccentIcon } from '@/components/brand/Tile';
+import { CabecalhoPerfil, SelosConta } from '@/components/ui/Perfil';
 import { Tap } from '@/components/ui/Motion';
 import { brl, dataCurta } from '@/lib/format';
 import type { Bloqueado, Creditos, Parq } from '@/types';
@@ -45,23 +46,9 @@ export default function PerfilAluno() {
 
   return (
     <Screen>
-      <Tile cor="verde" style={{ marginTop: 4, marginBottom: 14, padding: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable onPress={trocarFoto} accessibilityLabel="Trocar foto de perfil">
-            <Avatar uri={user.avatar_url} nome={user.nome} size={76} />
-            <View style={{ position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background }}><Icon name="camera" size={14} color={colors.onPrimary} /></View>
-          </Pressable>
-          <View style={{ flex: 1, marginLeft: 16 }}>
-            <Text style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 }}>ALUNO PRIME</Text>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.7, marginTop: 2 }} numberOfLines={1}>{user.nome}</Text>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }} numberOfLines={1}>{user.email}</Text>
-          </View>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-          {user.telefoneVerificado ? <Pilar icon="check-circle" cor="verde" label="Telefone verificado" /> : <Pilar icon="alert-triangle" cor="branco" label="Telefone não verificado" />}
-          {user.telefone_emergencia ? <Pilar icon="heart" cor="branco" label="Contato de emergência" /> : <Pilar icon="heart" cor="perigo" label="Sem contato de emergência" />}
-        </View>
-      </Tile>
+      <CabecalhoPerfil nome={user.nome} email={user.email} avatar={user.avatar_url} papel="Aluno Prime" onTrocarFoto={trocarFoto}>
+        <SelosConta verificado={!!user.telefoneVerificado} emergencia={!!user.telefone_emergencia} />
+      </CabecalhoPerfil>
       {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}
 
       <SaudeECreditos />
@@ -105,7 +92,7 @@ function SaudeECreditos() {
           <AccentIcon name="activity" cor={parq?.valido ? 'verde' : 'branco'} size={38} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Questionário de saúde (PAR-Q)</Text>
-            <Text style={{ color: parq && !parq.valido ? colors.error : colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>{parqTxt}</Text>
+            <Text style={{ color: parq && !parq.valido ? '#FF8A8E' : colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2 }}>{parqTxt}</Text>
           </View>
           <Icon name="chevron-right" size={18} color={colors.textMuted} />
         </Tap>
@@ -114,7 +101,7 @@ function SaudeECreditos() {
           <AccentIcon name="tag" cor="verde" size={38} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
-            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 }}>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
               {cred && cred.saldo > 0 ? `Descontado no seu próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${dataCurta(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
             </Text>
           </View>

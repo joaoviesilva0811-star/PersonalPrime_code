@@ -1,15 +1,15 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { Chip, Empty, InlineAlert, Sheet } from '@/components/ui/Common';
+import { Chip, Empty, InlineAlert, Segmentos, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { CountUp, Reveal, Tap } from '@/components/ui/Motion';
+import { CardSkeleton, CountUp, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { accents, alpha, colors, fonts, glass, radius, sobreSolido, vidro } from '@/theme/colors';
-import { Sheen } from '@/components/ui/Glass';
+import { accents, colors, fonts, glass, kicker, radius, tipo, vidro } from '@/theme/colors';
+import { CartaoDestaque, Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
 import { brl, dataCurta, hhmm, quando } from '@/lib/format';
 import { formatarCPF, validarChavePix, validarCPF, SAQUE_MINIMO } from '@/lib/rules';
@@ -47,20 +47,27 @@ export default function CarteiraTela() {
       <Text style={s.sub}>O valor de cada treino fica guardado até ele acontecer e cai aqui depois da liberação.</Text>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!!aviso && <InlineAlert kind="success">{aviso}</InlineAlert>}
-      {!c ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (<>
+      {!c ? <CardSkeleton n={2} /> : (<>
         <Reveal i={0}>
-          <Tile cor="branco" solido style={{ padding: 18 }}>
+          <CartaoDestaque>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={s.overS}>DISPONÍVEL PARA SAQUE</Text>
-              <View style={s.icPreto}><Icon name="wallet" size={17} color={colors.mint} /></View>
+              <Text style={s.over}>DISPONÍVEL PARA SAQUE</Text>
+              <View style={s.icCartao}><Icon name="wallet" size={17} color={colors.textPrimary} /></View>
             </View>
             <CountUp value={c.disponivel} format={brl} style={s.saldo} />
-            <Text style={s.overS2}>{c.treinos_mes} {c.treinos_mes === 1 ? 'treino' : 'treinos'} e {brl(c.recebido_mes)} recebidos neste mês</Text>
-            <Tap onPress={() => (c.recebimento ? setSheet('sacar') : setSheet('dados'))} style={[s.sacar, c.disponivel < SAQUE_MINIMO && { opacity: 0.5 }]} disabled={c.disponivel < SAQUE_MINIMO && !!c.recebimento} accessibilityRole="button" accessibilityLabel="Sacar via Pix">
-              <Icon name="send" size={17} color={colors.mint} />
-              <Text style={s.sacarT}>{c.recebimento ? 'Sacar via Pix' : 'Cadastrar chave Pix para sacar'}</Text>
-            </Tap>
-          </Tile>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+              <Icon name="check-circle" size={13} color={colors.mint} />
+              <Text style={s.over2}>{c.treinos_mes} {c.treinos_mes === 1 ? 'treino' : 'treinos'} e {brl(c.recebido_mes)} recebidos neste mês</Text>
+            </View>
+            <Button
+              title={c.recebimento ? 'Sacar via Pix' : 'Cadastrar chave Pix para sacar'}
+              icon={c.recebimento ? 'send' : 'credit-card'}
+              onPress={() => (c.recebimento ? setSheet('sacar') : setSheet('dados'))}
+              disabled={c.disponivel < SAQUE_MINIMO && !!c.recebimento}
+              style={{ marginTop: 18 }}
+            />
+            {c.disponivel < SAQUE_MINIMO && !!c.recebimento && <Text style={[s.over2, { textAlign: 'center', marginTop: 8 }]}>Saque a partir de {brl(SAQUE_MINIMO)}</Text>}
+          </CartaoDestaque>
         </Reveal>
 
         <Reveal i={1}>
@@ -88,7 +95,7 @@ export default function CarteiraTela() {
               <Sheen radius={radius.lg - 1} />
               {c.a_receber.map((r, i) => (
                 <Tap key={r.agendamento_id} onPress={() => router.push(`/(personal)/agendamento/${r.agendamento_id}`)} scaleTo={0.99} style={[s.item, i > 0 && s.itemB]}>
-                  <AccentIcon name={r.em_analise ? 'alert-triangle' : r.status === 'concluido' || r.status === 'nao_compareceu' ? 'clock' : 'calendar'} cor={r.em_analise ? 'perigo' : r.status === 'concluido' || r.status === 'nao_compareceu' ? 'branco' : 'verde'} size={36} />
+                  <AccentIcon name={r.em_analise ? 'alert-triangle' : r.status === 'concluido' || r.status === 'nao_compareceu' ? 'clock' : 'calendar'} cor={r.em_analise ? 'perigo' : 'branco'} size={36} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={s.itemT} numberOfLines={1}>{r.aluno_nome}</Text>
                     <Text style={s.itemS}>{r.em_analise ? 'Em análise' : r.liberar_em ? `Libera ${quando(r.liberar_em)}` : `Treino ${dataCurta(r.inicio)} às ${hhmm(r.inicio)}`}</Text>
@@ -101,10 +108,12 @@ export default function CarteiraTela() {
         )}
 
         <Reveal i={3}>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 24, marginBottom: 12 }}>
-            <Chip label="Extrato" active={aba === 'extrato'} onPress={() => setAba('extrato')} />
-            <Chip label={`Saques${c.saques.length ? ` (${c.saques.length})` : ''}`} active={aba === 'saques'} onPress={() => setAba('saques')} />
-          </View>
+          <Segmentos
+            opcoes={[{ id: 'extrato', label: 'Extrato' }, { id: 'saques', label: `Saques${c.saques.length ? ` · ${c.saques.length}` : ''}` }]}
+            valor={aba}
+            onChange={setAba}
+            style={{ marginTop: 28, marginBottom: 12 }}
+          />
           {aba === 'extrato' ? (
             c.lancamentos.length === 0 ? <Empty icon="file-text" title="Nenhuma movimentação ainda" text="Quando um treino for liberado, ele aparece aqui." /> : (
               <View style={s.lista}>
@@ -114,12 +123,12 @@ export default function CarteiraTela() {
                   const entrada = l.valor >= 0;
                   return (
                     <View key={l.id} style={[s.item, i > 0 && s.itemB]}>
-                      <View style={[s.lancIc, { backgroundColor: alpha(entrada ? accents.verde : accents.branco, 0.08), borderColor: alpha(entrada ? accents.verde : accents.branco, 0.2) }]}><Icon name={info.icon} size={16} color={entrada ? colors.mint : accents.branco} /></View>
+                      <View style={s.lancIc}><Icon name={info.icon} size={16} color={entrada ? colors.mint : colors.textSecondary} /></View>
                       <View style={{ flex: 1, marginLeft: 12 }}>
                         <Text style={s.itemT} numberOfLines={1}>{l.descricao || info.titulo}</Text>
                         <Text style={s.itemS}>{dataCurta(l.criado_em)} · {hhmm(l.criado_em)}{l.bruto != null && l.taxa != null ? ` · ${brl(l.bruto)} − taxa ${brl(l.taxa)}` : ''}</Text>
                       </View>
-                      <Text style={[s.itemV, { color: entrada ? accents.verde : colors.textPrimary }]}>{entrada ? '+' : '−'} {brl(Math.abs(l.valor))}</Text>
+                      <Text style={[s.itemV, { color: entrada ? colors.mint : colors.textPrimary }]}>{entrada ? '+' : '−'} {brl(Math.abs(l.valor))}</Text>
                     </View>
                   );
                 })}
@@ -129,10 +138,10 @@ export default function CarteiraTela() {
             <View style={s.lista}>
               <Sheen radius={radius.lg - 1} />
               {c.saques.map((q, i) => {
-                const st = q.status === 'pago' ? { t: 'Pago', cor: accents.verde } : q.status === 'recusado' ? { t: 'Devolvido ao saldo', cor: accents.perigo } : { t: 'Em processamento', cor: accents.branco };
+                const st = q.status === 'pago' ? { t: 'Pago', cor: colors.mint } : q.status === 'recusado' ? { t: 'Devolvido ao saldo', cor: accents.perigo } : { t: 'Em processamento', cor: colors.textSecondary };
                 return (
                   <View key={q.id} style={[s.item, i > 0 && s.itemB]}>
-                    <View style={[s.lancIc, { backgroundColor: alpha(st.cor, 0.08), borderColor: alpha(st.cor, 0.2) }]}><Icon name="send" size={16} color={st.cor} /></View>
+                    <View style={s.lancIc}><Icon name="send" size={16} color={st.cor} /></View>
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={s.itemT}>{brl(q.valor)}</Text>
                       <Text style={s.itemS}>{dataCurta(q.solicitado_em)}{q.chave_pix_mascarada ? ` · ${q.chave_pix_mascarada}` : ''}</Text>
@@ -171,7 +180,7 @@ export default function CarteiraTela() {
 
 function Bloco({ icon, cor, titulo, valor, sub }: { icon: IconName; cor: 'verde' | 'branco' | 'perigo'; titulo: string; valor: number; sub: string }) {
   return (
-    <Tile cor={cor} style={{ flex: 1, padding: 14 }}>
+    <Tile cor={cor === 'perigo' ? 'perigo' : 'branco'} style={{ flex: 1, padding: 14 }}>
       <AccentIcon name={icon} cor={cor} size={30} />
       <Text style={s.blocoT}>{titulo}</Text>
       <CountUp value={valor} format={brl} style={s.blocoV} />
@@ -250,27 +259,25 @@ function DadosSheet({ visible, onClose, onOk }: { visible: boolean; onClose: () 
 }
 
 const s = StyleSheet.create({
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9 },
+  titulo: { color: colors.textPrimary, ...tipo.h1 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 4, marginBottom: 16 },
-  overS: { color: sobreSolido.suave, fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.8 },
-  overS2: { color: sobreSolido.suave, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
-  icPreto: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: sobreSolido.forte },
-  saldo: { color: sobreSolido.forte, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.5, marginTop: 6 },
-  sacar: { marginTop: 16, height: 50, borderRadius: radius.md, backgroundColor: sobreSolido.forte, borderWidth: 1, borderColor: 'rgba(4,20,13,0.4)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  sacarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
+  over: { ...kicker, color: colors.textSecondary },
+  over2: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5 },
+  icCartao: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  saldo: { color: colors.textPrimary, ...tipo.numero, fontSize: 40, letterSpacing: -1.5, marginTop: 8 },
   trio: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  blocoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginTop: 10 },
-  blocoV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.6, marginTop: 2 },
-  blocoS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4, lineHeight: 15 },
+  blocoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12.5, marginTop: 12 },
+  blocoV: { color: colors.textPrimary, ...tipo.numero, fontSize: 20, letterSpacing: -0.6, marginTop: 2 },
+  blocoS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 4, lineHeight: 16 },
   regra: { flexDirection: 'row', gap: 8, marginTop: 14, padding: 12, borderRadius: radius.md, ...vidro },
   regraT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, flex: 1 },
-  secao: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.3, marginTop: 24, marginBottom: 12 },
+  secao: { color: colors.textPrimary, ...tipo.h3, marginTop: 28, marginBottom: 12 },
   lista: { ...vidro, borderRadius: radius.lg, overflow: 'hidden' },
   item: { flexDirection: 'row', alignItems: 'center', padding: 14 },
   itemB: { borderTopWidth: 1, borderTopColor: colors.border },
   itemT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   itemS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
-  itemV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginLeft: 8 },
-  lancIc: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border },
+  itemV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginLeft: 8, fontVariant: ['tabular-nums'] },
+  lancIc: { width: 36, height: 36, borderRadius: radius.sm - 1, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   rotulo: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12, marginBottom: 8, marginLeft: 4 },
 });

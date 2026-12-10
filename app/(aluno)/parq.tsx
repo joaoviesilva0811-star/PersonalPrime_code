@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { Screen } from '@/components/ui/Screen';
-import { Checkbox, InlineAlert } from '@/components/ui/Common';
+import { Checkbox, InlineAlert, TopoTela } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon } from '@/components/ui/Icon';
-import { Pop, Reveal, Tap } from '@/components/ui/Motion';
+import { Pop, Reveal, Skeleton, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { dataCurta } from '@/lib/format';
 import type { Parq } from '@/types';
@@ -77,11 +78,7 @@ export default function ParqTela() {
 
   return (
     <Screen>
-      <View style={s.topo}>
-        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/(aluno)/(tabs)/perfil'))} style={s.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
-          <Icon name="arrow-left" size={20} color={colors.textPrimary} />
-        </Tap>
-      </View>
+      <TopoTela titulo="PAR-Q" onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/(aluno)/(tabs)/perfil'))} />
       <Text style={s.titulo}>Questionário de saúde</Text>
       <Text style={s.sub}>São 7 perguntas de sim ou não (PAR-Q), pedidas antes de qualquer atividade física. Leva um minuto e vale por um ano.</Text>
       {atual?.respondido && atual.atualizado_em && (
@@ -98,8 +95,8 @@ export default function ParqTela() {
           <Reveal key={i} i={i}>
             <View style={[s.q, resp[i] === true && { borderColor: alpha(accents.branco, 0.3), borderTopColor: alpha(accents.branco, 0.45) }]}>
               <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={[s.num, resp[i] !== null && { backgroundColor: accents.verde, borderColor: accents.verde }]}>
-                  {resp[i] !== null ? <Icon name="check" size={12} color={colors.onPrimary} strokeWidth={3} /> : <Text style={s.numT}>{i + 1}</Text>}
+                <View style={[s.num, resp[i] !== null && s.numOk]}>
+                  {resp[i] !== null ? <Icon name="check" size={12} color={selecao.texto} strokeWidth={3} /> : <Text style={s.numT}>{i + 1}</Text>}
                 </View>
                 <Text style={s.qT}>{q}</Text>
               </View>
@@ -107,9 +104,9 @@ export default function ParqTela() {
                 {[false, true].map((v) => {
                   const on = resp[i] === v;
                   return (
-                    <Tap key={String(v)} onPress={() => setResp((r) => r.map((x, j) => (j === i ? v : x)))} scaleTo={0.96}
+                    <Tap key={String(v)} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); setResp((r) => r.map((x, j) => (j === i ? v : x))); }} scaleTo={0.96}
                       style={[s.bt, on && (v ? s.btSim : s.btNao)]} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${v ? 'Sim' : 'Não'} para a pergunta ${i + 1}`}>
-                      <Text style={[s.btT, on && { color: v ? colors.textPrimary : colors.onPrimary }]}>{v ? 'Sim' : 'Não'}</Text>
+                      <Text style={[s.btT, on && { color: v ? colors.textPrimary : selecao.texto }]}>{v ? 'Sim' : 'Não'}</Text>
                     </Tap>
                   );
                 })}
@@ -137,26 +134,25 @@ export default function ParqTela() {
         <Checkbox checked={consent} onChange={setConsent} label="Autorizo o uso destas respostas, que são dados de saúde, só para a segurança dos meus treinos, conforme a Política de Privacidade." />
       </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
-      {atual === null ? <ActivityIndicator color={colors.primary} /> : <Button title="Salvar respostas" icon="check" onPress={salvar} loading={busy} disabled={!completo} />}
+      {atual === null ? <Skeleton height={54} radiusPx={radius.md} /> : <Button title="Salvar respostas" icon="check" onPress={salvar} loading={busy} disabled={!completo} />}
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  topo: { flexDirection: 'row', marginBottom: 18 },
-  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, letterSpacing: -0.9 },
+  titulo: { color: colors.textPrimary, ...tipo.h1, fontSize: 27 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 6, marginBottom: 16 },
-  progresso: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  progressoB: { height: 5, borderRadius: 3, backgroundColor: accents.verde },
-  progressoT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11, marginTop: 8 },
+  progresso: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.09)', overflow: 'hidden' },
+  progressoB: { height: 4, borderRadius: 2, backgroundColor: colors.primary },
+  progressoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12, marginTop: 8, fontVariant: ['tabular-nums'] },
   q: { padding: 14, borderRadius: radius.lg, ...vidro },
-  num: { width: 24, height: 24, borderRadius: 8, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  numT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11 },
+  num: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  numOk: { backgroundColor: selecao.fundo, borderColor: selecao.borda },
+  numT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 11.5 },
   qT: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21, flex: 1 },
   botoes: { flexDirection: 'row', gap: 8, marginTop: 12, marginLeft: 36 },
-  bt: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong },
-  btNao: { backgroundColor: accents.verde, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.42)' },
+  bt: { flex: 1, height: 42, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong },
+  btNao: { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
   btSim: { backgroundColor: alpha(accents.branco, 0.12), borderColor: alpha(accents.branco, 0.4), borderTopColor: alpha(accents.branco, 0.55) },
   btT: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
   lgpd: { marginTop: 4, padding: 14, paddingBottom: 0, borderRadius: radius.md, ...vidro, marginBottom: 14 },

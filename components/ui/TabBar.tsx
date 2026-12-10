@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sheen } from '@/components/ui/Glass';
-import { alpha, colors, fonts, glass } from '@/theme/colors';
+import { colors, fonts, glass, selecao, sombra } from '@/theme/colors';
 
 export interface TabDef { name: string; title: string; icon: IconName }
 
@@ -18,7 +18,7 @@ function TabIcon({ name, color, focused }: { name: IconName; color: import("reac
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: 54, height: 32 }}>
       <Animated.View style={[styles.pill, pill]}>
-        <LinearGradient colors={[alpha(colors.primary, 0.3), alpha(colors.aqua, 0.16)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
+        <LinearGradient colors={['rgba(155,231,196,0.14)', 'rgba(69,201,135,0.06)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
       </Animated.View>
       <Animated.View style={a}><Icon name={name} size={20} color={color as string} strokeWidth={focused ? 2.2 : 1.9} /></Animated.View>
     </View>
@@ -42,8 +42,8 @@ export function AppTabs({ tabs }: { tabs: TabDef[] }) {
         headerShown: false,
         animation: 'fade',
         tabBarActiveTintColor: colors.mint,
-        tabBarInactiveTintColor: '#66756D',
-        tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 10.5, marginTop: 1, letterSpacing: 0.1 },
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { fontFamily: fonts.semi, fontSize: 11, marginTop: 1, letterSpacing: 0.1 },
         tabBarStyle: {
           backgroundColor: 'transparent',
           borderTopWidth: 0,
@@ -67,14 +67,14 @@ export function AppTabs({ tabs }: { tabs: TabDef[] }) {
 }
 
 const styles = StyleSheet.create({
-  pill: { position: 'absolute', width: 54, height: 32, borderRadius: 16, borderWidth: 1, borderColor: alpha(colors.primary, 0.32), borderTopColor: alpha(colors.mint, 0.45), overflow: 'hidden' },
+  pill: { position: 'absolute', width: 54, height: 32, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(69,201,135,0.3)', borderTopColor: selecao.bordaTopo, overflow: 'hidden' },
   fundo: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     borderRadius: RAIO,
-    backgroundColor: 'rgba(14,22,18,0.97)',
+    backgroundColor: 'rgba(15,19,18,0.97)',
     borderWidth: 1,
     borderColor: glass.border,
-    borderTopColor: glass.highlight,
-    ...(Platform.OS === 'android' ? {} : { shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }),
+    borderTopColor: 'rgba(255,255,255,0.16)',
+    ...(Platform.OS === 'android' ? {} : sombra.flutuante),
   },
 });

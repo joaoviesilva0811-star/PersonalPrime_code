@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PulseDot } from '@/components/ui/Motion';
-import { LinearGradient } from 'expo-linear-gradient';
-import { accents, alpha, colors, fonts, glass, gradients, type Accent } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, selecao, type Accent } from '@/theme/colors';
 import { brl, hhmm, quando } from '@/lib/format';
 import type { Agendamento, AgendamentoStatus } from '@/types';
 
@@ -90,14 +89,12 @@ export function TreinoStepper({ a, compacto = false }: { a: Agendamento; compact
         const agora = i === atual;
         return (
           <React.Fragment key={e.label}>
-            {i > 0 && (i <= atual
-              ? <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.trilho, compacto && styles.trilhoP]} />
-              : <View style={[styles.trilho, compacto && styles.trilhoP, { backgroundColor: 'rgba(255,255,255,0.1)' }]} />)}
+            {i > 0 && <View style={[styles.trilho, compacto && styles.trilhoP, { backgroundColor: i <= atual ? alpha(accents.verde, 0.55) : 'rgba(255,255,255,0.09)' }]} />}
             <View style={{ alignItems: 'center', width: compacto ? 26 : 50 }}>
               {feito ? (
-                <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.no, compacto && styles.noP, styles.noFeito]}>
-                  <Icon name="check" size={compacto ? 11 : 14} color={colors.onPrimary} strokeWidth={2.6} />
-                </LinearGradient>
+                <View style={[styles.no, compacto && styles.noP, styles.noFeito]}>
+                  <Icon name="check" size={compacto ? 11 : 14} color={colors.mint} strokeWidth={2.6} />
+                </View>
               ) : (
                 <View style={[styles.no, compacto && styles.noP, agora ? styles.noAgora : styles.noDepois]}>
                   {agora ? <PulseDot size={compacto ? 6 : 8} color={accents.verde} /> : <Icon name={e.icon} size={compacto ? 11 : 14} color={colors.textMuted} strokeWidth={2.2} />}
@@ -114,12 +111,12 @@ export function TreinoStepper({ a, compacto = false }: { a: Agendamento; compact
 
 const styles = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'flex-start' },
-  trilho: { flex: 1, height: 2, marginTop: 15, borderRadius: 1 },
+  trilho: { flex: 1, height: 2, marginTop: 15, borderRadius: 1, marginHorizontal: 2 },
   trilhoP: { marginTop: 13 },
   no: { width: 32, height: 32, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   noP: { width: 24, height: 24, borderRadius: 8, marginTop: 2 },
-  noFeito: { borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.45)' },
-  noAgora: { borderColor: alpha(accents.verde, 0.6), backgroundColor: alpha(accents.verde, 0.12) },
-  noDepois: { borderColor: 'rgba(255,255,255,0.1)', backgroundColor: glass.fill },
-  rot: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 10, marginTop: 6, letterSpacing: 0.1 },
+  noFeito: { backgroundColor: selecao.fundo, borderColor: alpha(accents.verde, 0.4), borderTopColor: selecao.bordaTopo },
+  noAgora: { borderColor: alpha(accents.verde, 0.7), backgroundColor: 'rgba(0,0,0,0.25)', borderWidth: 1.5 },
+  noDepois: { borderColor: 'rgba(255,255,255,0.09)', backgroundColor: glass.fill },
+  rot: { color: colors.textMuted, fontFamily: fonts.semi, fontSize: 11, marginTop: 6, letterSpacing: 0.1 },
 });

@@ -3,6 +3,7 @@ import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Icon } from '@/components/ui/Icon';
+import { Fosco } from '@/components/ui/Glass';
 import { useFavoritos } from '@/store/favoritosStore';
 import { useAuth } from '@/store/authStore';
 import { colors } from '@/theme/colors';
@@ -27,10 +28,12 @@ export function BotaoFavorito({ personalId, nome, tamanho = 40, style }: { perso
   return (
     <Pressable onPress={tocar} hitSlop={8} accessibilityRole="button" accessibilityState={{ selected: fav }}
       accessibilityLabel={fav ? `Tirar ${nome} dos favoritos` : `Salvar ${nome} nos favoritos`}
-      style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: fav ? 'rgba(69,201,135,0.6)' : 'rgba(255,255,255,0.16)' }, style]}>
-      <Animated.View style={anim}>
-        <Icon name="heart" size={tamanho * 0.48} color={fav ? colors.primary : colors.white} fill={fav} strokeWidth={2} />
-      </Animated.View>
+      style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2 }, style]}>
+      <Fosco intensidade={20} veu={0.5} style={{ flex: 1, borderRadius: tamanho / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: fav ? 'rgba(69,201,135,0.55)' : 'rgba(255,255,255,0.14)', borderTopColor: fav ? 'rgba(155,231,196,0.6)' : 'rgba(255,255,255,0.3)' }}>
+        <Animated.View style={anim}>
+          <Icon name="heart" size={tamanho * 0.46} color={fav ? colors.primary : colors.white} fill={fav} strokeWidth={2} />
+        </Animated.View>
+      </Fosco>
     </Pressable>
   );
 }

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Empty, InlineAlert, STATUS_INFO } from '@/components/ui/Common';
+import { Avatar, Empty, InlineAlert, STATUS_INFO, TopoTela } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
-import { PulseDot, Reveal, Tap } from '@/components/ui/Motion';
+import { PulseDot, Reveal, Skeleton, Tap } from '@/components/ui/Motion';
 import { Tile } from '@/components/brand/Tile';
 import { MiniMap } from '@/components/mapa/MiniMap';
 import { confirmar } from '@/components/ui/Dialogo';
@@ -14,7 +14,7 @@ import { ContestarSheet } from './ContestarSheet';
 import { ReportSheet } from '@/components/seguranca/ReportSheet';
 import { TreinoStepper, etapaDoTreino, textoDaEtapa, tomDoStatus } from './TreinoStepper';
 import { AusenciaPersonal, CodigoAluno, CodigoPersonal, ConfirmarTreino, PainelGrupo, ParqTurma, ProtecaoPagamento, Reembolsos, RepassePersonal } from './Paineis';
-import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, kicker, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
@@ -57,7 +57,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
     return () => clearInterval(t);
   }, [status, carregar]);
 
-  if (loading) return <Screen><ActivityIndicator color={colors.primary} style={{ marginTop: 80 }} /></Screen>;
+  if (loading) return <Screen><Voltar /><DetalheCarregando /></Screen>;
   if (!a || !d) {
     return (
       <Screen>
@@ -157,7 +157,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
           {souPersonal ? (
             <>
               <Linha icon="dollar-sign" rot="Valor do treino" valor={brl(a.valor)} />
-              <Linha icon="wallet" rot="Você recebe (85%)" valor={brl(a.repasse || Math.round(a.valor * 85) / 100)} destaque />
+              <Linha icon="wallet" rot="Você recebe (85%)" valor={brl(a.repasse || Math.round(a.valor * 85) / 100)} destaque positivo />
             </>
           ) : (
             <Linha icon="credit-card" rot={pagou ? 'Você pagou' : 'Seu valor'} valor={brl(a.meu_valor || a.valor_por_pessoa)} destaque
@@ -188,7 +188,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
                 <Icon name={x.icon} size={17} color={x.off ? colors.textMuted : x.perigo ? colors.error : colors.textPrimary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.acaoT, x.off && { color: colors.textMuted }, x.perigo && { color: colors.error }]}>{x.titulo}</Text>
+                <Text style={[styles.acaoT, x.off && { color: colors.textMuted }, x.perigo && { color: '#FF8A8E' }]}>{x.titulo}</Text>
                 {!!x.sub && <Text style={styles.acaoS}>{x.sub}</Text>}
               </View>
               {!x.off && <Icon name="chevron-right" size={18} color={colors.textMuted} />}
@@ -225,13 +225,31 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
 }
 
 function Voltar() {
+  return <TopoTela titulo="Treino" />;
+}
+
+/** Esqueleto do detalhe: o cartão do status e o cartão de quem, onde e quanto. */
+function DetalheCarregando() {
   return (
-    <View style={styles.topo}>
-      <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.redondo} accessibilityRole="button" accessibilityLabel="Voltar">
-        <Icon name="arrow-left" size={20} color={colors.textPrimary} />
-      </Tap>
-      <Text style={styles.topoT}>Treino</Text>
-      <View style={{ width: 42 }} />
+    <View accessibilityRole="progressbar" accessibilityLabel="Carregando o treino">
+      <View style={[styles.card, { padding: 18 }]}>
+        <Skeleton height={11} width="32%" radiusPx={5} />
+        <Skeleton height={30} width="64%" radiusPx={8} style={{ marginTop: 14 }} />
+        <Skeleton height={13} width="48%" radiusPx={6} style={{ marginTop: 10 }} />
+        <Skeleton height={28} radiusPx={14} style={{ marginTop: 22 }} />
+      </View>
+      <View style={styles.card}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Skeleton height={52} width={52} radiusPx={26} />
+          <View style={{ flex: 1, gap: 8 }}><Skeleton height={11} width="30%" radiusPx={5} /><Skeleton height={16} width="62%" radiusPx={6} /></View>
+        </View>
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 }}>
+            <Skeleton height={32} width={32} radiusPx={10} />
+            <View style={{ flex: 1, gap: 6 }}><Skeleton height={10} width="28%" radiusPx={5} /><Skeleton height={13} width="56%" radiusPx={6} /></View>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -269,13 +287,13 @@ function RodapePagar({ a, titulo = 'Pagar com Pix', onPress }: { a: Agendamento;
   );
 }
 
-function Linha({ icon, rot, valor, sub, destaque }: { icon: IconName; rot: string; valor: string; sub?: string; destaque?: boolean }) {
+function Linha({ icon, rot, valor, sub, destaque, positivo }: { icon: IconName; rot: string; valor: string; sub?: string; destaque?: boolean; positivo?: boolean }) {
   return (
     <View style={styles.linha}>
-      <View style={[styles.linhaIc, destaque && { backgroundColor: alpha(accents.verde, 0.1), borderColor: alpha(accents.verde, 0.24), borderTopColor: alpha(accents.verde, 0.42) }]}><Icon name={icon} size={15} color={destaque ? colors.mint : colors.textSecondary} /></View>
+      <View style={[styles.linhaIc, destaque && styles.linhaIcOn]}><Icon name={icon} size={15} color={destaque ? selecao.texto : colors.textSecondary} /></View>
       <View style={{ flex: 1 }}>
         <Text style={styles.linhaR}>{rot}</Text>
-        <Text style={[styles.linhaV, destaque && { color: colors.mint }]}>{valor}</Text>
+        <Text style={[styles.linhaV, destaque && styles.linhaVOn, positivo && { color: colors.mint }]}>{valor}</Text>
         {!!sub && <Text style={styles.linhaS}>{sub}</Text>}
       </View>
     </View>
@@ -283,12 +301,10 @@ function Linha({ icon, rot, valor, sub, destaque }: { icon: IconName; rot: strin
 }
 
 const styles = StyleSheet.create({
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  topoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
-  redondo: { width: 42, height: 42, borderRadius: 14, ...vidro, alignItems: 'center', justifyContent: 'center' },
+  redondo: { width: 42, height: 42, borderRadius: 21, ...vidro, alignItems: 'center', justifyContent: 'center' },
   bola: { width: 7, height: 7, borderRadius: 4 },
-  over: { fontFamily: fonts.semi, fontSize: 11, letterSpacing: 1.6 },
-  heroT: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.1, marginTop: 10 },
+  over: { ...kicker },
+  heroT: { color: colors.textPrimary, ...tipo.numero, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, marginTop: 10 },
   heroS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 4 },
   heroDiv: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14 },
   heroTxt: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
@@ -297,19 +313,21 @@ const styles = StyleSheet.create({
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, marginTop: 1, letterSpacing: -0.3 },
   div: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
   linha: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7 },
-  linhaIc: { width: 32, height: 32, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  linhaR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11.5 },
+  linhaIc: { width: 32, height: 32, borderRadius: radius.xs + 2, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  linhaIcOn: { backgroundColor: selecao.fundo, borderColor: 'rgba(69,201,135,0.3)', borderTopColor: selecao.borda },
+  linhaR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
   linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 1 },
+  linhaVOn: { fontVariant: ['tabular-nums'], fontSize: 15 },
   linhaS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
   mapaT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 8 },
   lista: { ...vidro, borderRadius: radius.lg, overflow: 'hidden' },
   acao: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13 },
   acaoBorda: { borderTopWidth: 1, borderTopColor: colors.border },
-  acaoIc: { width: 34, height: 34, borderRadius: 11, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
+  acaoIc: { width: 34, height: 34, borderRadius: radius.xs + 2, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
   acaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   acaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
   rodape: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
-  rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
-  rodapeV: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 20, marginTop: 1, letterSpacing: -0.6 },
+  rodapeR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, fontVariant: ['tabular-nums'] },
+  rodapeV: { color: colors.textPrimary, ...tipo.numero, fontSize: 20, marginTop: 1, letterSpacing: -0.6 },
 });
 

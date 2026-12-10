@@ -8,7 +8,7 @@ import { Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
 import { LogoAnimada } from '@/components/brand/LogoAnimada';
 import { Icon } from '@/components/ui/Icon';
-import { alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
+import { colors, fonts, glass, radius, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { useAuth } from '@/store/authStore';
 import { isPreview } from '@/lib/backend';
@@ -87,12 +87,12 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   marca: { alignItems: 'center', marginTop: 10, marginBottom: 26 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 27, lineHeight: 33, letterSpacing: -1, textAlign: 'center' },
+  titulo: { color: colors.textPrimary, ...tipo.h1, textAlign: 'center' },
   pilares: { flexDirection: 'row', gap: 10, marginTop: 18, marginBottom: 22 },
   pilar: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.lg, ...vidro },
-  pilarIcone: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(colors.primary, 0.1), borderWidth: 1, borderColor: alpha(colors.primary, 0.22), borderTopColor: alpha(colors.primary, 0.4), marginBottom: 8 },
+  pilarIcone: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, marginBottom: 8 },
   pilarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
-  pilarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11, marginTop: 1 },
+  pilarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
   form: { ...vidro, borderRadius: radius.xl, padding: 18, paddingTop: 20 },
   link: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
   criar: { flexDirection: 'row', alignItems: 'center', marginTop: 16, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: 'rgba(255,255,255,0.025)' },
