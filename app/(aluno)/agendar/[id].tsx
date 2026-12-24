@@ -151,6 +151,10 @@ export default function Agendar() {
     } catch (e: any) { setErro(e.message); setBusy(false); }
   };
 
+  // O botão desligado diz o que falta, em vez de um "Continuar" cinza sem explicação.
+  const semHora = passo === 0 && !hora;
+  const pedeHora = slots.some((x) => x.livre) ? 'Escolha um horário' : 'Escolha outro dia';
+
   const rodape = (
     <View style={s.rodape}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -161,7 +165,7 @@ export default function Agendar() {
         <View style={s.passoPill}><Text style={s.passoPillT}>Passo {passo + 1} de {PASSOS.length}</Text></View>
       </View>
       {passo < PASSOS.length - 1
-        ? <Button title="Continuar" icon="arrow-right" onPress={avancar} disabled={passo === 0 && !hora} />
+        ? <Button title={!semHora ? 'Continuar' : loadingSlots ? 'Vendo os horários…' : pedeHora} icon={semHora ? 'clock' : 'arrow-right'} onPress={avancar} disabled={semHora} />
         : parq && !parqOk
           ? <Button key="parq" title="Responder 7 perguntas de saúde" icon="arrow-right" onPress={() => router.push('/(aluno)/parq')} />
           : <Button key="reservar" title={pixAgora > 0 ? 'Reservar e pagar com Pix' : 'Reservar com meu crédito'} icon={pixAgora > 0 ? 'qr' : 'check'} onPress={reservar} loading={busy} disabled={!parqOk} />}

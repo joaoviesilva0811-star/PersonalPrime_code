@@ -68,10 +68,11 @@ export function textoDaEtapa(a: Agendamento, _souAluno?: boolean): string {
     case 'nao_compareceu':
       return personal ? 'Falta do aluno registrada. O valor é liberado normalmente.' : 'Falta registrada: o horário reservado foi pago ao personal.';
     case 'cancelado_personal':
-      return personal ? 'Você cancelou. Quem pagou recebeu tudo de volta.' : 'O personal cancelou. Você recebe tudo de volta no mesmo Pix.';
+      return personal ? 'Você cancelou. Quem pagou recebeu tudo de volta.' : 'O personal cancelou. Você recebe tudo de volta.';
     case 'cancelado_aluno':
-      return a.meu_reembolso > 0 ? `Treino cancelado. ${brl(a.meu_reembolso)} voltam para o mesmo Pix.` : 'Treino cancelado.';
+      return a.meu_reembolso > 0 ? `Treino cancelado. Você recebe ${brl(a.meu_reembolso)} de volta.` : 'Treino cancelado.';
     case 'expirado':
+      if (a.meu_reembolso > 0) return `A turma não fechou a tempo. Você recebe ${brl(a.meu_reembolso)} de volta.`;
       return a.vagas_pagas > 0 ? 'O grupo não fechou a tempo. Quem pagou recebe tudo de volta.' : 'O Pix não foi pago a tempo e o horário foi liberado.';
     case 'nao_realizado':
       return 'O treino não foi iniciado no horário. Tudo foi devolvido a quem pagou.';

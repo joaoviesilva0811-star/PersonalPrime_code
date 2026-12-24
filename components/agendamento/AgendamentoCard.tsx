@@ -7,6 +7,7 @@ import { TreinoStepper, etapaDoTreino } from './TreinoStepper';
 import { Sheen } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, radius, vidro } from '@/theme/colors';
 import { brl, hhmm, nomeMes } from '@/lib/format';
+import { valorDoCartao } from '@/lib/valores';
 import type { Agendamento } from '@/types';
 
 /** Cartão de treino: bloco de data colorido pelo status, pessoa, horário, local e etapa atual. */
@@ -17,7 +18,7 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
   const d = new Date(a.inicio);
   const etapa = etapaDoTreino(a);
   const ativo = etapa >= 0 && etapa < 5;
-  const valor = souPersonal ? a.repasse || Math.round(a.valor * 85) / 100 : a.meu_valor || a.valor_por_pessoa || a.valor;
+  const { valor, legenda } = valorDoCartao(a);
   const grupo = a.status === 'aguardando_grupo';
   return (
     <Tap onPress={onPress} scaleTo={0.98} style={styles.card} accessibilityRole="button" accessibilityLabel={`Treino com ${outro}, ${STATUS_INFO[a.status].label}`}>
@@ -44,7 +45,7 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 8 }}>
           <Text style={styles.valor}>{brl(valor)}</Text>
-          <Text style={styles.valorS}>{souPersonal ? (a.liberado ? 'liberado' : 'seu repasse') : a.participantes > 1 ? 'sua parte' : 'pago com Pix'}</Text>
+          <Text style={styles.valorS}>{legenda}</Text>
         </View>
       </View>
       {grupo && (

@@ -84,7 +84,7 @@ export default function CadastroAluno() {
       <StepIndicator total={3} atual={passo} labels={['Sobre você', 'Seu acesso', 'Segurança']} />
       <Reveal key={passo}>
         {passo === 0 && <Title objeto="halter" sub="Leva menos de um minuto.">Vamos nos conhecer</Title>}
-        {passo === 1 && <Title objeto="escudo" sub="É com estes dados que você entra e recebe os avisos do treino.">Crie o seu acesso</Title>}
+        {passo === 1 && <Title objeto="escudo" sub="É com estes dados que você entra no app e recupera a senha.">Crie o seu acesso</Title>}
         {passo === 2 && <Title objeto="sino" sub="No SOS, o app abre um SMS para esta pessoa, já com a sua localização.">Um contato de emergência</Title>}
         {!!erro && <InlineAlert>{erro}</InlineAlert>}
 

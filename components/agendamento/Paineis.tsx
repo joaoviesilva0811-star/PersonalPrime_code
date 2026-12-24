@@ -19,6 +19,7 @@ import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, quando, restante } from '@/lib/format';
 import { janelaAusencia, janelaCodigo, personalAusente, CODIGO_TENTATIVAS, LIBERACAO_H, LIBERACAO_NOVATO_H } from '@/lib/rules';
+import { partesDevolucao } from '@/lib/valores';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { useDemoStore } from '@/store/demoStore';
@@ -332,7 +333,7 @@ export function AusenciaPersonal({ a, onAtualizar }: { a: Agendamento; onAtualiz
   const atrasado = personalAusente(new Date(a.inicio), a.checkin_personal_em ? new Date(a.checkin_personal_em) : null, agora);
   if (!atrasado || janelaAusencia(new Date(a.inicio), new Date(a.fim), agora) !== 'aberta') return null;
   const registrar = async () => {
-    const ok = await confirmar({ titulo: 'O personal não apareceu?', texto: 'Você recebe tudo de volta no mesmo Pix, mais R$ 10 de crédito. Registre só se você está no local.', icone: 'user-x', confirmar: 'Registrar ausência', cancelar: 'Voltar', perigo: true });
+    const ok = await confirmar({ titulo: 'O personal não apareceu?', texto: 'Você recebe tudo de volta, mais R$ 10 de crédito. Registre só se você está no local.', icone: 'user-x', confirmar: 'Registrar ausência', cancelar: 'Voltar', perigo: true });
     if (!ok) return;
     setErro(''); setBusy(true);
     try {
@@ -453,16 +454,16 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
     <View style={{ marginBottom: 14, gap: 10 }}>
       {d.meus_reembolsos.map((r) => {
         const passo = r.status === 'concluido' ? 3 : r.status === 'processando' ? 2 : r.status === 'falhou' ? -1 : 1;
-        const pix = Math.round((r.valor - r.valor_credito) * 100) / 100;
+        const { pix, credito, total } = partesDevolucao(r);
         return (
           <View key={r.id} style={s.cartao}>
             <Sheen radius={radius.lg - 1} />
             <Cabeca objeto="moedas" titulo="Devolução" direita={passo === 3 ? <SeloOk icon="check" texto="Concluída" /> : null} />
-            <Text style={s.grande}>{brl(r.valor)}</Text>
-            <Text style={s.vagaS}>{pix > 0 ? `${brl(pix)} no mesmo Pix do pagamento` : ''}{pix > 0 && r.valor_credito > 0 ? ' · ' : ''}{r.valor_credito > 0 ? `${brl(r.valor_credito)} em crédito` : ''}</Text>
+            <Text style={s.grande}>{brl(total)}</Text>
+            <Text style={s.vagaS}>{[pix > 0 && `${brl(pix)} no mesmo Pix do pagamento`, credito > 0 && `${brl(credito)} em crédito`].filter(Boolean).join(' · ')}</Text>
             {passo === -1 ? (
-              <View style={{ marginTop: 12 }}><InlineAlert>Não conseguimos devolver automaticamente. Nossa equipe já foi avisada e conclui a devolução manualmente.</InlineAlert></View>
-            ) : (
+              <View style={{ marginTop: 12 }}><InlineAlert>A devolução automática não passou. Nossa equipe conclui a devolução manualmente.</InlineAlert></View>
+            ) : pix > 0 && (
               <View style={s.trilha}>
                 {ETAPAS_REEMBOLSO.map((e, i) => {
                   const feito = i < passo;

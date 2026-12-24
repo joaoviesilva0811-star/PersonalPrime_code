@@ -19,6 +19,7 @@ import { Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, dataHora, diaRelativo, hhmm, LOCAL_TIPO, restante } from '@/lib/format';
+import { avisoCancelamento, pagoNoTreino } from '@/lib/valores';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { Agendamento, AgendamentoStatus, DetalheAgendamento, Finalidade } from '@/types';
 
@@ -72,7 +73,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
   const chatLiberado = CHAT.includes(a.status);
   const pagou = (a.minha_parte === 'paga' || a.meu_valor > 0) && a.status !== 'pendente_pagamento';
   const pagarCota = a.papel === 'convidado' && a.status === 'aguardando_grupo' && a.minha_parte === 'reservada';
-  const creditoUsado = d.meus_pagamentos.filter((p) => p.status === 'pago').reduce((s, p) => s + p.valor_credito, 0);
+  const pago = pagoNoTreino(d);
 
   const pagar = (f?: Finalidade) => router.push(f ? `/(aluno)/pagamento/${a.id}?finalidade=${f}` : `/(aluno)/pagamento/${a.id}`);
 
@@ -160,8 +161,8 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
               <Linha icon="wallet" rot="Você recebe (85%)" valor={brl(a.repasse || Math.round(a.valor * 85) / 100)} destaque positivo />
             </>
           ) : (
-            <Linha icon="credit-card" rot={pagou ? 'Você pagou' : 'Seu valor'} valor={brl(a.meu_valor || a.valor_por_pessoa)} destaque
-              sub={creditoUsado > 0 ? `${brl(creditoUsado)} com crédito` : undefined} />
+            <Linha icon="credit-card" rot={pago.total > 0 ? 'Você pagou' : 'Seu valor'} valor={brl(pago.total || a.meu_valor || a.valor_por_pessoa)} destaque
+              sub={pago.credito > 0 ? `${brl(pago.credito)} com crédito` : undefined} />
           )}
         </View>
       </Reveal>
@@ -197,12 +198,12 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
         </View>
       </Reveal>
 
-      <CancelSheet visible={sheet === 'cancelar'} onClose={() => setSheet(null)} a={a} creditoUsado={creditoUsado} onConfirm={async (motivo) => {
+      <CancelSheet visible={sheet === 'cancelar'} onClose={() => setSheet(null)} a={a} pago={pago.guardado} creditoUsado={pago.credito} onConfirm={async (motivo) => {
         try {
           const r = await api.cancelar(a, motivo);
           setSheet(null);
           await carregar();
-          setAviso({ k: 'success', t: r.reembolso > 0 ? `Pronto. ${brl(r.reembolso)} voltam para o mesmo Pix em instantes.` : souPersonal ? 'Treino cancelado. Avisamos quem ia treinar.' : 'Pronto, cancelado. Nada foi cobrado.' });
+          setAviso({ k: 'success', t: avisoCancelamento({ personal: souPersonal, pago: pago.guardado, devolvido: r.reembolso }) });
         } catch (e: any) { setSheet(null); setAviso({ k: 'error', t: e.message }); }
       }} />
       <ContestarSheet visible={sheet === 'contestar'} onClose={() => setSheet(null)} semNaoAconteceu={d.minha_contestacao?.status === 'rejeitada_auto' && d.minha_contestacao.motivo === 'nao_aconteceu'}

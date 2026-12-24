@@ -134,7 +134,7 @@ export default function Mapa() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                   <Icon name="star" size={12} color={accents.branco} fill strokeWidth={1.6} />
                   <Text style={styles.nota}>{sel.total_avaliacoes ? `${nota1(sel.rating)} (${sel.total_avaliacoes})` : 'Novo no app'}</Text>
-                  <Text style={styles.meta} numberOfLines={1}>  ·  {sel.bairro}</Text>
+                  <Text style={[styles.meta, { marginLeft: 6, flexShrink: 1 }]} numberOfLines={1}>· {sel.bairro}</Text>
                 </View>
               </View>
               <Tap onPress={() => setSel(null)} hitSlop={12} scaleTo={0.9} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar"><Icon name="x" size={18} color={colors.textSecondary} /></Tap>

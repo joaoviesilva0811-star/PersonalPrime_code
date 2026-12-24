@@ -27,7 +27,7 @@ export function DatePickerStrip({ dias, selecionado, onSelect, bloqueados = new 
         const rel = relativo(d);
         return (
           <Tap key={k} disabled={off} onPress={() => { Haptics.selectionAsync().catch(() => {}); onSelect(d); }} scaleTo={0.94}
-            accessibilityRole="button" accessibilityLabel={`${d.getDate()} de ${nomeMes(d)}`} accessibilityState={{ selected: sel, disabled: off }}
+            accessibilityRole="button" accessibilityLabel={`${rel ?? nomeDiaSemana(d)}, ${d.getDate()} de ${nomeMes(d)}`} accessibilityState={{ selected: sel, disabled: off }}
             style={{
               width: 66, paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', borderWidth: 1, opacity: off ? 0.35 : 1,
               backgroundColor: sel ? selecao.fundo : glass.fill,

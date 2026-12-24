@@ -25,8 +25,9 @@ const FAIXAS = [
   { pct: 0, titulo: 'Menos de 30 min', valor: 'Sem reembolso' },
 ];
 
-export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }: {
-  visible: boolean; onClose: () => void; a: Agendamento; creditoUsado?: number; onConfirm: (motivo: string) => Promise<void>;
+/** `pago` é o que a pessoa já pagou e ainda está guardado: um Pix aberto não promete devolução. */
+export function CancelSheet({ visible, onClose, a, pago = 0, creditoUsado = 0, onConfirm }: {
+  visible: boolean; onClose: () => void; a: Agendamento; pago?: number; creditoUsado?: number; onConfirm: (motivo: string) => Promise<void>;
 }) {
   const souPersonal = a.papel === 'personal';
   const motivos = souPersonal ? MOTIVOS_PERSONAL : MOTIVOS_ALUNO;
@@ -39,7 +40,7 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
   const muda = useCountdown(confirmado && faixa.ate ? faixa.ate.toISOString() : null);
   const alguemPagou = a.vagas_pagas > 0 || a.status === 'confirmado';
   const tardio = new Date(a.inicio).getTime() - Date.now() < CANCEL_PERSONAL_LIMITE_H * 3_600_000;
-  const devolve = Math.round(a.meu_valor * pct * 100) / 100;
+  const devolve = Math.round(pago * pct * 100) / 100;
   const titulo = tudo ? 'Cancelar treino' : 'Sair do treino';
 
   return (
@@ -58,11 +59,11 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
         </View>
       ) : (
         <>
-          <View style={[styles.caixa, pct === 0 && a.meu_valor > 0 ? styles.caixaPerigo : null]}>
-            <Text style={styles.rotulo}>{a.meu_valor > 0 ? 'VOCÊ RECEBE DE VOLTA' : 'NADA FOI COBRADO'}</Text>
-            <Text style={[styles.grande, { color: pct === 0 && a.meu_valor > 0 ? '#FF9FA2' : colors.textPrimary }]}>{brl(devolve)}</Text>
+          <View style={[styles.caixa, pct === 0 && pago > 0 ? styles.caixaPerigo : null]}>
+            <Text style={styles.rotulo}>{pago > 0 ? 'VOCÊ RECEBE DE VOLTA' : 'NADA FOI COBRADO'}</Text>
+            <Text style={[styles.grande, { color: pct === 0 && pago > 0 ? '#FF9FA2' : colors.textPrimary }]}>{brl(devolve)}</Text>
             <Text style={styles.txt}>
-              {a.meu_valor <= 0
+              {pago <= 0
                 ? 'A reserva é desfeita e o Pix pendente deixa de valer.'
                 : pct === 0
                   ? `Com menos de ${CANCEL_PARCIAL_MIN} minutos de antecedência, o valor não volta. Se for só um atraso, avise pelo chat: a tolerância é de ${TOLERANCIA_ATRASO_MIN} minutos.`
@@ -71,7 +72,7 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
               {!tudo && a.participantes > 1 ? ' O treino continua para o resto do grupo.' : ''}
             </Text>
           </View>
-          {confirmado && a.meu_valor > 0 && (
+          {confirmado && pago > 0 && (
             <View style={{ marginBottom: 18 }}>
               <View style={styles.regua}>
                 {FAIXAS.map((f) => {
