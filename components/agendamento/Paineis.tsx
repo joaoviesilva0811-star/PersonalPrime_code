@@ -57,7 +57,8 @@ function SeloOk({ icon, texto }: { icon: IconName; texto: string }) {
 
 /** Contagem no subtítulo de um painel: diz o que acontece e em quanto tempo. */
 function Falta({ antes, seg }: { antes: string; seg: number }) {
-  return <>{antes} <Text style={s.falta}>{restante(seg)}</Text></>;
+  // espaços que não quebram: "19 h 14 min" muda de linha inteiro
+  return <>{antes} <Text style={s.falta}>{restante(seg).replace(/ /g, '\u00A0')}</Text></>;
 }
 
 /** Posição para ações no local: GPS de verdade ou, na prévia, o ponto combinado. */

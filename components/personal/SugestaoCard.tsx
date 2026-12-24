@@ -53,14 +53,14 @@ export function SugestaoCard({ e, principal, pulsar, referencia }: { e: Escolha;
             <Icon name="star" size={13} color={colors.star} fill strokeWidth={1.6} />
             <Text style={[st.meta, { marginLeft: 4, flexShrink: 1 }]} numberOfLines={1}>
               <Text style={st.nota}>{p.total_avaliacoes ? nota1(p.rating) : 'Novo no app'}</Text>
-              {p.total_avaliacoes ? ` (${p.total_avaliacoes})` : ''} · {km(d)} · {p.bairro}
+              {p.total_avaliacoes ? ` (${p.total_avaliacoes})` : ''} · {km(d)}
             </Text>
           </View>
           {vivo ? (
-            <View style={[st.linha, { marginTop: 6 }]}><PulseDot size={7} /><Text style={st.vivo} numberOfLines={1}>{p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Sinal Verde ligado'}</Text></View>
-          ) : p.especialidades.length > 0 ? (
-            <Text style={[st.meta, { marginTop: 5 }]} numberOfLines={1}>{p.especialidades.slice(0, 3).map((x) => modalidade(x).curto).join(', ')}</Text>
-          ) : null}
+            <View style={[st.linha, { marginTop: 6, alignItems: 'flex-start' }]}><View style={{ marginTop: 5 }}><PulseDot size={7} /></View><Text style={st.vivo} numberOfLines={2}>{p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Sinal Verde ligado'}</Text></View>
+          ) : (
+            <Text style={[st.meta, { marginTop: 5, lineHeight: 17 }]} numberOfLines={2}>{[p.bairro, p.especialidades.slice(0, 3).map((x) => modalidade(x).curto).join(', ')].filter(Boolean).join(' · ')}</Text>
+          )}
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 8 }}>
           <Text style={st.preco}>{brlCurto(p.preco_hora)}</Text>
@@ -83,7 +83,7 @@ const st = StyleSheet.create({
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.4 },
   nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5 },
-  vivo: { color: colors.mint, fontFamily: fonts.semi, fontSize: 12.5, marginLeft: 8, flexShrink: 1 },
+  vivo: { color: colors.mint, fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 17, marginLeft: 8, flexShrink: 1 },
   preco: { color: colors.textPrimary, ...tipo.numero, fontSize: 19, letterSpacing: -0.6 },
   hora: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
 });

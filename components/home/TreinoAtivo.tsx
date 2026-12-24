@@ -93,7 +93,7 @@ export function TreinoAtivo() {
         <View style={styles.textos}>
           <Text style={[styles.kicker, { color: e.vivo ? colors.mint : colors.textSecondary }]} numberOfLines={1}>{e.kicker}</Text>
           <Text style={styles.titulo} numberOfLines={1}>{titulo}</Text>
-          <Text style={styles.sub} numberOfLines={1}>{e.sub}</Text>
+          <Text style={styles.sub} numberOfLines={2}>{e.sub}</Text>
         </View>
         {e.vivo ? (
           <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.acao, styles.acaoViva]}>

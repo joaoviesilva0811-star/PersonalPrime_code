@@ -37,9 +37,9 @@ export function AgendamentoCard({ a, onPress, children }: { a: Agendamento; onPr
             {a.participantes > 1 ? `  ·  ${a.participantes} pessoas` : ''}
             {a.papel === 'convidado' ? '  ·  convidado' : ''}
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={11} color={colors.textSecondary} />
-            <Text style={[styles.meta, { marginTop: 0, marginLeft: 4, flex: 1 }]} numberOfLines={1}>{a.local_nome}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 3 }}>
+            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={11} color={colors.textSecondary} style={{ marginTop: 3 }} />
+            <Text style={[styles.meta, { marginTop: 0, marginLeft: 4, flex: 1 }]} numberOfLines={2}>{a.local_nome}</Text>
           </View>
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 8 }}>

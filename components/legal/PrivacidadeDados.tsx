@@ -31,7 +31,7 @@ export function PrivacidadeDados() {
   };
 
   const sair = async () => {
-    if (!(await confirmar({ titulo: 'Sair da conta?', texto: 'Para voltar, entre de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair' }))) return;
+    if (!(await confirmar({ titulo: 'Sair da conta?', texto: 'Para voltar, é só entrar com a sua senha.', icone: 'log-out', confirmar: 'Sair' }))) return;
     await signOut(); router.replace('/(auth)/login');
   };
 

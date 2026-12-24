@@ -35,7 +35,7 @@ export function Banners({ itens }: { itens: Banner[] }) {
             <Objeto3D nome={b.objeto} size={148} style={styles.arte} />
             <View style={styles.textos}>
               <Text style={styles.titulo} numberOfLines={2}>{b.titulo}</Text>
-              <Text style={[styles.texto, b.forte && { color: 'rgba(226,247,236,0.86)' }]} numberOfLines={2}>{b.texto}</Text>
+              <Text style={[styles.texto, b.forte && { color: 'rgba(226,247,236,0.86)' }]} numberOfLines={3}>{b.texto}</Text>
               {/* o cartão inteiro é o botão; a pílula mostra onde tocar */}
               <LinearGradient colors={b.forte ? gradients.botao : ['#FFFFFF', '#DCE5E0']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
                 <Text style={styles.ctaT} numberOfLines={1}>{b.cta}</Text>

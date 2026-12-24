@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { accents, alpha, colors, fonts, glass, kicker, radius, selecao, tipo } from '@/theme/colors';
 import { brl, restante } from '@/lib/format';
-import { faixaCancelamento, CANCEL_PERSONAL_LIMITE_H, CREDITO_FALHA_PERSONAL } from '@/lib/rules';
+import { faixaCancelamento, CANCEL_PARCIAL_MIN, CANCEL_PERSONAL_LIMITE_H, CREDITO_FALHA_PERSONAL, TOLERANCIA_ATRASO_MIN } from '@/lib/rules';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { Agendamento } from '@/types';
 
@@ -62,9 +62,11 @@ export function CancelSheet({ visible, onClose, a, creditoUsado = 0, onConfirm }
             <Text style={styles.rotulo}>{a.meu_valor > 0 ? 'VOCÊ RECEBE DE VOLTA' : 'NADA FOI COBRADO'}</Text>
             <Text style={[styles.grande, { color: pct === 0 && a.meu_valor > 0 ? '#FF9FA2' : colors.textPrimary }]}>{brl(devolve)}</Text>
             <Text style={styles.txt}>
-              {a.meu_valor > 0
-                ? `${Math.round(pct * 100)}% do que você pagou, no mesmo Pix${creditoUsado > 0 ? ' (a parte paga com crédito volta como crédito)' : ''}.`
-                : 'A reserva é desfeita e o Pix pendente deixa de valer.'}
+              {a.meu_valor <= 0
+                ? 'A reserva é desfeita e o Pix pendente deixa de valer.'
+                : pct === 0
+                  ? `Com menos de ${CANCEL_PARCIAL_MIN} minutos de antecedência, o valor não volta. Se for só um atraso, avise pelo chat: a tolerância é de ${TOLERANCIA_ATRASO_MIN} minutos.`
+                  : `${Math.round(pct * 100)}% do que você pagou, no mesmo Pix${creditoUsado > 0 ? ' (a parte paga com crédito volta como crédito)' : ''}.`}
               {tudo && a.participantes > 1 && a.vagas_pagas > 1 ? ' Os outros participantes recebem tudo de volta.' : ''}
               {!tudo && a.participantes > 1 ? ' O treino continua para o resto do grupo.' : ''}
             </Text>

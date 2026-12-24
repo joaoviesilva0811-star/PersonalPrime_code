@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -16,7 +16,7 @@ import { TreinoAtivo } from '@/components/home/TreinoAtivo';
 import { accents, colors, fonts, glass, poco, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { corDoSimbolo } from '@/components/brand/Tile';
 import { api } from '@/lib/api';
-import { distanciaMetros, MAX_PARTICIPANTES } from '@/lib/rules';
+import { CANCEL_TOTAL_H, MAX_PARTICIPANTES, distanciaMetros } from '@/lib/rules';
 import { alvo, guardarY, registrarRolagem } from '@/lib/alvos';
 import { modalidade } from '@/lib/modalidades';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
@@ -64,6 +64,7 @@ export default function Inicio() {
   const [erro, setErro] = useState('');
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_PADRAO);
   const [sheet, setSheet] = useState(false);
+  const estreito = useWindowDimensions().width < 380;
 
   const carregar = useCallback(async () => {
     try { setErro(''); setLista(await api.listPersonals()); }
@@ -98,10 +99,10 @@ export default function Inicio() {
   const favoritos = useMemo(() => favIds.map((id) => comDist.find((x) => x.p.id === id)).filter((x): x is Item => !!x), [favIds, comDist]);
 
   const banners: Banner[] = [
-    { id: 'verde', forte: true, objeto: 'semaforo', titulo: 'Treine agora mesmo', texto: 'Veja quem já está no local, com o Sinal Verde ligado.', cta: 'Abrir o mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
+    { id: 'verde', forte: true, objeto: 'semaforo', titulo: 'Treine agora mesmo', texto: 'Personais com Sinal Verde perto de você.', cta: 'Abrir o mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
     { id: 'nota', objeto: 'trofeu', titulo: 'Os mais bem avaliados', texto: 'Nota 4,5 ou mais, dada por quem treinou.', cta: 'Ver ranking', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
-    { id: 'grupo', forte: true, objeto: 'turma', titulo: 'Treine com a turma', texto: `Até ${MAX_PARTICIPANTES} pessoas por sessão, com o valor dividido no app.`, cta: 'Escolher personal', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
-    { id: 'reembolso', objeto: 'escudo', titulo: 'Imprevisto? Tudo bem', texto: 'Desmarcou com 2 h ou mais, o reembolso é integral.', cta: 'Ver regras', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
+    { id: 'grupo', forte: true, objeto: 'turma', titulo: 'Treine com a turma', texto: `Até ${MAX_PARTICIPANTES} pessoas, com o valor dividido no app.`, cta: 'Escolher personal', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
+    { id: 'reembolso', objeto: 'escudo', titulo: 'Imprevisto? Tudo bem', texto: `Desmarque até ${CANCEL_TOTAL_H} h antes e receba tudo de volta.`, cta: 'Ver regras', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
   ];
 
   const local = bairro ?? (negada ? 'São Paulo · centro' : pos ? 'Sua localização' : 'Localizando…');
@@ -138,7 +139,7 @@ export default function Inicio() {
       <View ref={alvo('inicio-busca')} onLayout={guardarY('inicio-busca')} style={styles.buscaLinha}>
         <View style={styles.busca}>
           <Icon name="search" size={18} color={colors.textSecondary} />
-          <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
+          <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder={estreito ? 'Nome ou modalidade' : 'Nome, modalidade ou bairro'} placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
           {!!filtros.busca && <Pressable onPress={() => setFiltros({ ...filtros, busca: '' })} hitSlop={10} accessibilityLabel="Limpar busca"><Icon name="x" size={16} color={colors.textSecondary} /></Pressable>}
         </View>
         <Tap onPress={() => setSheet(true)} scaleTo={0.92} style={[styles.filtro, filtrosAtivos > 0 && styles.filtroOn]} accessibilityRole="button" accessibilityLabel={filtrosAtivos > 0 ? `Abrir filtros, ${filtrosAtivos} ativos` : 'Abrir filtros'}>

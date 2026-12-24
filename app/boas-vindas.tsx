@@ -28,7 +28,7 @@ const SLIDES: Slide[] = [
   },
   {
     id: 'mapa', kicker: 'Sinal Verde', titulo: 'Veja quem pode treinar agora',
-    texto: 'O personal avisa quando está livre na academia, no parque ou no condomínio. Você escolhe pelo mapa, pela nota ou pelo preço.',
+    texto: 'O personal avisa quando já está no local e livre. Você escolhe pelo mapa, pela nota ou pelo preço.',
     cena: [{ nome: 'mapa', t: 0.88, x: -0.03, y: 0.05, p: 0 }, { nome: 'semaforo', t: 0.46, x: 0.38, y: -0.2, p: 0.6 }, { nome: 'tenis', t: 0.36, x: -0.38, y: -0.27, p: 0.4, gira: -8 }],
   },
   {
@@ -38,7 +38,7 @@ const SLIDES: Slide[] = [
   },
   {
     id: 'seguranca', kicker: 'Segurança em cada treino', titulo: 'Código no local, SOS e localização ao vivo',
-    texto: 'O treino só começa com um código de 4 números, que aparece quando você chega. Quem você confia acompanha tudo.',
+    texto: 'O treino só começa com 4 números que aparecem no seu app. E alguém da sua confiança pode acompanhar.',
     cena: [{ nome: 'coracao', t: 0.36, x: -0.39, y: 0.2, p: 0.45, gira: -8 }, { nome: 'cadeado', t: 0.72, x: 0, y: 0, p: 0 }, { nome: 'sino', t: 0.42, x: 0.39, y: -0.18, p: 0.7, gira: 8 }],
   },
 ];
@@ -71,7 +71,7 @@ export default function BoasVindas() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // a cena encolhe em telas baixas para o texto e os botões nunca saírem da tela
-  const lado = Math.round(Math.min(width - 40, 340, height * 0.385));
+  const lado = Math.round(Math.max(150, Math.min(width - 40, 340, height * 0.385, height - insets.top - insets.bottom - 410)));
   const [i, setI] = useState(0);
   const lista = useRef<ScrollViewInstance>(null);
   const x = useSharedValue(0);

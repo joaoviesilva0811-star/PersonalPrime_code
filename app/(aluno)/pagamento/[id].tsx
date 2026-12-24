@@ -16,7 +16,7 @@ import { Tile } from '@/components/brand/Tile';
 import { Objeto3D } from '@/components/brand/Objeto3D';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CartaoDestaque, Sheen } from '@/components/ui/Glass';
-import { accents, alpha, colors, fonts, glass, gradients, kicker, poco, radius, selecao, tipo, vidro } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, kicker, poco, radius, tipo, vidro } from '@/theme/colors';
 import { api, codigoLegivel, linkConvite } from '@/lib/api';
 import { hasBackend } from '@/lib/backend';
 import { brl, diaRelativo, hhmm, restante } from '@/lib/format';
@@ -261,7 +261,7 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
             <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={st.resumoN} numberOfLines={1}>{a.personal_nome}</Text>
-              <Text style={st.detalhe} numberOfLines={1}>{diaRelativo(a.inicio)}, {hhmm(a.inicio)} · {a.local_nome}</Text>
+              <Text style={st.detalhe} numberOfLines={2}>{diaRelativo(a.inicio)}, {hhmm(a.inicio)} · {a.local_nome}</Text>
             </View>
           </View>
           {grupo && a.participantes > 1 && (

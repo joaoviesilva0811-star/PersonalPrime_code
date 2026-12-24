@@ -22,12 +22,12 @@ import { ESPECIALIDADES } from '@/lib/modalidades';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
 import { AjudaApp } from '@/components/ui/AjudaApp';
 import { CartaoTelefone } from '@/components/ui/CartaoTelefone';
-import { confirmar, toast } from '@/components/ui/Dialogo';
+import { toast } from '@/components/ui/Dialogo';
 import { guardarY, registrarRolagem, rolarAte } from '@/lib/alvos';
 import { regiaoMarcada } from '@/lib/jornada';
 
 export default function MinhaConta() {
-  const { user, updateProfile, signOut } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { atualizar } = useLocalizacao(false);
   const [bio, setBio] = useState('');
   const [preco, setPreco] = useState('');

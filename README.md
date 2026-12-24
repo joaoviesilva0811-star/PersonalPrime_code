@@ -14,8 +14,9 @@ O app usa o backend de produção (projeto Supabase `PersonalPrime`, sa-east-1) 
 de `.env` para funcionar. Para apontar para outro projeto, preencha `EXPO_PUBLIC_SUPABASE_URL` e
 `EXPO_PUBLIC_SUPABASE_ANON_KEY` (veja `.env.example`).
 
-Na primeira abertura aparece a apresentação (`app/boas-vindas.tsx`); depois, cadastro com escolha
-de perfil (aluno ou personal) e o contrato do perfil, que precisa ser aceito antes de usar o app.
+Na primeira abertura aparece a apresentação (`app/boas-vindas.tsx`); depois, cadastro em três passos
+com escolha de perfil (aluno ou personal) e o contrato do perfil, que precisa ser aceito antes de usar
+o app. Aceito o contrato, começa o tutorial, que pode ser pulado a qualquer momento.
 
 ### Pré-visualização sem backend
 `EXPO_PUBLIC_PREVIEW=1 npx expo start` roda tudo em memória (`store/demoStore.ts`), com botões
@@ -94,19 +95,27 @@ no app (`lib/rules.ts`) e nos documentos (`lib/legal.ts`, versão `VERSAO_DOCS`)
 ## Arquitetura
 | Pasta | Conteúdo |
 |---|---|
-| `app/` | Rotas expo-router: `(auth)`, `(aluno)`, `(personal)`, `chat`, `treino` |
+| `app/` | Rotas expo-router: `(auth)`, `(aluno)`, `(personal)`, `chat`, `treino`, `convite`, `guia` |
 | `lib/rules.ts` | Regras de negócio puras RN01–RN15 (testadas) |
 | `lib/api.ts` | Camada de dados única: Supabase (produção) ou memória (pré-visualização) |
 | `lib/backend.ts` | Cliente Supabase, modo de pré-visualização e link de acompanhamento |
-| `lib/modalidades.ts` | Modalidades com ícone e cor próprios |
-| `store/` | `authStore`, `favoritosStore`, `demoStore` (pré-visualização) |
-| `components/` | UI base, marca (`brand/`), início (`home/TreinoAtivo` mostra o treino do dia), agendamento, mapa, segurança |
+| `lib/modalidades.ts` | Modalidades com ícone e objeto 3D próprios |
+| `lib/tutorial.ts` | Passos do tutorial de cada perfil e quando ele aparece |
+| `lib/jornada.ts` | Em que ponto a pessoa está (nenhuma aula, aula marcada, já treinou), semana e sequência |
+| `store/` | `authStore`, `favoritosStore`, `jornadaStore`, `sinalStore`, `tourStore`, `demoStore` (pré-visualização) |
+| `components/` | UI base, marca e objetos 3D (`brand/`), início (`home/`), tutorial, agendamento, mapa, segurança |
 | `supabase/` | Migration (tabelas, RLS, RPCs, views, storage, realtime) e Edge Functions |
 
 Segurança: o cliente não escreve em `agendamentos`/`pagamentos`; criação, check-in (raio 50 m),
 finalização e cancelamento passam por RPC/Edge Function. Comissão 85/15 é coluna gerada no banco.
 O link de sessão compartilhada (`/functions/v1/acompanhar?t=...`) usa um token aleatório de 32
 caracteres, expira com o treino e só revela o ponto de encontro.
+
+## Primeiro uso
+- **Tutorial** (`components/tutorial/TutorialHost.tsx`): fica pendente quando a conta nova aceita o contrato e só some quando a pessoa termina ou pula. Fechou o app no meio, ele volta na próxima abertura. Para destacar uma parte da tela, a View se registra com `ref={alvo('id')}` (`lib/alvos.ts`) e o passo cita o id. O texto dos passos está em `lib/tutorial.ts`.
+- **Ver de novo**: Perfil (aluno) ou Conta (personal) → *Como usar o app*, com o tutorial e o **Guia do app** (`app/guia.tsx`: passo a passo, cada parte do app e dúvidas comuns). Os prazos e valores do guia vêm de `lib/rules.ts`.
+- **Primeira aula**: enquanto o aluno não marcou nada, o Início, a aba Treinar e Treinos convidam para a primeira aula (`components/home/Jornada.tsx`, `components/personal/SugestaoCard.tsx`). A sugestão mostra o primeiro horário livre de verdade na agenda do personal.
+- **Personal novo**: o painel mostra o que falta no perfil, um passo de cada vez (`components/personal/PrimeirosPassos.tsx`).
 
 ## Testes
 ```bash
@@ -138,20 +147,23 @@ O alvo oficial continua sendo Android e iOS.
   - No app: `components/brand/Marca.tsx` tem `Marca` (símbolo), `Logo` (vertical ou horizontal) e `NomeMarca` (só o nome). `components/brand/LogoAnimada.tsx` faz o pino descer e pousar enquanto o anel solta ondas; aparece na introdução e no login.
 - Direção: escuro premium, vidro moderado e fintech moderna. Fundo preto-esverdeado, superfícies grafite translúcidas com borda fina e luz no alto, gradientes discretos. Sem neon, sem desfoque pesado, sem sombras fortes.
 - Hierarquia de cor (`theme/colors.ts`), para o verde não tomar a tela:
-  1. **Esmeralda sólido** (`gradients.primary`): só a ação principal da tela, o estado ligado e o dado atual de um gráfico.
+  1. **Esmeralda sólido** (`gradients.botao` nos botões, `gradients.primary` no resto): só a ação principal da tela, o estado ligado e o dado atual de um gráfico.
   2. **Esmeralda tingido** (`selecao`): item escolhido (dia, horário, opção, filtro) e status positivo.
-  3. **Menta** `#9BE7C4` (`mint`): detalhes pequenos, como valores positivos, links e ícones ativos.
+  3. **Menta** `#97EFC5` (`mint`): detalhes pequenos, como valores positivos, links e ícones ativos.
   4. **Grafite e branco**: todo o resto, incluindo superfícies, ícones, rótulos e botões secundários.
   5. **Vermelho** `#FF5A5F`: só SOS, ações destrutivas e erros.
-- Cores de base: esmeralda `#45C987` (`primary`), verde-água `#3CC8B4`, fundo `#030806`, superfícies `surfaceSolid` `#0F1312` e `surfaceRaised` `#161B19`. Texto em quatro níveis (`textPrimary`, `textSecondary`, `textMuted`, `textDisabled`). O verde da logo `#3AB46C` (`marca`) fica só na marca.
+- Cores de base: esmeralda `#3DD68C` (`primary`), verde-água `#3CC8B4`, fundo `#050807`, superfícies `surfaceSolid` `#0F1312` e `surfaceRaised` `#161B19`. Texto em quatro níveis (`textPrimary`, `textSecondary`, `textMuted`, `textDisabled`). O verde da logo `#3AB46C` (`marca`) fica só na marca.
 - Tipografia: Sora em todo o app, numa escala única (`tipo`: `display`, `h1`, `h2`, `h3`, `corpo`, `corpoP`, `legenda`, `rotulo`). Valores em dinheiro usam `tipo.numero`, com algarismos de largura fixa. Corpo a partir de 12 px; 11 px só em sobretítulos em maiúsculas espaçadas (`kicker`). Montserrat ExtraBold (`fonts.marca`) só no nome da logo.
 - Escalas: raios (`radius`: 8, 12, 16, 20, 24, 28 nas folhas e pílula), espaçamentos (`space`), sombras (`sombra.cartao`, `flutuante` e `acao`; no Android só elevação em superfícies opacas) e tempos de animação (`tempo`).
 - Vidro (`components/ui/Glass.tsx`): `vidro` e `Sheen` nos cartões; `CartaoDestaque` para o bloco principal de uma tela (saldo, Pix, resumo do treino); "poço" (`poco`) para campos, códigos e valores copiáveis. Desfoque real (`expo-blur`) só no que fica por cima do conteúdo: `Veu` atrás de folhas e janelas, `Fosco` na barra do mapa e na folha de resultados, `BotaoFosco` nos botões sobre fotos. No Android, onde o desfoque custa caro, essas peças usam grafite quase opaco.
-- Botões em níveis (`components/ui/Button.tsx`): `primary` (degradê esmeralda, um por tela), `secondary` (vidro grafite), `ghost` (só texto), `danger` (entrada para algo destrutivo, vidro tingido de vermelho) e `destructive` (a confirmação final, vermelho sólido). Desligado fica grafite com texto apagado, sem verde desbotado.
+- Botões com volume (`components/ui/Button.tsx`): uma face com luz no alto apoiada numa base mais escura, que afunda no toque. Níveis: `primary` (esmeralda, um por tela), `secondary` (grafite), `ghost` (só texto), `danger` (entrada para algo destrutivo) e `destructive` (a confirmação final, vermelho sólido). Desligado fica grafite com texto apagado, sem verde desbotado.
+- Pulso (`pulsar` no botão, `Pulso` em qualquer peça): ondas saindo do botão, como o anel da logo. Marca a ação que a pessoa deveria fazer agora: no máximo uma por tela, some quando a ação foi feita e nunca aparece em pagamento. Com "reduzir movimento" ligado no aparelho, vira um anel parado.
+- Objetos 3D (`components/brand/Objeto3D.tsx`, imagens em `assets/3d/`): cada um tem sempre o mesmo significado. Semáforo = Sinal Verde, cadeado = código de início, escudo = pagamento guardado, selo = CREF, moedas = dinheiro, prancheta = saúde, sino = emergência, balão = conversa e SMS, calendário = agenda, cronômetro = tempo, estrela = nota, troféu = conquista, turma = grupo, apito = personal, pino = região e tutorial, lupa = busca e análise. Vão ao lado de texto ou acima dele, sem legenda, e são ignorados pelo leitor de tela.
+- Avisos curtos (`toast` em `components/ui/Dialogo.tsx`): confirmam uma ação que já terminou (código copiado, telefone confirmado) e somem sozinhos.
 - Peças comuns (`components/ui/Common.tsx`): `TopoTela` e `BotaoVoltar` (voltar em círculo de vidro em toda tela interna), `Segmentos` (controle segmentado com indicador que desliza), `Chave` (interruptor visual animado) e `coresDaChave` (cores dos interruptores nativos), `Carregando` e `Empty` (estado vazio com a ação dentro). Esqueletos (`Skeleton`, `CardSkeleton`, `TimeGridCarregando`) no formato do conteúdo que vai chegar.
 - Perfil do aluno e do personal com o mesmo cabeçalho (`components/ui/Perfil.tsx`: `CabecalhoPerfil` e `SelosConta`).
 - Microinterações: toque com leve escala (`Tap`) e vibração curta; entradas em fade e subida (`Reveal`); valores que contam até o número (`CountUp`). Tudo curto (120 a 320 ms).
-- Blocos de destaque (`Tile`): vidro tingido pela cor do bloco ou sólido (`solido`), usados com moderação.
+- Blocos de destaque: `CartaoEsmeralda` (o convite mais forte da tela, um só), `CartaoDestaque` e `Tile` (vidro tingido pela cor do bloco).
 - Assinatura: o pino com o anel de chegada e um brilho verde redondo atrás (`Brilho`). O fundo das telas tem uma luz esmeralda suave no topo (`GlowBackdrop`). Avatares em quadrado arredondado, como o ícone.
 - Ícones próprios em SVG: `components/ui/Icon.tsx` (sem emojis nem pacotes de ícones). Confirmações e avisos usam a janela do próprio app (`components/ui/Dialogo.tsx`), que também funciona na web.
 - Fluxo inspirado em apps de entrega e mobilidade: o treino do dia fica no topo do Início, como um pedido a caminho (ao vivo, código liberado, Pix a pagar ou turma se formando); vitrines com Sinal Verde, favoritos e mais bem avaliados; mapa com tempo de chegada e linha do tempo do treino (Reserva → Pix → Código → Treino → Feito).

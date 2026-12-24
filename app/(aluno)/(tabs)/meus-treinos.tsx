@@ -52,9 +52,9 @@ function Destaque({ a }: { a: Agendamento }) {
         <Avatar uri={a.personal_avatar} nome={a.personal_nome} size={52} />
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.nome} numberOfLines={1}>{a.personal_nome}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
-            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={12} color={colors.textSecondary} />
-            <Text style={styles.meta} numberOfLines={1}>{a.local_nome}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 3 }}>
+            <Icon name={a.local_tipo === 'domicilio' ? 'home' : 'map-pin'} size={12} color={colors.textSecondary} style={{ marginTop: 3 }} />
+            <Text style={styles.meta} numberOfLines={2}>{a.local_nome}</Text>
           </View>
         </View>
         <Text style={styles.valor}>{brl(a.meu_valor || a.valor_por_pessoa || a.valor)}</Text>

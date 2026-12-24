@@ -105,14 +105,14 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
 
   const acoes: { icon: IconName; titulo: string; sub?: string; onPress: () => void; perigo?: boolean; off?: boolean }[] = [];
   acoes.push(chatLiberado
-    ? { icon: 'message-circle', titulo: souPersonal ? 'Conversar com a turma' : `Conversar com ${a.personal_nome.split(' ')[0]}`, sub: 'Chat protegido: nada de contatos ou pagamentos por fora', onPress: () => router.push(`/chat/${a.id}`) }
+    ? { icon: 'message-circle', titulo: souPersonal && a.participantes > 1 ? 'Conversar com a turma' : `Conversar com ${(souPersonal ? a.aluno_nome : a.personal_nome).split(' ')[0]}`, sub: 'Chat protegido: nada de contatos ou pagamentos por fora', onPress: () => router.push(`/chat/${a.id}`) }
     : { icon: 'lock', titulo: 'Chat', sub: ENCERRADO.includes(a.status) ? 'Fechado para este treino' : 'Abre depois do pagamento', onPress: () => undefined, off: true });
   if (!souPersonal) acoes.push({ icon: 'user', titulo: 'Ver perfil do personal', onPress: () => router.push(`/(aluno)/personal/${a.personal_id}`) });
   if (!souPersonal && (a.status === 'confirmado' || a.status === 'em_andamento')) acoes.push({ icon: 'share-2', titulo: 'Compartilhar acompanhamento', sub: 'Alguém de confiança vê o treino ao vivo por 4 h', onPress: compartilhar });
   if (a.status === 'em_andamento' && souPersonal) acoes.push({ icon: 'shield', titulo: 'Central de segurança', onPress: () => router.push(`/treino/${a.id}`) });
   if (CANCELAVEL.includes(a.status) && !(a.status === 'confirmado' && new Date(a.inicio).getTime() < Date.now() - 15 * 60_000)) {
     const tudo = cancelamentoEncerraTudo(a);
-    acoes.push({ icon: 'x-circle', titulo: tudo ? 'Cancelar treino' : 'Sair do treino', sub: souPersonal ? 'Quem pagou recebe tudo de volta' : a.status === 'confirmado' ? `Hoje: ${Math.round((d.pct_cancelamento ?? 1) * 100)}% de reembolso` : 'Sem custo antes da confirmação', onPress: () => setSheet('cancelar'), perigo: true });
+    acoes.push({ icon: 'x-circle', titulo: tudo ? 'Cancelar treino' : 'Sair do treino', sub: souPersonal ? 'Quem pagou recebe tudo de volta' : a.status !== 'confirmado' ? 'Sem custo antes da confirmação' : d.pct_cancelamento === 0 ? 'Agora não tem mais reembolso' : `Agora você recebe ${Math.round((d.pct_cancelamento ?? 1) * 100)}% de volta`, onPress: () => setSheet('cancelar'), perigo: true });
   }
   acoes.push({ icon: 'flag', titulo: souPersonal ? 'Denunciar ou bloquear aluno' : 'Denunciar ou bloquear', onPress: () => setSheet('denunciar'), perigo: true });
 
@@ -266,7 +266,7 @@ function Hero({ a }: { a: Agendamento }) {
         <Text style={[styles.over, { color: cor }]}>{STATUS_INFO[a.status].label.toUpperCase()}</Text>
       </View>
       <Text style={styles.heroT}>{diaRelativo(a.inicio)}, {hhmm(a.inicio)}</Text>
-      <Text style={styles.heroS} numberOfLines={1}>{a.papel === 'personal' ? (a.participantes > 1 ? `Turma de ${a.participantes}` : a.aluno_nome) : a.personal_nome} · {a.local_nome}</Text>
+      <Text style={styles.heroS} numberOfLines={2}>{a.papel === 'personal' ? (a.participantes > 1 ? `Turma de ${a.participantes}` : a.aluno_nome) : a.personal_nome} · {a.local_nome}</Text>
       {etapa >= 0 && <View style={{ marginTop: 18 }}><TreinoStepper a={a} /></View>}
       <View style={styles.heroDiv} />
       <Text style={styles.heroTxt}>{textoDaEtapa(a)}</Text>
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   bola: { width: 7, height: 7, borderRadius: 4 },
   over: { ...kicker },
   heroT: { color: colors.textPrimary, ...tipo.numero, fontSize: 32, lineHeight: 38, letterSpacing: -1.1, marginTop: 10 },
-  heroS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, marginTop: 4 },
+  heroS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, marginTop: 4 },
   heroDiv: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14 },
   heroTxt: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
   card: { ...vidro, borderRadius: radius.lg, padding: 16, marginBottom: 14 },

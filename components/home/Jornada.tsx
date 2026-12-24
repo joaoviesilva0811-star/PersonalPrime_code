@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button } from '@/components/ui/Button';
@@ -38,12 +38,13 @@ export function TresPassos({ feitos }: { feitos: number }) {
 
 /** Quem ainda não marcou nada: o convite mais forte do Início, com um caminho só. */
 function PrimeiraAula() {
+  const estreito = useWindowDimensions().width < 380;
   return (
     <CartaoEsmeralda style={{ marginBottom: 24, marginTop: 14 }}>
-      <Objeto3D nome="kit" size={158} flutua style={st.kit} />
-      <View style={{ paddingRight: 132, minHeight: 118 }}>
+      <Objeto3D nome="kit" size={estreito ? 128 : 158} flutua style={st.kit} />
+      <View style={estreito ? { paddingRight: 100, minHeight: 90 } : { paddingRight: 132, minHeight: 118 }}>
         <Text style={[st.kicker, { color: '#A9F5D0' }]}>Comece aqui</Text>
-        <Text style={st.t}>Marque a sua primeira aula</Text>
+        <Text style={[st.t, estreito && { fontSize: 22, lineHeight: 28 }]}>Marque a sua primeira aula</Text>
       </View>
       <TresPassos feitos={1} />
       <Button title="Escolher meu personal" icon="arrow-right" pulsar onPress={() => router.push('/(aluno)/(tabs)/treinar')} style={{ marginTop: 18 }} />

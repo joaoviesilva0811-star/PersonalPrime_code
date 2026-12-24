@@ -44,9 +44,10 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
             <Icon name="star" size={13} color={colors.star} fill strokeWidth={1.6} />
             <Text style={[styles.meta, { flexShrink: 1 }]} numberOfLines={1}>
               <Text style={styles.nota}>{p.rating ? nota1(p.rating) : 'Novo'}</Text>
-              {p.total_avaliacoes > 0 ? ` (${p.total_avaliacoes})` : ''}{distM !== undefined ? ` · ${km(distM)}` : ''} · {p.bairro}
+              {p.total_avaliacoes > 0 ? ` (${p.total_avaliacoes})` : ''}{distM !== undefined ? ` · ${km(distM)}` : ''}
             </Text>
           </View>
+          {!!p.bairro && <Text style={styles.bairro} numberOfLines={1}>{p.bairro}</Text>}
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.preco}>{brl(p.preco_hora).replace(',00', '')}</Text>
@@ -63,7 +64,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
       <View style={styles.foot}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
           {status.pulse ? <PulseDot size={7} /> : <View style={[styles.dot, { backgroundColor: status.cor }]} />}
-          <Text style={[styles.status, { color: status.cor }]} numberOfLines={1}>{status.txt}</Text>
+          <Text style={[styles.status, { color: status.cor }]} numberOfLines={2}>{status.txt}</Text>
         </View>
         <PilulaVer vivo={p.sinal_verde_ativo} rotulo={p.sinal_verde_ativo ? 'Treinar já' : 'Ver perfil'} />
       </View>
@@ -82,6 +83,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5 },
   nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginLeft: 4 },
+  bairro: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17, marginTop: 3 },
   preco: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
   hora: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },

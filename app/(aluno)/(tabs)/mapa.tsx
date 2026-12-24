@@ -140,7 +140,7 @@ export default function Mapa() {
               <Tap onPress={() => setSel(null)} hitSlop={12} scaleTo={0.9} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar"><Icon name="x" size={18} color={colors.textSecondary} /></Tap>
             </View>
             {sel.sinal_verde_ativo && (
-              <View style={styles.vivo}><PulseDot size={7} /><Text style={styles.vivoT} numberOfLines={1}>Sinal Verde{sel.sinal_verde_local ? ` · agora em ${sel.sinal_verde_local}` : ' · pronto para treinar'}</Text></View>
+              <View style={styles.vivo}><PulseDot size={7} /><Text style={styles.vivoT} numberOfLines={2}>Sinal Verde{sel.sinal_verde_local ? ` · agora em ${sel.sinal_verde_local}` : ' · pronto para treinar'}</Text></View>
             )}
             <View style={styles.tags}>
               {sel.especialidades.slice(0, 3).map((e) => { const m = modalidade(e); return <TagCor key={e} label={m.curto} cor={m.cor} icon={m.icon} />; })}
@@ -158,7 +158,7 @@ export default function Mapa() {
         ) : (
           <View>
             <Text style={styles.sheetT}>{visiveis.length ? `${visiveis.length} ${visiveis.length === 1 ? 'personal' : 'personais'} no mapa` : 'Nenhum personal neste filtro'}</Text>
-            <Text style={styles.sheetS}>{visiveis.length ? 'Toque num preço no mapa ou escolha abaixo.' : 'Troque o filtro ou volte mais tarde: novos profissionais entram toda semana.'}</Text>
+            <Text style={styles.sheetS}>{visiveis.length ? 'Toque num preço no mapa ou escolha abaixo.' : 'Troque o filtro ou mova o mapa para outra região.'}</Text>
             {visiveis.slice(0, 3).map(({ p, d }) => {
               const m = modalidade(p.especialidades[0] ?? '');
               return (

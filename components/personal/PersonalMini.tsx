@@ -7,7 +7,7 @@ import { TagCor } from '@/components/brand/Tile';
 import { PilulaVer } from '@/components/personal/PilulaVer';
 import { Sheen } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
-import { brl, km, nota1 } from '@/lib/format';
+import { brl, km, lugarCurto, nota1 } from '@/lib/format';
 import { modalidade } from '@/lib/modalidades';
 import type { PersonalResumo } from '@/types';
 
@@ -28,7 +28,7 @@ export const PersonalMini = React.memo(function PersonalMini({ p, distM, onPress
       <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
       {p.especialidades.length > 0 ? <TagCor label={m.curto} cor={m.cor} icon={m.icon} /> : <View style={{ height: 22 }} />}
       {vivo ? (
-        <View style={styles.linha}><PulseDot size={6} /><Text style={[styles.meta, { color: colors.mint, marginLeft: 6 }]} numberOfLines={1}>{p.sinal_verde_local ? `Agora em ${p.sinal_verde_local}` : 'Pronto agora'}</Text></View>
+        <View style={styles.linha}><PulseDot size={6} /><Text style={[styles.meta, { color: colors.mint, marginLeft: 6 }]} numberOfLines={1}>{p.sinal_verde_local ? lugarCurto(p.sinal_verde_local) : 'Pronto agora'}</Text></View>
       ) : (
         <View style={styles.linha}><Icon name="navigation" size={11} color={colors.textSecondary} /><Text style={[styles.meta, { marginLeft: 5 }]} numberOfLines={1}>{km(distM)} · {p.bairro}</Text></View>
       )}

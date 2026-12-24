@@ -43,7 +43,7 @@ const ALUNO: PassoTutorial[] = [
   { objeto: 'escudo', titulo: 'O seu Pix fica guardado', texto: `O personal só recebe depois do treino. Se você desmarcar com ${CANCEL_TOTAL_H} horas ou mais, o valor volta inteiro.` },
   { objeto: 'cadeado', titulo: 'Um código inicia o treino', texto: 'Quando você chega ao local, o app mostra 4 números. Passe para o personal e o treino começa.' },
   { objeto: 'calendario', rota: `${A}meus-treinos`, alvo: 'tab-meus-treinos', raio: 20, titulo: 'Tudo fica em Treinos', texto: 'Horário, Pix, conversa com o personal e convite da turma. No fim do treino, é aqui que você confirma e avalia.' },
-  { objeto: 'prancheta', rota: `${A}perfil`, alvo: 'tab-perfil', raio: 20, titulo: 'Saúde e segurança', texto: 'Responda ao questionário de saúde antes da primeira aula e cadastre um contato de emergência. No SOS, o app abre um SMS para ele com a sua localização.' },
+  { objeto: 'prancheta', rota: `${A}perfil`, alvo: 'tab-perfil', raio: 20, titulo: 'Saúde e segurança', texto: 'Responda ao questionário de saúde antes da primeira aula. No SOS, o app abre um SMS para o seu contato de emergência, já com a sua localização.' },
   { objeto: 'kit', titulo: 'Agora é com você', texto: 'Escolha o que treinar, o horário e o personal. A sua primeira aula está a poucos toques.', revendo: { texto: 'Escolha o que treinar, o horário e o personal. O próximo treino está a poucos toques.' } },
 ];
 

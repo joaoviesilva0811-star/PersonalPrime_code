@@ -4,7 +4,6 @@ import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { CountUp, GrowBar, PulseDot, Pulso, Reveal, Skeleton } from '@/components/ui/Motion';
 import { Avatar, Card, coresDaChave, Empty, InlineAlert, SectionTitle, StarRating } from '@/components/ui/Common';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { colors, fonts, kicker, poco, radius, tipo } from '@/theme/colors';
@@ -14,7 +13,7 @@ import { Objeto3D } from '@/components/brand/Objeto3D';
 import { PilulaVer } from '@/components/personal/PilulaVer';
 import { PrimeirosPassos } from '@/components/personal/PrimeirosPassos';
 import { api, DashboardMetrics } from '@/lib/api';
-import { brl, hhmm, nota1, quando } from '@/lib/format';
+import { brl, hhmm, lugarCurto, nota1, quando } from '@/lib/format';
 import { preparoDoPerfil } from '@/lib/jornada';
 import { useAuth } from '@/store/authStore';
 import { useSinal } from '@/store/sinalStore';
@@ -163,7 +162,7 @@ function SinalCartao({ p, abrir, pulsar }: { p: PersonalResumo; abrir: () => voi
             {on && <PulseDot size={6} color={colors.mint} />}
             <Text style={[st.kicker, on && { color: '#A9F5D0' }]}>{on ? `Sinal Verde ligado${ate}` : 'Sinal Verde'}</Text>
           </View>
-          <Text style={st.cartaoT} numberOfLines={2}>{on ? `Os alunos veem você em ${p.sinal_verde_local ?? 'seu local'}` : 'Está com horário livre agora?'}</Text>
+          <Text style={st.cartaoT} numberOfLines={2}>{on ? `Os alunos veem você em ${p.sinal_verde_local ? lugarCurto(p.sinal_verde_local) : 'seu local'}` : 'Está com horário livre agora?'}</Text>
           <Text style={[st.cartaoS, on && { color: 'rgba(226,247,236,0.82)' }]}>
             {p.cref_validado === false ? 'Você aparece no mapa depois que o CREF for conferido.' : on ? 'Quem estiver perto pode marcar para já.' : 'Ligue e apareça no mapa dos alunos por 4 horas.'}
           </Text>
