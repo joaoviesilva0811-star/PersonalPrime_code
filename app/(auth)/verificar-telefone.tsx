@@ -28,10 +28,10 @@ export default function VerificarTelefone() {
 
   return (
     <Screen>
-      <Title sub={`Enviamos um código de 6 dígitos por SMS para ${tel}.`}>Verifique seu telefone</Title>
+      <Title objeto="balao" sub={`Enviamos 6 números por SMS para ${tel}.`}>Confirme o seu telefone</Title>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <OtpInput value={codigo} onChange={setCodigo} />
-      <Button title="Confirmar" onPress={confirmar} loading={busy} disabled={codigo.length < 6} />
+      <Button title="Confirmar" icon="check" onPress={confirmar} loading={busy} disabled={codigo.length < 6} />
       <Button title={seg > 0 ? `Reenviar código em ${seg}s` : 'Reenviar código'} variant="ghost" disabled={seg > 0} onPress={() => { setSeg(30); enviarOtp(tel).catch((e) => setErro(e.message)); }} style={{ marginTop: 8 }} />
       <Text style={{ color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: 'center', marginTop: 14 }}>Verificar o telefone é obrigatório para agendar treinos (segurança de todos).</Text>
       <Button title="Pular por agora" variant="ghost" onPress={() => router.replace('/')} />

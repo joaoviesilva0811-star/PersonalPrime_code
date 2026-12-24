@@ -2,17 +2,20 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, StyleSheet, Switch, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { CountUp, GrowBar, PulseDot, Reveal, Skeleton } from '@/components/ui/Motion';
+import { CountUp, GrowBar, PulseDot, Pulso, Reveal, Skeleton } from '@/components/ui/Motion';
 import { Avatar, Card, coresDaChave, Empty, InlineAlert, SectionTitle, StarRating } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
-import { accents, colors, fonts, glass, kicker, poco, radius, selecao, tipo } from '@/theme/colors';
-import { CartaoDestaque } from '@/components/ui/Glass';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { Icon } from '@/components/ui/Icon';
+import { colors, fonts, kicker, poco, radius, tipo } from '@/theme/colors';
+import { CartaoDestaque, CartaoEsmeralda } from '@/components/ui/Glass';
+import { Tile } from '@/components/brand/Tile';
+import { Objeto3D } from '@/components/brand/Objeto3D';
+import { PilulaVer } from '@/components/personal/PilulaVer';
+import { PrimeirosPassos } from '@/components/personal/PrimeirosPassos';
 import { api, DashboardMetrics } from '@/lib/api';
-import { brl, nota1, quando } from '@/lib/format';
+import { brl, hhmm, nota1, quando } from '@/lib/format';
+import { preparoDoPerfil } from '@/lib/jornada';
 import { useAuth } from '@/store/authStore';
 import { useSinal } from '@/store/sinalStore';
 import { alvo, guardarY, registrarRolagem } from '@/lib/alvos';
@@ -41,6 +44,13 @@ export default function Dashboard() {
   const toggleDisp = async (v: boolean) => { setP((x) => x && { ...x, disponivel: v }); try { await api.atualizarPersonal({ disponivel: v, mensagem_disponibilidade: msg }); } catch (e: any) { setErro(e.message); carregar(); } };
   const max = Math.max(1, ...(m?.treinosPorSemana ?? [1]));
 
+  // até o primeiro treino, o painel mostra o que falta para receber alunos
+  const preparo = !m || !p ? [] : preparoDoPerfil({
+    telefone: !!user.telefoneVerificado, foto: !!user.avatar_url, fotos: p.galeria_urls.length, latitude: p.latitude, longitude: p.longitude,
+    pix: !!m.carteira.recebimento, cref: p.cref_validado !== false,
+  });
+  const preparar = !p?.treinos_concluidos && preparo.some((i) => !i.feito && i.id !== 'cref');
+
   return (
     <Screen scrollRef={rolagem} refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
@@ -52,40 +62,24 @@ export default function Dashboard() {
       </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <PainelCarregando /> : (<>
-        {p.cref_validado === false && (
-          <Tile cor="branco" onPress={() => router.push('/(personal)/(tabs)/minha-conta')} accessibilityLabel="CREF em análise" style={{ marginBottom: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-              <AccentIcon name="award" cor="branco" size={44} />
-              <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={[st.kicker, { color: accents.branco }]}>CREF EM ANÁLISE</Text>
-                <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, lineHeight: 20, marginTop: 4 }}>Seu perfil aparece para os alunos assim que validarmos o registro {p.cref || 'informado'}.</Text>
-                <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Enquanto isso, deixe bio, fotos, modalidades e preço prontos em Minha conta.</Text>
+        {preparar ? <PrimeirosPassos itens={preparo} telefone={user.telefone} /> : p.cref_validado === false && (
+          <CartaoDestaque style={{ marginBottom: 12, padding: 16 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}>
+                <Text style={st.kicker}>CREF em análise</Text>
+                <Text style={st.cartaoT}>A nossa equipe está conferindo o registro {p.cref || 'informado'}</Text>
+                <Text style={st.cartaoS}>Assim que ele for aprovado, o seu perfil aparece para os alunos.</Text>
               </View>
+              <Objeto3D nome="selo" size={92} flutua style={{ marginLeft: 6, marginRight: -4 }} />
             </View>
-          </Tile>
+          </CartaoDestaque>
         )}
-        <Tile cor={p.sinal_verde_ativo ? 'verde' : 'prata'} onPress={abrir} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={[st.sinalIc, p.sinal_verde_ativo && { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo }]}>
-              <Icon name="radio" size={22} color={p.sinal_verde_ativo ? colors.mint : colors.textSecondary} />
-            </View>
-            <View style={{ flex: 1, marginLeft: 14 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                {p.sinal_verde_ativo && <PulseDot size={6} />}
-                <Text style={[st.kicker, { color: p.sinal_verde_ativo ? colors.mint : colors.textSecondary }]}>SINAL VERDE {p.sinal_verde_ativo ? 'LIGADO' : 'DESLIGADO'}</Text>
-              </View>
-              <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 21, letterSpacing: -0.2, marginTop: 4 }} numberOfLines={2}>{p.sinal_verde_ativo ? `Alunos veem você agora em ${p.sinal_verde_local ?? 'seu local'}` : 'Avise que está pronto para treinar agora'}</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color={colors.textMuted} />
-          </View>
-        </Tile>
+        <SinalCartao p={p} abrir={abrir} pulsar={!preparar && p.cref_validado !== false && !p.sinal_verde_ativo && !p.treinos_concluidos} />
 
         <View ref={alvo('painel-saldo')} onLayout={guardarY('painel-saldo')} collapsable={false}>
         <CartaoDestaque onPress={() => router.push('/(personal)/(tabs)/carteira')} accessibilityLabel="Abrir carteira">
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={st.kicker}>DISPONÍVEL PARA SAQUE</Text>
-            <View style={st.icCartao}><Icon name="wallet" size={17} color={colors.textPrimary} /></View>
-          </View>
+          <Objeto3D nome="moedas" size={104} style={st.moedas} />
+          <Text style={st.kicker}>Disponível para saque</Text>
           <CountUp value={m.carteira.disponivel} format={brl} style={st.saldo} />
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
             {[
@@ -113,13 +107,13 @@ export default function Dashboard() {
 
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
           <Tile cor="branco" style={{ flex: 1 }}>
-            <AccentIcon name="star" cor="branco" size={34} />
-            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? nota1(n) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 10 }} />
+            <Objeto3D nome="estrela" size={52} style={{ marginLeft: -6, marginTop: -4 }} />
+            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? nota1(n) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 4 }} />
             <StarRating value={m.rating} size={12} numero={false} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 6 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
           </Tile>
           <Tile cor="branco" style={{ flex: 1.35 }}>
-            <Text style={[st.kicker, { marginBottom: 10 }]}>TREINOS / SEMANA</Text>
+            <Text style={[st.kicker, { marginBottom: 10 }]}>Treinos por semana</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 76, gap: 8 }}>
               {m.treinosPorSemana.map((n, i) => (
                 <View key={i} style={{ flex: 1, alignItems: 'center' }}>
@@ -145,7 +139,7 @@ export default function Dashboard() {
         </Card>
 
         <SectionTitle>Treinos de hoje</SectionTitle>
-        {m.hoje.length === 0 ? <Empty icon="coffee" title="Dia livre por enquanto" text="Quando alguém agendar para hoje, aparece aqui." /> : m.hoje.map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
+        {m.hoje.length === 0 ? <Empty objeto="calendario" title="Dia livre por enquanto" text="Quando alguém marcar um treino para hoje, ele aparece aqui." /> : m.hoje.map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
 
         {m.proximos.length > 0 && (<>
           <SectionTitle right={<Text onPress={() => router.push('/(personal)/(tabs)/agenda')} style={{ color: colors.mint, fontFamily: fonts.semi, fontSize: 13 }} accessibilityRole="link">Ver agenda</Text>}>Próximos</SectionTitle>
@@ -154,6 +148,33 @@ export default function Dashboard() {
 
       </>)}
     </Screen>
+  );
+}
+
+/** Ligar e desligar o Sinal Verde: é assim que o personal entra no mapa dos alunos. */
+function SinalCartao({ p, abrir, pulsar }: { p: PersonalResumo; abrir: () => void; pulsar: boolean }) {
+  const on = p.sinal_verde_ativo;
+  const Cartao = on ? CartaoEsmeralda : CartaoDestaque;
+  const ate = p.sinal_verde_ate ? ` até ${hhmm(p.sinal_verde_ate)}` : '';
+  return (
+    <Cartao onPress={abrir} accessibilityLabel={on ? 'Sinal Verde ligado. Mudar ou desligar' : 'Ligar o Sinal Verde'} style={{ padding: 16, marginBottom: 12, borderRadius: radius.xl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+            {on && <PulseDot size={6} color={colors.mint} />}
+            <Text style={[st.kicker, on && { color: '#A9F5D0' }]}>{on ? `Sinal Verde ligado${ate}` : 'Sinal Verde'}</Text>
+          </View>
+          <Text style={st.cartaoT} numberOfLines={2}>{on ? `Os alunos veem você em ${p.sinal_verde_local ?? 'seu local'}` : 'Está com horário livre agora?'}</Text>
+          <Text style={[st.cartaoS, on && { color: 'rgba(226,247,236,0.82)' }]}>
+            {p.cref_validado === false ? 'Você aparece no mapa depois que o CREF for conferido.' : on ? 'Quem estiver perto pode marcar para já.' : 'Ligue e apareça no mapa dos alunos por 4 horas.'}
+          </Text>
+          <Pulso raio={18} ligado={pulsar} style={{ alignSelf: 'flex-start', marginTop: 12 }}>
+            <PilulaVer rotulo={on ? 'Mudar ou desligar' : 'Ligar agora'} vivo={!on} />
+          </Pulso>
+        </View>
+        <Objeto3D nome="semaforo" size={108} style={{ marginLeft: 4, marginRight: -6 }} />
+      </View>
+    </Cartao>
   );
 }
 
@@ -173,8 +194,9 @@ function PainelCarregando() {
 
 const st = StyleSheet.create({
   kicker: { ...kicker, color: colors.textSecondary },
-  sinalIc: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
-  icCartao: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  cartaoT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16.5, lineHeight: 22, letterSpacing: -0.3, marginTop: 5 },
+  cartaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18.5, marginTop: 4 },
+  moedas: { position: 'absolute', right: 6, top: 2 },
   saldo: { color: colors.textPrimary, ...tipo.numero, fontSize: 38, letterSpacing: -1.4, marginTop: 8 },
   mini: { flex: 1, paddingVertical: 9, paddingHorizontal: 10, borderRadius: radius.sm, ...poco },
   miniL: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11.5 },

@@ -62,7 +62,7 @@ export function AgendamentoDetalhe({ id }: { id: string }) {
     return (
       <Screen>
         <Voltar />
-        <Empty icon="alert-circle" title="Treino não encontrado" text="Ele pode ter sido removido, ou você não participa dele." />
+        <Empty objeto="lupa" title="Treino não encontrado" text="Ele pode ter sido removido, ou você não participa dele." />
       </Screen>
     );
   }

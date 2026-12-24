@@ -16,19 +16,19 @@ export default function NovaSenha() {
 
   const salvar = async () => {
     setErro('');
-    if (!senhaForte(s1)) return setErro('A senha precisa ter 8+ caracteres, letra maiúscula, número e símbolo.');
+    if (!senhaForte(s1).ok) return setErro('A senha precisa ter 8+ caracteres, letra maiúscula, número e símbolo.');
     if (s1 !== s2) return setErro('As senhas não conferem.');
     setBusy(true);
     try { await atualizar(s1); router.replace('/'); } catch (e: any) { setErro(e.message); } finally { setBusy(false); }
   };
   return (
     <Screen>
-      <Title sub="Escolha uma senha forte para a sua conta.">Nova senha</Title>
+      <Title objeto="escudo" sub="Escolha uma senha forte para a sua conta.">Crie a nova senha</Title>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       <Input label="Nova senha" icon="lock" value={s1} onChangeText={setS1} secureTextEntry />
       <PasswordStrengthMeter senha={s1} />
       <Input label="Confirmar senha" icon="lock" value={s2} onChangeText={setS2} secureTextEntry />
-      <Button title="Salvar nova senha" onPress={salvar} loading={busy} />
+      <Button title="Salvar nova senha" icon="check" onPress={salvar} loading={busy} />
     </Screen>
   );
 }

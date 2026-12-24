@@ -95,3 +95,26 @@ export function escolhas(itens: { p: PersonalResumo; d: number }[], max = 3): Es
   }
   return out.slice(0, max);
 }
+
+// ── personal: o que falta para receber alunos ──
+export type ItemPerfil = 'telefone' | 'foto' | 'regiao' | 'galeria' | 'pix' | 'cref';
+/** Ponto do mapa que o banco dá a todo personal novo (Av. Paulista), até ele marcar o próprio. */
+const PONTO_INICIAL = { latitude: -23.5614, longitude: -46.6559 };
+
+export function regiaoMarcada(p: { latitude: number; longitude: number }): boolean {
+  const igual = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  const inicial = igual(p.latitude, PONTO_INICIAL.latitude) && igual(p.longitude, PONTO_INICIAL.longitude);
+  return !inicial && !(igual(p.latitude, 0) && igual(p.longitude, 0));
+}
+
+/** O preparo do perfil, na ordem em que vale a pena fazer. Só o CREF depende da nossa equipe. */
+export function preparoDoPerfil(x: { telefone: boolean; foto: boolean; fotos: number; latitude: number; longitude: number; pix: boolean; cref: boolean }): { id: ItemPerfil; feito: boolean }[] {
+  return [
+    { id: 'telefone', feito: x.telefone },
+    { id: 'foto', feito: x.foto },
+    { id: 'regiao', feito: regiaoMarcada(x) },
+    { id: 'galeria', feito: x.fotos > 0 },
+    { id: 'pix', feito: x.pix },
+    { id: 'cref', feito: x.cref },
+  ];
+}

@@ -62,7 +62,7 @@ export default function ConviteTela() {
     return (
       <Screen>
         <Topo onVoltar={sair} />
-        <Empty icon="user" title="Convites são para alunos" text="Este código serve para um aluno entrar na turma e pagar a parte dele." />
+        <Empty objeto="turma" title="Convites são para alunos" text="Este código serve para um aluno entrar na turma e pagar a parte dele." />
       </Screen>
     );
   }
@@ -73,7 +73,7 @@ export default function ConviteTela() {
     return (
       <Screen>
         <Topo onVoltar={sair} />
-        <Empty icon="tag" title="Convite não encontrado" text={erro || 'Confira o código com quem convidou você.'}>
+        <Empty objeto="lupa" title="Convite não encontrado" text={erro || 'Confira o código com quem convidou você.'}>
           <Button title="Tentar outro código" variant="secondary" onPress={sair} />
         </Empty>
       </Screen>

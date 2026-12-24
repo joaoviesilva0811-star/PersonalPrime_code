@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Avatar, Chip } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { PulseDot, Tap } from '@/components/ui/Motion';
-import { TagCor, corDoSimbolo } from '@/components/brand/Tile';
+import { TagCor } from '@/components/brand/Tile';
 import { darkMapStyle } from '@/components/mapa/darkMapStyle';
 import { Fosco, Sheen } from '@/components/ui/Glass';
 import { accents, colors, fonts, glass, radius, selecao, sobreSolido, sombra, tipo } from '@/theme/colors';

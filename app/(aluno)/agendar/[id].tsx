@@ -8,8 +8,8 @@ import { Avatar, BotaoVoltar, Carregando, Empty, InlineAlert, StarRating, TopoTe
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
-import { CartaoDestaque } from '@/components/ui/Glass';
+import { Objeto3D } from '@/components/brand/Objeto3D';
+import { CartaoDestaque, CartaoEsmeralda } from '@/components/ui/Glass';
 import { DatePickerStrip } from '@/components/agendamento/DatePickerStrip';
 import { TimeGrid, TimeGridCarregando } from '@/components/agendamento/TimeGrid';
 import { accents, alpha, colors, fonts, glass, kicker, radius, selecao, tipo, vidro } from '@/theme/colors';
@@ -113,8 +113,9 @@ export default function Agendar() {
   if (!user.telefoneVerificado) {
     return (
       <Screen>
-        <Empty icon="smartphone" title="Confirme seu telefone" text="Para a segurança de todos, só quem confirmou o telefone por SMS pode agendar." />
-        <Button title="Confirmar agora" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} />
+        <TopoTela titulo="Agendar" />
+        <Empty objeto="balao" title="Confirme o seu telefone" text="Para a segurança de todos, só quem confirmou o telefone por SMS pode marcar treinos. Leva menos de um minuto." />
+        <Button title="Receber o código" icon="arrow-right" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} />
       </Screen>
     );
   }
@@ -161,7 +162,9 @@ export default function Agendar() {
       </View>
       {passo < PASSOS.length - 1
         ? <Button title="Continuar" icon="arrow-right" onPress={avancar} disabled={passo === 0 && !hora} />
-        : <Button title={pixAgora > 0 ? 'Reservar e pagar com Pix' : 'Reservar com meu crédito'} icon={pixAgora > 0 ? 'qr' : 'check'} onPress={reservar} loading={busy} disabled={!parqOk} />}
+        : parq && !parqOk
+          ? <Button key="parq" title="Responder 7 perguntas de saúde" icon="arrow-right" onPress={() => router.push('/(aluno)/parq')} />
+          : <Button key="reservar" title={pixAgora > 0 ? 'Reservar e pagar com Pix' : 'Reservar com meu crédito'} icon={pixAgora > 0 ? 'qr' : 'check'} onPress={reservar} loading={busy} disabled={!parqOk} />}
     </View>
   );
 
@@ -191,7 +194,7 @@ export default function Agendar() {
         <DatePickerStrip dias={dias} selecionado={dia} onSelect={setDia} />
         <Text style={[s.h, { marginTop: 24 }]}>{dia ? `Horários de ${diaRelativo(dia).toLowerCase()}` : 'Horários'}</Text>
         {!dia || loadingSlots ? <TimeGridCarregando /> : slots.every((x) => !x.livre) ? (
-          <Empty icon="clock" title="Sem horários livres neste dia" text="Escolha outro dia na lista acima." />
+          <Empty objeto="cronometro" title="Sem horários livres neste dia" text="Escolha outro dia na lista acima." />
         ) : <TimeGrid slots={slots} selecionado={hora} onSelect={setHora} />}
         <Text style={s.nota}>Sessões de 1 hora, com pelo menos 30 minutos de antecedência.</Text>
       </Reveal>)}
@@ -286,22 +289,21 @@ export default function Agendar() {
         </View>
 
         {!parqOk && parq && (
-          <Tile cor="branco" style={{ marginTop: 12 }} onPress={() => router.push('/(aluno)/parq')} accessibilityLabel="Responder questionário de saúde">
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <AccentIcon name="activity" cor="branco" size={42} />
+          <CartaoEsmeralda style={{ marginTop: 12, padding: 16, borderRadius: radius.xl }} onPress={() => router.push('/(aluno)/parq')} accessibilityLabel="Responder questionário de saúde">
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
-                <Text style={s.nomeT}>{parq.respondido ? 'Atualize o seu PAR-Q' : 'Responda o PAR-Q'}</Text>
-                <Text style={[s.corpo, { marginTop: 2 }]}>São 7 perguntas de sim ou não sobre a sua saúde. Leva 1 minuto e vale por 1 ano.</Text>
+                <Text style={s.nomeT}>{parq.respondido ? 'Atualize o questionário de saúde' : 'Só falta o questionário de saúde'}</Text>
+                <Text style={[s.corpo, { marginTop: 3, color: 'rgba(226,247,236,0.84)' }]}>São 7 perguntas de sim ou não. Leva um minuto e vale por um ano.</Text>
               </View>
-              <Icon name="chevron-right" size={20} color={colors.textSecondary} />
+              <Objeto3D nome="prancheta" size={84} style={{ marginLeft: 6, marginRight: -4 }} />
             </View>
-          </Tile>
+          </CartaoEsmeralda>
         )}
 
         <View style={[s.card, { marginTop: 12 }]}>
           <Sheen radius={radius.lg - 1} />
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <AccentIcon name="shield" cor="verde" size={38} />
+            <Objeto3D nome="escudo" size={64} style={{ marginLeft: -8, marginTop: -6, marginRight: -4 }} />
             <View style={{ flex: 1 }}>
               <Text style={s.nomeT}>Pagamento protegido</Text>
               <Text style={[s.corpo, { marginTop: 2 }]}>O dinheiro fica guardado pelo Personal Prime e só vai para o personal depois do treino: quando você confirma ou, se você não contar nenhum problema, 24 h depois (48 h nos primeiros treinos dele).</Text>

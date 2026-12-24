@@ -29,6 +29,8 @@ export default function Treino() {
   const [aviso, setAviso] = useState<{ k: 'error' | 'success' | 'warning' | 'info'; t: string } | null>(null);
   const [report, setReport] = useState(false);
   const [sosSheet, setSosSheet] = useState(false);
+  const [smsEnviado, setSmsEnviado] = useState(false);
+  const contato = user.nome_emergencia?.trim().split(' ')[0] || 'o seu contato';
   const mapRef = useRef<MapView>(null);
 
   useEffect(() => { api.getAgendamento(id).then(setA); }, [id]);
@@ -56,7 +58,7 @@ export default function Treino() {
     return () => clearInterval(t);
   }, [a?.id]);
 
-  // Sinal Verde: publica posição a cada mudança enquanto ativo
+  // localização ao vivo: publica a posição a cada mudança enquanto estiver ligada
   useEffect(() => { if (verde && a && eu) publicarPosicao(a.id, eu).catch(() => {}); }, [verde, eu, a]);
 
   const posAtual = useCallback(async (): Promise<LatLng | null> => {
@@ -66,25 +68,31 @@ export default function Treino() {
 
   const linkMapa = (p: LatLng) => `https://maps.google.com/?q=${p.latitude},${p.longitude}`;
 
+  /** Abre o SMS pronto para o contato de emergência. Quem envia é a pessoa, no app de mensagens. */
+  const avisarContato = async (p: LatLng | null) => {
+    if (!user.telefone_emergencia || !(await SMS.isAvailableAsync())) return;
+    const dest = user.telefone_emergencia.replace(/\D/g, '');
+    const loc = p ? linkMapa(p) : 'localização indisponível';
+    const r = await SMS.sendSMSAsync([dest], `SOS Personal Prime: ${user.nome} acionou emergência durante um treino. Localização: ${loc}`);
+    if (r.result === 'sent') setSmsEnviado(true);
+  };
+
   const aoAcionarSos = async () => {
     if (!a) return;
     const p = await posAtual();
     try { await api.sos(a, p); } catch { /* registra mesmo offline: segue para o SMS */ }
+    setSmsEnviado(false);
     setSosSheet(true);
-    if (user.telefone_emergencia && (await SMS.isAvailableAsync())) {
-      const dest = user.telefone_emergencia.replace(/\D/g, '');
-      const loc = p ? linkMapa(p) : 'localização indisponível';
-      await SMS.sendSMSAsync([dest], `SOS Personal Prime: ${user.nome} acionou emergência durante um treino. Localização: ${loc}`);
-    }
+    await avisarContato(p);
   };
 
   const alternarVerde = async () => {
     if (!a) return;
-    if (verde) { setVerde(false); return setAviso({ k: 'info', t: 'Sinal Verde desativado.' }); }
+    if (verde) { setVerde(false); return setAviso({ k: 'info', t: 'Você parou de compartilhar a localização.' }); }
     try {
       const { url, expiraEm } = await api.criarCompartilhamento(a);
       setVerde(true);
-      setAviso({ k: 'success', t: `Sinal Verde ativo! Link válido até ${hhmm(expiraEm)}.` });
+      setAviso({ k: 'success', t: `Localização ao vivo ligada. O link vale até ${hhmm(expiraEm)}.` });
       if (user.telefone_emergencia && (await SMS.isAvailableAsync())) {
         await SMS.sendSMSAsync([user.telefone_emergencia.replace(/\D/g, '')], `${user.nome} está treinando e compartilhou a localização ao vivo: ${url}`);
       }
@@ -92,7 +100,7 @@ export default function Treino() {
   };
 
   if (!a) return <Screen><TopoTela titulo="Central de segurança" /><Carregando texto="Abrindo a central do treino…" /></Screen>;
-  if (a.status !== 'em_andamento') return <Screen><Empty icon="shield-off" title="Treino não está em andamento" text="A central de segurança fica ativa quando o treino começa, com o código digitado no local."><Button title="Voltar" variant="secondary" onPress={() => router.back()} /></Empty></Screen>;
+  if (a.status !== 'em_andamento') return <Screen><Empty objeto="escudo" title="O treino não está em andamento" text="A central de segurança fica ativa quando o treino começa, com o código digitado no local."><Button title="Voltar" variant="secondary" onPress={() => router.back()} /></Empty></Screen>;
 
   const ponto = { latitude: a.ponto_latitude, longitude: a.ponto_longitude };
   return (
@@ -125,12 +133,12 @@ export default function Treino() {
       <View style={{ alignItems: 'center', marginBottom: 20 }}><SosButton onTrigger={aoAcionarSos} /></View>
 
       <View style={{ gap: 10 }}>
-        <Tap onPress={alternarVerde} scaleTo={0.985} accessibilityRole="switch" accessibilityState={{ checked: verde }} accessibilityLabel="Sinal Verde">
+        <Tap onPress={alternarVerde} scaleTo={0.985} accessibilityRole="switch" accessibilityState={{ checked: verde }} accessibilityLabel="Compartilhar localização ao vivo">
           <Glass style={[st.verde, verde && st.verdeOn]}>
-            <View style={[st.verdeIc, verde && st.verdeIcOn]}><Icon name="radio" size={21} color={verde ? colors.onPrimary : colors.textPrimary} /></View>
+            <View style={[st.verdeIc, verde && st.verdeIcOn]}><Icon name="navigation" size={21} color={verde ? colors.onPrimary : colors.textPrimary} /></View>
             <View style={{ flex: 1, marginRight: 12 }}>
-              <Text style={st.verdeT}>Sinal Verde {verde ? 'ativo' : ''}</Text>
-              <Text style={st.verdeS}>{verde ? 'Seu contato acompanha sua posição ao vivo. Toque para desativar.' : 'Compartilha sua localização ao vivo com seu contato de emergência.'}</Text>
+              <Text style={st.verdeT}>Localização ao vivo</Text>
+              <Text style={st.verdeS}>{verde ? 'Quem recebeu o link acompanha onde você está. Toque para parar.' : 'Mande um link para o seu contato de emergência acompanhar o treino.'}</Text>
             </View>
             <Chave on={verde} />
           </Glass>
@@ -142,12 +150,20 @@ export default function Treino() {
       <ReportSheet visible={report} onClose={() => setReport(false)} nome={user.role === 'aluno' ? a.personal_nome : a.aluno_nome} onSubmit={async (m, d, bloquear) => { await api.denunciar({ agendamentoId: a.id, motivo: m, descricao: d, bloquear }); setReport(false); setAviso({ k: 'success', t: bloquear ? 'Denúncia enviada e bloqueio feito. Nossa equipe vai analisar com prioridade.' : 'Denúncia enviada. Nossa equipe vai analisar com prioridade.' }); }} />
 
       <Sheet visible={sosSheet} onClose={() => setSosSheet(false)} title="SOS acionado">
-        <Text style={[tipo.corpoP, { color: colors.textSecondary, lineHeight: 21, marginBottom: 16 }]}>
-          {user.telefone_emergencia ? `Avisamos ${user.nome_emergencia || 'seu contato de emergência'} com sua localização.` : 'Você não tem contato de emergência cadastrado.'} Se estiver em perigo, ligue agora:
-        </Text>
-        <Button title="Ligar 190 — Polícia" icon="phone" variant="danger" onPress={() => Linking.openURL('tel:190')} style={{ marginBottom: 10 }} />
-        <Button title="Ligar 192 — SAMU" icon="phone" variant="danger" onPress={() => Linking.openURL('tel:192')} style={{ marginBottom: 10 }} />
-        <Button title="Estou bem — fechar" variant="ghost" onPress={() => setSosSheet(false)} />
+        <Text style={[tipo.corpoP, { color: colors.textPrimary, lineHeight: 22, marginBottom: 14 }]}>Se estiver em perigo, ligue agora:</Text>
+        <Button title="Ligar 190, Polícia" icon="phone" variant="destructive" onPress={() => Linking.openURL('tel:190')} style={{ marginBottom: 10 }} />
+        <Button title="Ligar 192, SAMU" icon="phone" variant="destructive" onPress={() => Linking.openURL('tel:192')} style={{ marginBottom: 18 }} />
+        {user.telefone_emergencia ? (<>
+          <Text style={[tipo.corpoP, { color: colors.textSecondary, lineHeight: 21, marginBottom: 12 }]}>
+            {smsEnviado
+              ? `Mensagem com a sua localização enviada para ${contato}.`
+              : `A mensagem para ${contato} já está escrita, com a sua localização. Ela só sai quando você toca em enviar no app de mensagens.`}
+          </Text>
+          <Button title={smsEnviado ? 'Enviar de novo' : `Avisar ${contato} por SMS`} icon="send" variant="secondary" onPress={async () => avisarContato(await posAtual())} />
+        </>) : (
+          <Text style={[tipo.corpoP, { color: colors.textSecondary, lineHeight: 21 }]}>Você não tem contato de emergência cadastrado. Depois do treino, cadastre um no seu perfil.</Text>
+        )}
+        <Button title="Estou bem, fechar" variant="ghost" onPress={() => setSosSheet(false)} style={{ marginTop: 6 }} />
       </Sheet>
     </Screen>
   );

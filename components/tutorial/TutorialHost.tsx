@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Button } from '@/components/ui/Button';
+import { toast } from '@/components/ui/Dialogo';
 import { Icon } from '@/components/ui/Icon';
 import { Sheen } from '@/components/ui/Glass';
 import { Objeto3D } from '@/components/brand/Objeto3D';
@@ -16,7 +17,7 @@ import { marcarTutorial, passosDe, tutorialPendente, type PassoTutorial } from '
 import { useAuth } from '@/store/authStore';
 import { useJornada } from '@/store/jornadaStore';
 import { useTour } from '@/store/tourStore';
-import { alpha, colors, fonts, glass, radius, sombra, tempo, tipo } from '@/theme/colors';
+import { colors, fonts, glass, radius, sombra, tempo, tipo } from '@/theme/colors';
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Borda do véu: maior que qualquer tela, para o furo poder ficar em qualquer lugar. */
@@ -46,7 +47,6 @@ export function TutorialHost() {
   const segs = useSegments() as string[];
   const nasAbas = segs[1] === '(tabs)';
   const aba = segs[2] ?? '';
-  const [dica, setDica] = useState(false);
 
   // conta nova: o tutorial abre sozinho assim que as abas aparecem
   const id = user?.contratoAceitoEm ? user.id : null;
@@ -59,34 +59,21 @@ export function TutorialHost() {
   }, [id, papel, nasAbas, iniciar]);
   // saiu da conta no meio: não sobra tutorial de outra pessoa
   useEffect(() => { if (!id) fechar(); }, [id, fechar]);
-  useEffect(() => { if (!dica) return; const t = setTimeout(() => setDica(false), 3600); return () => clearTimeout(t); }, [dica]);
 
   const encerrar = useCallback((destino?: string, avisa = false) => {
     if (id) marcarTutorial(id, 'visto');
     fechar();
     rolarAte('inicio'); rolarAte('painel');
     if (destino) router.navigate(destino as never);
-    setDica(avisa);
-  }, [id, fechar]);
+    if (avisa) toast(`Quer rever? O tutorial fica em ${papel === 'personal' ? 'Conta' : 'Perfil'}.`, 'info');
+  }, [id, fechar, papel]);
 
-  if (ativo && user) {
-    return (
-      <Passos
-        key={ativo} papel={ativo} nome={user.nome.split(' ')[0]} n={passo} aba={aba} ir={ir}
-        jaTreinou={etapa === 'feita' || etapa === 'marcada'} encerrar={encerrar}
-      />
-    );
-  }
-  return dica ? <Dica papel={papel === 'personal' ? 'Conta' : 'Perfil'} /> : null;
-}
-
-function Dica({ papel }: { papel: string }) {
-  const insets = useSafeAreaInsets();
+  if (!ativo || !user) return null;
   return (
-    <Animated.View pointerEvents="none" entering={FadeInUp.duration(260)} exiting={FadeOut.duration(220)} style={[styles.dica, { top: insets.top + 14 }]} accessibilityLiveRegion="polite">
-      <Icon name="info" size={17} color={colors.mint} />
-      <Text style={styles.dicaT}>Quer rever? O tutorial fica em {papel}.</Text>
-    </Animated.View>
+    <Passos
+      key={ativo} papel={ativo} nome={user.nome.split(' ')[0]} n={passo} aba={aba} ir={ir}
+      jaTreinou={etapa === 'feita' || etapa === 'marcada'} encerrar={encerrar}
+    />
   );
 }
 
@@ -291,6 +278,4 @@ const styles = StyleSheet.create({
   tCentro: { ...tipo.h1, fontSize: 24, lineHeight: 30, textAlign: 'center' },
   pular: { position: 'absolute', right: 16, height: 38, flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 16, paddingRight: 13, borderRadius: 19, backgroundColor: '#232D2A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', borderTopColor: 'rgba(255,255,255,0.3)' },
   pularT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 18 },
-  dica: { position: 'absolute', alignSelf: 'center', zIndex: 60, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 16, height: 46, borderRadius: 23, backgroundColor: '#1F2926', borderWidth: 1, borderColor: alpha(colors.primary, 0.34), borderTopColor: alpha(colors.mint, 0.5) },
-  dicaT: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13.5, lineHeight: 18 },
 });

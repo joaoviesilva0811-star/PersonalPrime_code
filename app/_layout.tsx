@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
-import { DialogoHost } from '@/components/ui/Dialogo';
+import { DialogoHost, ToastHost } from '@/components/ui/Dialogo';
 import { TutorialHost } from '@/components/tutorial/TutorialHost';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -44,12 +44,14 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade', animationDuration: 260, gestureEnabled: true }}>
           <Stack.Screen name="boas-vindas" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="contrato" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="guia" options={{ animation: 'slide_from_bottom', animationDuration: 320 }} />
           <Stack.Screen name="legal/index" options={{ animation: 'slide_from_bottom', animationDuration: 320 }} />
           <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_bottom', animationDuration: 320, presentation: 'card' }} />
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />
           <Stack.Screen name="treino/[id]" options={{ animation: 'slide_from_bottom', animationDuration: 340 }} />
         </Stack>
         <TutorialHost />
+        <ToastHost />
         <DialogoHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>

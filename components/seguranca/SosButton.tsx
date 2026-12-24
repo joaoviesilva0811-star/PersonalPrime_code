@@ -42,7 +42,7 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
 
   return (
     <View style={{ alignItems: 'center' }}>
-      <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} accessibilityRole="button" accessibilityLabel="Botão SOS. Mantenha pressionado por um segundo e meio para acionar emergência." style={styles.wrap}>
+      <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} accessibilityRole="button" accessibilityLabel="Botão SOS. Segure por cerca de um segundo para acionar a emergência." style={styles.wrap}>
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: colors.error }, halo]} />
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
           <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={alpha(colors.error, 0.22)} strokeWidth={8} fill="none" />
@@ -50,7 +50,7 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
         </Svg>
         <View style={styles.core}><Text style={styles.txt}>SOS</Text></View>
       </Pressable>
-      <Text style={styles.hint}>Segure por ~1 segundo</Text>
+      <Text style={styles.hint}>Segure por um segundo</Text>
     </View>
   );
 }

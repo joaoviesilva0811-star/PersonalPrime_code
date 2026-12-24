@@ -112,10 +112,11 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
   // a seta vai num disco à direita; os outros ícones ficam ao lado do texto
   const disco = icon === 'arrow-right' && !loading;
   const dD = small ? 26 : 38;
+  const longo = title.length > 19; // sem o espaço que centraliza: o texto usa toda a largura até o disco
   const conteudo = loading ? <ActivityIndicator color={pele.texto} /> : disco ? (
     <>
-      <View style={{ width: dD, flexShrink: 100 }} />
-      <Text style={[letra, styles.meio, { color: pele.texto }]} numberOfLines={1}>{title}</Text>
+      {!longo && <View style={{ width: dD }} />}
+      <Text style={[letra, styles.meio, { color: pele.texto }, title.length > 23 && !small && styles.txtLongo]} numberOfLines={1}>{title}</Text>
       <View style={[styles.disco, { width: dD, height: dD, borderRadius: dD / 2, backgroundColor: v === 'primary' && !desligado ? 'rgba(2,24,14,0.92)' : 'rgba(255,255,255,0.09)' }]}>
         <Icon name="arrow-right" size={small ? 14 : 19} color={desligado ? colors.textMuted : v === 'primary' ? '#7DF5BE' : pele.icone} strokeWidth={2.4} />
       </View>
@@ -155,10 +156,11 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 const styles = StyleSheet.create({
   linha: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   luz: { position: 'absolute', top: 2, left: 10, right: 10 },
-  meio: { flexShrink: 1, flexGrow: 1, textAlign: 'center', marginHorizontal: 8 },
+  meio: { flex: 1, textAlign: 'center', marginHorizontal: 8 },
   disco: { alignItems: 'center', justifyContent: 'center' },
   fantasma: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   luzAndroid: { elevation: 7, shadowColor: '#2ED18A' },
   txt: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: -0.2 },
+  txtLongo: { fontSize: 15, letterSpacing: -0.3, marginHorizontal: 5 },
   txtP: { fontFamily: fonts.bold, fontSize: 13.5, letterSpacing: -0.1 },
 });

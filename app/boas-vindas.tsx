@@ -1,68 +1,91 @@
 import React, { useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeInDown, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import { LogoAnimada } from '@/components/brand/LogoAnimada';
+import Animated, { FadeIn, ZoomIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+import { Brilho } from '@/components/brand/LogoAnimada';
 import { Logo } from '@/components/brand/Marca';
-import { IlustraEscudo, IlustraMapa, IlustraPix } from '@/components/brand/Ilustracoes';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { Button } from '@/components/ui/Button';
-import { Float } from '@/components/ui/Motion';
-import { accents, alpha, colors, fonts, type Accent } from '@/theme/colors';
-import { CHECKIN_RAIO_M } from '@/lib/rules';
+import { GlowBackdrop } from '@/components/ui/Screen';
+import { colors, fonts, kicker, tipo } from '@/theme/colors';
+import { CANCEL_TOTAL_H } from '@/lib/rules';
 import { marcarIntroVista } from '@/lib/intro';
 
-/** `lado` é o maior quadrado que cabe na área da arte sem cortar nada. */
-interface Slide { id: string; cor: Accent; kicker: string; titulo: string; texto: string; arte: (lado: number, largura: number) => React.ReactNode }
+/**
+ * Objeto da cena. Tamanho e posição em frações do lado da cena, a partir do centro; `p` é a
+ * profundidade: quanto maior, mais ele corre na frente da página ao arrastar.
+ */
+interface Peca { nome: Objeto; t: number; x: number; y: number; p: number; gira?: number }
+interface Slide { id: string; kicker: string; titulo: string; texto: string; cena: Peca[] }
 
 const SLIDES: Slide[] = [
   {
-    id: 'marca', cor: 'verde', kicker: 'BEM-VINDO', titulo: 'O personal certo, onde você estiver.',
-    texto: 'Treinos presenciais com profissionais de CREF validado, agenda em tempo real e pagamento protegido.',
-    arte: (lado) => <LogoAnimada largura={Math.round(lado * 0.86)} />,
+    id: 'marca', kicker: 'Boas-vindas', titulo: 'O personal certo, onde você estiver',
+    texto: 'Treinos presenciais com profissionais de CREF conferido, perto da sua casa ou do trabalho.',
+    cena: [{ nome: 'halter', t: 0.42, x: -0.39, y: 0.25, p: 0.45, gira: -10 }, { nome: 'kettlebell', t: 0.36, x: 0.4, y: 0.2, p: 0.7, gira: 8 }, { nome: 'pino', t: 0.84, x: 0, y: -0.03, p: 0 }],
   },
   {
-    id: 'mapa', cor: 'verde', kicker: 'SINAL VERDE', titulo: 'Veja quem pode treinar agora.',
-    texto: 'Personais avisam quando estão prontos num parque, academia ou condomínio perto de você. Escolha pelo mapa, pela nota ou pelo preço.',
-    arte: (_lado, largura) => <IlustraMapa width={largura} />,
+    id: 'mapa', kicker: 'Sinal Verde', titulo: 'Veja quem pode treinar agora',
+    texto: 'O personal avisa quando está livre na academia, no parque ou no condomínio. Você escolhe pelo mapa, pela nota ou pelo preço.',
+    cena: [{ nome: 'mapa', t: 0.88, x: -0.03, y: 0.05, p: 0 }, { nome: 'semaforo', t: 0.46, x: 0.38, y: -0.2, p: 0.6 }, { nome: 'tenis', t: 0.36, x: -0.38, y: -0.27, p: 0.4, gira: -8 }],
   },
   {
-    id: 'pix', cor: 'branco', kicker: 'PAGAMENTO GUARDADO', titulo: 'Pagou, confirmou.',
-    texto: 'Pague por Pix e o treino é confirmado na hora. O personal só recebe depois que o treino acontece. Cancelou com 2 horas ou mais de antecedência? Volta tudo, no mesmo Pix.',
-    arte: (_lado, largura) => <IlustraPix width={largura} />,
+    id: 'pix', kicker: 'Pagamento guardado', titulo: 'O personal só recebe depois do treino',
+    texto: `Pague por Pix e o horário é seu na hora. Desmarcou com ${CANCEL_TOTAL_H} horas ou mais? O valor volta inteiro.`,
+    cena: [{ nome: 'calendario', t: 0.4, x: 0.39, y: -0.17, p: 0.45, gira: 6 }, { nome: 'escudo', t: 0.74, x: -0.02, y: -0.01, p: 0 }, { nome: 'moedas', t: 0.44, x: -0.36, y: 0.25, p: 0.7 }],
   },
   {
-    id: 'seguranca', cor: 'verde', kicker: 'SEGURANÇA EM CADA SESSÃO', titulo: 'Código no local, SOS e sessão compartilhada.',
-    texto: `O treino começa com um código de 4 dígitos que você só vê no local (raio de ${CHECKIN_RAIO_M} m). Compartilhe a sessão com quem você confia e acione o SOS se precisar.`,
-    arte: (_lado, largura) => <IlustraEscudo width={largura} />,
+    id: 'seguranca', kicker: 'Segurança em cada treino', titulo: 'Código no local, SOS e localização ao vivo',
+    texto: 'O treino só começa com um código de 4 números, que aparece quando você chega. Quem você confia acompanha tudo.',
+    cena: [{ nome: 'coracao', t: 0.36, x: -0.39, y: 0.2, p: 0.45, gira: -8 }, { nome: 'cadeado', t: 0.72, x: 0, y: 0, p: 0 }, { nome: 'sino', t: 0.42, x: 0.39, y: -0.18, p: 0.7, gira: 8 }],
   },
 ];
 
-function Ponto({ ativo, cor }: { ativo: boolean; cor: string }) {
-  const a = useAnimatedStyle(() => ({ width: withSpring(ativo ? 26 : 8, { damping: 16 }), backgroundColor: ativo ? cor : colors.border }));
+function PecaDaCena({ q, ordem, lado, i, x, largura }: { q: Peca; ordem: number; lado: number; i: number; x: SharedValue<number>; largura: number }) {
+  const t = q.t * lado;
+  const a = useAnimatedStyle(() => {
+    const d = x.value / largura - i; // 0 com a página parada; de -1 a 1 ao entrar e sair
+    const longe = Math.min(1, Math.abs(d));
+    return {
+      opacity: interpolate(longe, [0, 0.9], [1, 0.1]),
+      transform: [{ translateX: -d * largura * q.p }, { translateY: longe * 26 * q.p }, { scale: 1 - longe * 0.22 }, { rotate: `${(q.gira ?? 0) - d * 16 * q.p}deg` }],
+    };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: lado / 2 + q.x * lado - t / 2, top: lado / 2 + q.y * lado - t / 2 }, a]}>
+      <Animated.View entering={i === 0 ? ZoomIn.delay(120 + ordem * 130).springify().damping(13).stiffness(140) : undefined}>
+        <Objeto3D nome={q.nome} size={t} flutua />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+function Ponto({ ativo }: { ativo: boolean }) {
+  const a = useAnimatedStyle(() => ({ width: withSpring(ativo ? 28 : 8, { damping: 16 }), backgroundColor: ativo ? colors.mint : 'rgba(255,255,255,0.18)' }));
   return <Animated.View style={[styles.ponto, a]} />;
 }
 
 export default function BoasVindas() {
   const { width, height } = useWindowDimensions();
-  // A arte encolhe em telas baixas para o texto e o botão nunca empurrarem nada para fora.
-  const lado = Math.round(Math.min(width - 48, 320, height * 0.38));
-  const largura = Math.min(width - 48, lado * 1.25); // ilustrações 5:4
+  // a cena encolhe em telas baixas para o texto e os botões nunca saírem da tela
+  const lado = Math.round(Math.min(width - 40, 340, height * 0.385));
   const [i, setI] = useState(0);
-  const lista = useRef<FlatList<Slide>>(null);
+  const lista = useRef<ScrollViewInstance>(null);
+  const x = useSharedValue(0);
+  const rolou = useAnimatedScrollHandler((e) => { x.value = e.contentOffset.x; });
   const ultimo = i === SLIDES.length - 1;
-  const cor = accents[SLIDES[i].cor];
 
-  const ir = (n: number) => { lista.current?.scrollToIndex({ index: n, animated: true }); setI(n); };
+  const ir = (n: number) => { Haptics.selectionAsync().catch(() => {}); lista.current?.scrollTo({ x: n * width, animated: true }); setI(n); };
   const sair = async (destino: '/(auth)/cadastro' | '/(auth)/login') => { await marcarIntroVista(); router.replace(destino); };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <LinearGradient pointerEvents="none" colors={[alpha(cor, 0.16), alpha(cor, 0)]} style={styles.topo} />
+      <GlowBackdrop />
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={styles.barra}>
-          {i > 0 ? <Animated.View entering={FadeInDown.duration(260)}><Logo layout="horizontal" largura={128} /></Animated.View> : <View />}
+          <Animated.View entering={FadeIn.duration(500)}><Logo layout="horizontal" largura={132} /></Animated.View>
           {!ultimo && (
             <Pressable onPress={() => ir(SLIDES.length - 1)} hitSlop={12} accessibilityRole="button">
               <Text style={styles.pular}>Pular</Text>
@@ -70,45 +93,40 @@ export default function BoasVindas() {
           )}
         </View>
 
-        <FlatList
-          ref={lista}
-          data={SLIDES}
-          keyExtractor={(s) => s.id}
+        <Animated.ScrollView
+          ref={lista as never}
           horizontal
           pagingEnabled
           bounces={false}
           showsHorizontalScrollIndicator={false}
-          getItemLayout={(_d, n) => ({ length: width, offset: width * n, index: n })}
+          onScroll={rolou}
+          scrollEventThrottle={16}
           onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / width))}
-          onScroll={(e) => { const n = Math.round(e.nativeEvent.contentOffset.x / width); if (n !== i && n >= 0 && n < SLIDES.length) setI(n); }}
-          scrollEventThrottle={64}
-          renderItem={({ item }) => (
-            <View style={{ width, paddingHorizontal: 24, flex: 1, justifyContent: 'center' }}>
-              <View style={[styles.arte, { height: lado + 12 }]}>
-                {item.id === 'marca' ? null : <View style={[styles.brilho, { width: lado, height: lado, borderRadius: lado / 2, backgroundColor: alpha(accents[item.cor], 0.07) }]} />}
-                <Float amp={item.id === 'marca' ? 0 : 5}>{item.arte(lado, largura)}</Float>
+          style={{ flex: 1 }}
+        >
+          {SLIDES.map((s, n) => (
+            <View key={s.id} style={{ width, paddingHorizontal: 24, justifyContent: 'center' }} accessibilityElementsHidden={n !== i} importantForAccessibility={n === i ? 'auto' : 'no-hide-descendants'}>
+              <View style={{ width: lado, height: lado, alignSelf: 'center', marginBottom: 14 }}>
+                <View pointerEvents="none" style={{ position: 'absolute', left: -lado * 0.25, top: -lado * 0.25 }}><Brilho tamanho={lado * 1.5} forca={0.26} /></View>
+                {s.cena.map((q, k) => <PecaDaCena key={q.nome} q={q} ordem={k} lado={lado} i={n} x={x} largura={width} />)}
               </View>
-              <Text style={[styles.kicker, { color: accents[item.cor] }]}>{item.kicker}</Text>
-              <Text style={styles.titulo}>{item.titulo}</Text>
-              <Text style={styles.texto}>{item.texto}</Text>
+              <Text style={styles.kicker}>{s.kicker}</Text>
+              <Text style={styles.titulo} accessibilityRole="header">{s.titulo}</Text>
+              <Text style={styles.texto}>{s.texto}</Text>
             </View>
-          )}
-        />
+          ))}
+        </Animated.ScrollView>
 
         <View style={styles.rodape}>
-          <View style={styles.pontos}>
-            {SLIDES.map((s, n) => <Ponto key={s.id} ativo={n === i} cor={accents[s.cor]} />)}
+          <View style={styles.pontos} accessibilityLabel={`Página ${i + 1} de ${SLIDES.length}`}>
+            {SLIDES.map((s, n) => <Ponto key={s.id} ativo={n === i} />)}
           </View>
-          {ultimo ? (
-            <Animated.View entering={FadeInDown.duration(320)}>
-              <Button title="Criar minha conta" icon="arrow-right" onPress={() => sair('/(auth)/cadastro')} />
-              <Pressable onPress={() => sair('/(auth)/login')} style={styles.entrar} accessibilityRole="button">
-                <Text style={styles.entrarT}>Já tenho conta  <Text style={{ color: colors.mint, fontFamily: fonts.semi }}>Entrar</Text></Text>
-              </Pressable>
-            </Animated.View>
-          ) : (
-            <Button title="Continuar" onPress={() => ir(i + 1)} />
-          )}
+          {ultimo
+            ? <Button key="criar" title="Criar minha conta" icon="arrow-right" pulsar onPress={() => sair('/(auth)/cadastro')} />
+            : <Button key="seguir" title="Continuar" icon="arrow-right" onPress={() => ir(i + 1)} />}
+          <Pressable onPress={() => sair('/(auth)/login')} hitSlop={6} style={styles.entrar} accessibilityRole="button">
+            <Text style={styles.entrarT}>Já tenho conta  <Text style={{ color: colors.mint, fontFamily: fonts.semi }}>Entrar</Text></Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     </View>
@@ -116,17 +134,14 @@ export default function BoasVindas() {
 }
 
 const styles = StyleSheet.create({
-  topo: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
   barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8, minHeight: 52 },
-  pular: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14 },
-  arte: { alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-  brilho: { position: 'absolute' },
-  kicker: { fontFamily: fonts.semi, fontSize: 12, letterSpacing: 2.4, marginBottom: 10 },
-  titulo: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
-  texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 12, marginBottom: 8 },
-  rodape: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
+  pular: { color: colors.textSecondary, fontFamily: fonts.semi, fontSize: 14, lineHeight: 20 },
+  kicker: { ...kicker, fontSize: 12, color: colors.mint, marginBottom: 8 },
+  titulo: { color: colors.textPrimary, ...tipo.h1, fontSize: 28, lineHeight: 34 },
+  texto: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, marginTop: 10, marginBottom: 6 },
+  rodape: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 4 },
   pontos: { flexDirection: 'row', gap: 6, marginBottom: 18 },
   ponto: { height: 8, borderRadius: 4 },
-  entrar: { alignSelf: 'center', paddingVertical: 14 },
-  entrarT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 },
+  entrar: { alignSelf: 'center', paddingVertical: 14, marginTop: 2 },
+  entrarT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
 });

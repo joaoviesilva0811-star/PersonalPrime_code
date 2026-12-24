@@ -70,7 +70,7 @@ export default function Chat() {
         )}
 
         {!liberado ? (
-          <Empty icon="lock" title={a && ['cancelado_aluno', 'cancelado_personal', 'expirado', 'nao_realizado'].includes(a.status) ? 'Chat encerrado' : 'O chat abre depois do pagamento'} text={a && ['cancelado_aluno', 'cancelado_personal', 'expirado', 'nao_realizado'].includes(a.status) ? 'Este treino não aconteceu, então a conversa foi fechada.' : 'Assim que o Pix for confirmado, vocês podem combinar os detalhes por aqui, com segurança.'} />
+          <Empty objeto="cadeado" title={a && ['cancelado_aluno', 'cancelado_personal', 'expirado', 'nao_realizado'].includes(a.status) ? 'Chat encerrado' : 'O chat abre depois do pagamento'} text={a && ['cancelado_aluno', 'cancelado_personal', 'expirado', 'nao_realizado'].includes(a.status) ? 'Este treino não aconteceu, então a conversa foi fechada.' : 'Assim que o Pix for confirmado, vocês podem combinar os detalhes por aqui, com segurança.'} />
         ) : (
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <FlatList
@@ -78,7 +78,7 @@ export default function Chat() {
               data={msgs}
               keyExtractor={(m) => m.id}
               contentContainerStyle={{ padding: 16, gap: 8 }}
-              ListEmptyComponent={<Empty icon="message-circle" title="Diga olá!" text="Combine o ponto de encontro, o que levar e o foco do treino." />}
+              ListEmptyComponent={<Empty objeto="balao" title="Diga olá!" text="Combine o ponto de encontro, o que levar e o foco do treino." />}
               renderItem={({ item }) => {
                 const meu = item.autor_id === user.id;
                 const doPersonal = !!a && item.autor_id === a.personal_profile_id;

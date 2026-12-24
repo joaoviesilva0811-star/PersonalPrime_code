@@ -78,7 +78,7 @@ export default function Agenda() {
         <Text style={{ color: colors.textPrimary, ...tipo.h3 }}>{sel.getDate()} de {MESES_LONGOS[sel.getMonth()]}</Text>
         <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 }}>{doDia.length} {doDia.length === 1 ? 'treino' : 'treinos'}</Text>
       </View>
-      {doDia.length === 0 ? <Empty icon="sun" title="Nenhum treino neste dia" text="Toque em outro dia do calendário para ver os treinos marcados." /> : doDia.map((a, i) => <Reveal key={a.id + chaveDia(sel)} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
+      {doDia.length === 0 ? <Empty objeto="calendario" title="Nenhum treino neste dia" text="Toque em outro dia do calendário para ver os treinos marcados." /> : doDia.map((a, i) => <Reveal key={a.id + chaveDia(sel)} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
     </Screen>
   );
 }

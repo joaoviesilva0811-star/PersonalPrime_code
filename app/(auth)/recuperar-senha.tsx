@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-
 import { router } from 'expo-router';
-
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -26,11 +24,11 @@ export default function RecuperarSenha() {
   return (
     <Screen>
       <BotaoVoltar onPress={() => router.back()} style={{ marginBottom: 16 }} />
-      <Title sub="Enviaremos um link para você criar uma nova senha.">Recuperar senha</Title>
+      <Title objeto="escudo" sub="Enviamos um link para você criar uma nova senha.">Esqueceu a senha?</Title>
       {ok && <InlineAlert kind="success">Se o e-mail existir, o link já está a caminho. Confira também o spam.</InlineAlert>}
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
-      <Input label="E-mail" icon="mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-      <Button title="Enviar link" onPress={enviar} loading={busy} />
+      <Input label="E-mail" icon="mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" placeholder="voce@email.com" />
+      <Button title="Enviar link" icon="arrow-right" onPress={enviar} loading={busy} />
     </Screen>
   );
 }

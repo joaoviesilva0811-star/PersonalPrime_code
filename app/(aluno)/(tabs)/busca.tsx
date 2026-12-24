@@ -98,7 +98,7 @@ export default function Inicio() {
   const favoritos = useMemo(() => favIds.map((id) => comDist.find((x) => x.p.id === id)).filter((x): x is Item => !!x), [favIds, comDist]);
 
   const banners: Banner[] = [
-    { id: 'verde', forte: true, objeto: 'semaforo', titulo: 'Treine agora mesmo', texto: 'Veja no mapa quem já está no local, com o Sinal Verde ligado.', cta: 'Abrir o mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
+    { id: 'verde', forte: true, objeto: 'semaforo', titulo: 'Treine agora mesmo', texto: 'Veja quem já está no local, com o Sinal Verde ligado.', cta: 'Abrir o mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
     { id: 'nota', objeto: 'trofeu', titulo: 'Os mais bem avaliados', texto: 'Nota 4,5 ou mais, dada por quem treinou.', cta: 'Ver ranking', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
     { id: 'grupo', forte: true, objeto: 'turma', titulo: 'Treine com a turma', texto: `Até ${MAX_PARTICIPANTES} pessoas por sessão, com o valor dividido no app.`, cta: 'Escolher personal', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
     { id: 'reembolso', objeto: 'escudo', titulo: 'Imprevisto? Tudo bem', texto: 'Desmarcou com 2 h ou mais, o reembolso é integral.', cta: 'Ver regras', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },

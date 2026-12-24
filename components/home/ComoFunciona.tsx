@@ -13,6 +13,14 @@ export const PASSOS_ALUNO: PassoGuia[] = [
   { objeto: 'estrela', titulo: 'Confirme e avalie', texto: 'Só então o personal recebe. A sua nota ajuda quem vem depois.' },
 ];
 
+/** O mesmo treino, visto pelo personal. */
+export const PASSOS_PERSONAL: PassoGuia[] = [
+  { objeto: 'calendario', titulo: 'O aluno marca e paga', texto: 'O treino entra na sua agenda já pago. O chat com o aluno abre na hora.' },
+  { objeto: 'pino', titulo: 'Registre a chegada', texto: 'No local combinado, o app confere que você está lá.' },
+  { objeto: 'cadeado', titulo: 'Digite o código do aluno', texto: 'São 4 números que aparecem no app dele. É isso que inicia o treino.' },
+  { objeto: 'moedas', titulo: 'Receba na carteira', texto: 'O valor cai quando o aluno confirma ou, sem resposta, algumas horas depois do fim.' },
+];
+
 /** Linha do tempo com um objeto 3D por passo. */
 export function LinhaDoTempo({ passos }: { passos: PassoGuia[] }) {
   return (

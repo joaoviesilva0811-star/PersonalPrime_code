@@ -10,18 +10,26 @@ import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { semContorno } from '@/components/ui/Input';
 import * as Haptics from 'expo-haptics';
-import { PulseDot, Tap } from '@/components/ui/Motion';
+import { Pop, PulseDot, Tap } from '@/components/ui/Motion';
 import { Glass, Sheen, Veu } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, poco, radius, selecao, sombra, tipo } from '@/theme/colors';
 import { iniciais, nota1 } from '@/lib/format';
 import { senhaForte } from '@/lib/rules';
 import type { AgendamentoStatus } from '@/types';
 
-export function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
+/** Título de tela. Com `objeto`, o objeto 3D do assunto fica ao lado e entra com um salto. */
+export function Title({ children, sub, objeto }: { children: React.ReactNode; sub?: string; objeto?: Objeto }) {
+  const texto = (
+    <>
+      <Text style={styles.h1} accessibilityRole="header">{children}</Text>
+      {!!sub && <Text style={[styles.sub, { marginTop: objeto ? 6 : 4 }]}>{sub}</Text>}
+    </>
+  );
+  if (!objeto) return <View style={{ marginBottom: 20 }}>{texto}</View>;
   return (
-    <View style={{ marginBottom: 20 }}>
-      <Text style={styles.h1}>{children}</Text>
-      {!!sub && <Text style={[styles.sub, { marginTop: 4 }]}>{sub}</Text>}
+    <View style={styles.tituloObj}>
+      <View style={{ flex: 1 }}>{texto}</View>
+      <Pop key={objeto} style={{ marginLeft: 6, marginRight: -6 }}><Objeto3D nome={objeto} size={112} flutua luz={0.2} /></Pop>
     </View>
   );
 }
@@ -422,6 +430,7 @@ export const styles = StyleSheet.create({
   voltar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, minHeight: 42 },
   topoT: { flex: 1, textAlign: 'center', color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.1, marginHorizontal: 8 },
+  tituloObj: { flexDirection: 'row', alignItems: 'center', minHeight: 112, marginBottom: 20 },
   h1: { color: colors.textPrimary, ...tipo.h1 },
   h2: { color: colors.textPrimary, ...tipo.h2 },
   h3: { color: colors.textPrimary, ...tipo.h3 },

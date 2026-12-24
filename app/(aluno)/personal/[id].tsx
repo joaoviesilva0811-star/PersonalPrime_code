@@ -3,7 +3,7 @@ import { ScrollView, Text, View, Share } from 'react-native';
 import { Image } from 'expo-image';
 import { BrandCover } from '@/components/ui/BrandCover';
 import { BotaoFavorito } from '@/components/personal/BotaoFavorito';
-import { Reveal, Skeleton } from '@/components/ui/Motion';
+import { PulseDot, Reveal, Skeleton } from '@/components/ui/Motion';
 import { BotaoFosco } from '@/components/ui/Glass';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
@@ -16,7 +16,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { TagCor } from '@/components/brand/Tile';
 import { modalidade } from '@/lib/modalidades';
 import { api } from '@/lib/api';
-import { brl, dataCurta, nota1 } from '@/lib/format';
+import { brl, dataCurta, nota1, quando } from '@/lib/format';
+import { usePrimeiroHorario } from '@/hooks/usePrimeiroHorario';
+import { useJornada } from '@/store/jornadaStore';
+import { Objeto3D } from '@/components/brand/Objeto3D';
 import type { Avaliacao, PersonalResumo } from '@/types';
 
 /** Compartilha o perfil com um link que abre direto no app. */
@@ -33,6 +36,8 @@ export default function PersonalPerfil() {
   const [p, setP] = useState<PersonalResumo | null>(null);
   const [avs, setAvs] = useState<Avaliacao[]>([]);
   const [loading, setLoading] = useState(true);
+  const livre = usePrimeiroHorario(id);
+  const etapa = useJornada((s) => s.etapa);
 
   useEffect(() => {
     (async () => {
@@ -41,14 +46,22 @@ export default function PersonalPerfil() {
   }, [id]);
 
   if (loading) return <PerfilCarregando />;
-  if (!p) return <Screen><TopoTela /><Empty icon="user-x" title="Personal não encontrado" text="Este perfil pode ter sido pausado. Volte e escolha outro profissional." /></Screen>;
+  if (!p) return <Screen><TopoTela /><Empty objeto="lupa" title="Personal não encontrado" text="Este perfil pode ter sido pausado. Volte e escolha outro profissional." /></Screen>;
   const mod = modalidade(p.especialidades[0] ?? '');
 
   return (
     <Screen padded={false} edges={[]} footer={
-      <View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>sessão de 1 hora</Text><Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 21, letterSpacing: -0.6 }}>{brl(p.preco_hora)}</Text></View>
-        <Button title={p.disponivel || p.sinal_verde_ativo ? 'Escolher horário' : 'Ver próximos horários'} icon="calendar" onPress={() => router.push(`/(aluno)/agendar/${p.id}`)} style={{ flex: 1 }} />
+      <View style={{ padding: 16, paddingTop: 13 }}>
+        {livre && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 11 }}>
+            <PulseDot size={7} />
+            <Text style={{ flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 }} numberOfLines={1}>Primeiro horário livre: <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{quando(livre)}</Text></Text>
+          </View>
+        )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View><Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 21, lineHeight: 26, letterSpacing: -0.6 }}>{brl(p.preco_hora)}</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 }}>sessão de 1 hora</Text></View>
+          <Button title="Escolher horário" icon="arrow-right" pulsar={etapa === 'nenhuma'} onPress={() => router.push({ pathname: '/(aluno)/agendar/[id]', params: livre ? { id: p.id, inicio: livre.toISOString() } : { id: p.id } })} style={{ flex: 1 }} />
+        </View>
       </View>
     }>
       <View>
@@ -89,13 +102,13 @@ export default function PersonalPerfil() {
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           {[
-            { v: p.total_avaliacoes ? nota1(p.rating) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.branco },
-            { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.branco },
-            { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.verde },
+            { v: p.total_avaliacoes ? nota1(p.rating) : 'Novo', l: 'nota', objeto: 'estrela' as const },
+            { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', objeto: 'balao' as const },
+            { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', objeto: 'moedas' as const },
           ].map((x) => (
-            <View key={x.l} style={{ flex: 1, padding: 12, borderRadius: radius.md, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }}>
-              <Icon name={x.icon} size={16} color={x.cor === accents.verde ? colors.mint : colors.textSecondary} />
-              <Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 18, letterSpacing: -0.5, marginTop: 8 }}>{x.v}</Text>
+            <View key={x.l} style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 12, paddingHorizontal: 6, borderRadius: radius.lg, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight }}>
+              <Objeto3D nome={x.objeto} size={52} />
+              <Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 19, letterSpacing: -0.5, marginTop: 2 }}>{x.v}</Text>
               <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 }}>{x.l}</Text>
             </View>
           ))}
@@ -138,7 +151,7 @@ export default function PersonalPerfil() {
             })}
           </View>
         )}
-        {avs.length === 0 ? <Empty icon="star" title="Ainda sem avaliações" text="Depois do primeiro treino, as notas dos alunos aparecem aqui." /> : avs.map((a, i) => (
+        {avs.length === 0 ? <Empty objeto="estrela" title="Ainda sem avaliações" text="Depois do primeiro treino, as notas dos alunos aparecem aqui." /> : avs.map((a, i) => (
           <Reveal key={a.id} i={i}><Card style={{ marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
               <Avatar nome={a.aluno_nome} size={36} />

@@ -14,7 +14,7 @@ export default function DocLegal() {
   const scroll = useRef<any>(null);
   const pos = useRef<number[]>([]);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/legal'));
-  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><View style={{ padding: 20 }}><BotaoVoltar onPress={voltar} /></View><Empty icon="file-text" title="Documento não encontrado" /></SafeAreaView>;
+  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><View style={{ padding: 20 }}><BotaoVoltar onPress={voltar} /></View><Empty objeto="lupa" title="Documento não encontrado" /></SafeAreaView>;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>

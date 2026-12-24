@@ -41,7 +41,7 @@ const ALUNO: PassoTutorial[] = [
   { objeto: 'escudo', titulo: 'O seu Pix fica guardado', texto: `O personal só recebe depois do treino. Se você desmarcar com ${CANCEL_TOTAL_H} horas ou mais, o valor volta inteiro.` },
   { objeto: 'cadeado', titulo: 'Um código inicia o treino', texto: 'Quando você chega ao local, o app mostra 4 números. Passe para o personal e o treino começa.' },
   { objeto: 'calendario', rota: `${A}meus-treinos`, alvo: 'tab-meus-treinos', raio: 20, titulo: 'Tudo fica em Treinos', texto: 'Horário, Pix, conversa com o personal e convite da turma. No fim do treino, é aqui que você confirma e avalia.' },
-  { objeto: 'prancheta', rota: `${A}perfil`, alvo: 'tab-perfil', raio: 20, titulo: 'Saúde e segurança no Perfil', texto: 'Responda ao questionário de saúde antes da primeira aula e cadastre um contato de emergência. Se você tocar em SOS no treino, é ele que recebe o aviso.' },
+  { objeto: 'prancheta', rota: `${A}perfil`, alvo: 'tab-perfil', raio: 20, titulo: 'Saúde e segurança', texto: 'Responda ao questionário de saúde antes da primeira aula e cadastre um contato de emergência. No SOS, o app abre um SMS para ele com a sua localização.' },
   { objeto: 'kit', titulo: 'Agora é com você', texto: 'Escolha o que treinar, o horário e o personal. A sua primeira aula está a poucos toques.' },
 ];
 
@@ -51,10 +51,10 @@ const PERSONAL: PassoTutorial[] = [
   { objeto: 'semaforo', rota: `${P}dashboard`, alvo: 'tab-centro', raio: 36, titulo: 'Ligue o Sinal Verde', texto: 'Chegou na academia e está com horário livre? Toque aqui. Por 4 horas, os alunos veem no mapa que você pode treinar agora.' },
   { objeto: 'calendario', rota: `${P}agenda`, alvo: 'tab-agenda', raio: 20, titulo: 'A sua agenda', texto: 'Cada treino marcado aparece no dia certo, com o aluno, o local e a situação do pagamento.' },
   { objeto: 'cadeado', titulo: 'Peça o código ao aluno', texto: 'No local, digite os 4 números que aparecem no app dele. Sem o código, o treino não começa.' },
-  { objeto: 'moedas', rota: `${P}carteira`, alvo: 'tab-carteira', raio: 20, titulo: 'Receba com segurança', texto: `O aluno paga antes, por Pix, e o valor fica guardado. Depois do treino, ${Math.round(REPASSE_PERSONAL * 100)}% entra no seu saldo para você sacar.` },
+  { objeto: 'moedas', rota: `${P}carteira`, alvo: 'tab-carteira', raio: 20, titulo: 'Receba pelo app', texto: `O aluno paga antes, por Pix, e o valor fica guardado. Depois do treino, ${Math.round(REPASSE_PERSONAL * 100)}% entra no seu saldo para você sacar.` },
   { objeto: 'estrela', rota: `${P}minha-conta`, alvo: 'tab-minha-conta', raio: 20, titulo: 'Capriche no perfil', texto: 'Foto, apresentação, modalidades e preço: é o que o aluno olha antes de escolher.' },
   { objeto: 'selo', titulo: 'Só atende quem tem CREF', texto: 'A nossa equipe confere o seu registro. Com ele aprovado, o seu perfil aparece para os alunos da região.' },
-  { objeto: 'apito', titulo: 'Vamos trazer os primeiros alunos', texto: 'Comece pelo perfil: com foto, apresentação e preço, quem está procurando já consegue escolher você.' },
+  { objeto: 'apito', titulo: 'Hora de receber alunos', texto: 'Comece pelo perfil. No painel você vê o que falta e termina em poucos minutos.' },
 ];
 
 export const passosDe = (role: Role) => (role === 'aluno' ? ALUNO : PERSONAL);

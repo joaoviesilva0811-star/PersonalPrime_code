@@ -7,12 +7,14 @@ import { Avatar, Empty, InlineAlert, Segmentos, Sheet } from '@/components/ui/Co
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Tile } from '@/components/brand/Tile';
+import { Objeto3D } from '@/components/brand/Objeto3D';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
 import { TreinoStepper, textoDaEtapa } from '@/components/agendamento/TreinoStepper';
 import { api } from '@/lib/api';
 import { brl, hhmm, quando } from '@/lib/format';
 import { janelaCodigo, normalizarConvite } from '@/lib/rules';
+import { useJornada } from '@/store/jornadaStore';
 import { accents, colors, fonts, kicker, radius, tipo, vidro, type Accent } from '@/theme/colors';
 import type { Agendamento } from '@/types';
 
@@ -71,6 +73,7 @@ export default function MeusTreinos() {
   const [refreshing, setRefreshing] = useState(false);
   const [erro, setErro] = useState('');
 
+  const etapa = useJornada((s) => s.etapa);
   const [convite, setConvite] = useState(false);
   const [codigo, setCodigo] = useState('');
 
@@ -132,11 +135,11 @@ export default function MeusTreinos() {
           {resto.length === 0 ? (
             aba === 'proximos' ? (
               destaque ? <Text style={styles.nada}>Nenhum outro treino marcado.</Text> : (
-                <Empty icon="stopwatch" title="Nenhum treino marcado" text="Escolha um personal, reserve o horário e pague por Pix. O treino aparece aqui na hora.">
-                  <Button title="Encontrar personal" icon="search" onPress={() => router.push('/(aluno)/(tabs)/busca')} />
+                <Empty objeto="calendario" title={etapa === 'nenhuma' ? 'A sua primeira aula começa aqui' : 'Nenhum treino marcado'} text="Escolha o personal e o horário e pague por Pix. O treino aparece aqui na hora.">
+                  <Button title={etapa === 'nenhuma' ? 'Marcar minha primeira aula' : 'Marcar um treino'} icon="arrow-right" pulsar={etapa === 'nenhuma'} onPress={() => router.push('/(aluno)/(tabs)/treinar')} />
                 </Empty>
               )
-            ) : <Empty icon="trophy" title="Seu histórico começa no primeiro treino" text="Treinos concluídos e cancelados ficam guardados aqui." />
+            ) : <Empty objeto="trofeu" title="Seu histórico começa no primeiro treino" text="Treinos concluídos e cancelados ficam guardados aqui." />
           ) : resto.map((a, i) => (
             <Reveal key={a.id} i={i + 1}>
               <AgendamentoCard a={a} onPress={() => router.push(a.status === 'pendente_pagamento' && a.papel === 'organizador' ? `/(aluno)/pagamento/${a.id}` : `/(aluno)/agendamento/${a.id}`)}>
@@ -155,7 +158,7 @@ export default function MeusTreinos() {
 
       <Sheet visible={convite} onClose={() => setConvite(false)} title="Entrar com convite">
         <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
-          <AccentIcon name="users" cor="verde" size={40} />
+          <Objeto3D nome="turma" size={72} style={{ marginTop: -8, marginBottom: -8, marginLeft: -4 }} />
           <Text style={[styles.sub, { flex: 1, marginTop: 0, marginBottom: 0 }]}>Recebeu um código de alguém da turma? Digite aqui para ver o treino e pagar só a sua parte.</Text>
         </View>
         <Input label="Código do convite" icon="tag" value={codigo} onChangeText={(t) => setCodigo(t.toUpperCase().slice(0, 9))} autoCapitalize="characters" autoCorrect={false} placeholder="K7M2-Q9PX" onSubmitEditing={abrirConvite} returnKeyType="go" />

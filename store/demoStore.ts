@@ -42,6 +42,19 @@ export const useDemoStore = create<DemoState>((set, get) => ({
   reset: () => set((s) => ({ db: criarSeed(), versao: s.versao + 1, posicaoPersonal: {} })),
 }));
 
+/** Conta nova de personal na prévia: igual à do servidor, sem fotos, no ponto inicial do mapa e com o CREF em análise. */
+export function criarPersonalDemo(profileId: string, d: { nome: string; cref?: string; especialidades?: string[]; preco_hora?: number; bio?: string }): string {
+  const id = 'p-novo';
+  useDemoStore.getState().run((db) => {
+    db.personals = [...db.personals.filter((p) => p.id !== id), {
+      id, profile_id: profileId, nome: d.nome, avatar_url: '', cref: d.cref ?? '', especialidades: d.especialidades ?? [], preco_hora: d.preco_hora ?? 100, preco_pessoa_extra: 0,
+      bio: d.bio ?? '', galeria_urls: [], disponivel: false, mensagem_disponibilidade: '', latitude: -23.5614, longitude: -46.6559, bairro: 'São Paulo',
+      sinal_verde_ativo: false, sinal_verde_local: null, sinal_verde_ate: null, rating: 0, total_avaliacoes: 0, cref_validado: false,
+    }];
+  });
+  return id;
+}
+
 const assinatura = (db: DemoDB) =>
   [db.ags.map((a) => a.status), db.cotas.map((c) => `${c.status}${c.liberada_em ? 'L' : ''}`), db.pags.map((g) => g.status), db.reembs.map((r) => r.status)].join('|');
 

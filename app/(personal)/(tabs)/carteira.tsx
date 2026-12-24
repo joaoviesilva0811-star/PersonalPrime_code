@@ -1,13 +1,14 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { Chip, Empty, InlineAlert, Segmentos, Sheet } from '@/components/ui/Common';
+import { Chip, Empty, InlineAlert, Segmentos, Sheet, Title } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { CardSkeleton, CountUp, Reveal, Tap } from '@/components/ui/Motion';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { accents, colors, fonts, glass, kicker, radius, tipo, vidro } from '@/theme/colors';
 import { CartaoDestaque, Sheen } from '@/components/ui/Glass';
 import { api } from '@/lib/api';
@@ -40,20 +41,23 @@ export default function CarteiraTela() {
     try { setErro(''); setC(await api.carteira()); } catch (e: any) { setErro(e.message); }
   }, []);
   useFocusEffect(useCallback(() => { carregar(); }, [carregar]));
+  // vindo do painel ("Cadastrar chave Pix"), a folha já abre
+  const { abrir } = useLocalSearchParams<{ abrir?: string }>();
+  useEffect(() => {
+    if (abrir !== 'dados' || !c) return;
+    setSheet('dados');
+    router.setParams({ abrir: undefined });
+  }, [abrir, c]);
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
-      <Text style={s.titulo}>Carteira</Text>
-      <Text style={s.sub}>O valor de cada treino fica guardado até ele acontecer e cai aqui depois da liberação.</Text>
+      <Title objeto="moedas" sub="O aluno paga antes. Depois do treino, o valor cai aqui para você sacar.">Carteira</Title>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!!aviso && <InlineAlert kind="success">{aviso}</InlineAlert>}
       {!c ? <CardSkeleton n={2} /> : (<>
         <Reveal i={0}>
           <CartaoDestaque>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={s.over}>DISPONÍVEL PARA SAQUE</Text>
-              <View style={s.icCartao}><Icon name="wallet" size={17} color={colors.textPrimary} /></View>
-            </View>
+            <Text style={s.over}>Disponível para saque</Text>
             <CountUp value={c.disponivel} format={brl} style={s.saldo} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
               <Icon name="check-circle" size={13} color={colors.mint} />
@@ -72,12 +76,12 @@ export default function CarteiraTela() {
 
         <Reveal i={1}>
           <View style={s.trio}>
-            <Bloco icon="shield" cor="verde" titulo="Em garantia" valor={c.em_garantia} sub="treinos que ainda vão acontecer" />
-            <Bloco icon="clock" cor="branco" titulo="A liberar" valor={c.a_liberar} sub={c.proxima_liberacao ? `próxima ${quando(c.proxima_liberacao)}` : `em até ${c.liberacao_horas} h após o treino`} />
+            <Bloco objeto="escudo" titulo="Guardado" valor={c.em_garantia} sub="treinos que ainda vão acontecer" />
+            <Bloco objeto="cronometro" titulo="A liberar" valor={c.a_liberar} sub={c.proxima_liberacao ? `próxima ${quando(c.proxima_liberacao)}` : `em até ${c.liberacao_horas} h após o treino`} />
           </View>
           {c.em_analise > 0 && (
             <View style={[s.trio, { marginTop: 10 }]}>
-              <Bloco icon="alert-triangle" cor="perigo" titulo="Em análise" valor={c.em_analise} sub="com contestação aberta do aluno" />
+              <Bloco objeto="balanca" perigo titulo="Em análise" valor={c.em_analise} sub="com contestação aberta do aluno" />
             </View>
           )}
           <View style={s.regra}>
@@ -115,7 +119,7 @@ export default function CarteiraTela() {
             style={{ marginTop: 28, marginBottom: 12 }}
           />
           {aba === 'extrato' ? (
-            c.lancamentos.length === 0 ? <Empty icon="file-text" title="Nenhuma movimentação ainda" text="Quando um treino for liberado, ele aparece aqui." /> : (
+            c.lancamentos.length === 0 ? <Empty objeto="moedas" title="Nenhuma movimentação ainda" text="Quando um treino for liberado, ele aparece aqui." /> : (
               <View style={s.lista}>
                 <Sheen radius={radius.lg - 1} />
                 {c.lancamentos.map((l, i) => {
@@ -134,7 +138,7 @@ export default function CarteiraTela() {
                 })}
               </View>
             )
-          ) : c.saques.length === 0 ? <Empty icon="send" title="Nenhum saque ainda" text={`A partir de ${brl(SAQUE_MINIMO)} disponíveis você já pode sacar.`} /> : (
+          ) : c.saques.length === 0 ? <Empty objeto="moedas" title="Nenhum saque ainda" text={`A partir de ${brl(SAQUE_MINIMO)} disponíveis você já pode sacar.`} /> : (
             <View style={s.lista}>
               <Sheen radius={radius.lg - 1} />
               {c.saques.map((q, i) => {
@@ -178,10 +182,10 @@ export default function CarteiraTela() {
   );
 }
 
-function Bloco({ icon, cor, titulo, valor, sub }: { icon: IconName; cor: 'verde' | 'branco' | 'perigo'; titulo: string; valor: number; sub: string }) {
+function Bloco({ objeto, perigo, titulo, valor, sub }: { objeto: Objeto; perigo?: boolean; titulo: string; valor: number; sub: string }) {
   return (
-    <Tile cor={cor === 'perigo' ? 'perigo' : 'branco'} style={{ flex: 1, padding: 14 }}>
-      <AccentIcon name={icon} cor={cor} size={30} />
+    <Tile cor={perigo ? 'perigo' : 'branco'} style={{ flex: 1, padding: 14 }}>
+      <Objeto3D nome={objeto} size={56} style={{ marginLeft: -6, marginTop: -4 }} />
       <Text style={s.blocoT}>{titulo}</Text>
       <CountUp value={valor} format={brl} style={s.blocoV} />
       <Text style={s.blocoS}>{sub}</Text>
@@ -259,11 +263,9 @@ function DadosSheet({ visible, onClose, onOk }: { visible: boolean; onClose: () 
 }
 
 const s = StyleSheet.create({
-  titulo: { color: colors.textPrimary, ...tipo.h1 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 4, marginBottom: 16 },
   over: { ...kicker, color: colors.textSecondary },
   over2: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5 },
-  icCartao: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   saldo: { color: colors.textPrimary, ...tipo.numero, fontSize: 40, letterSpacing: -1.5, marginTop: 8 },
   trio: { flexDirection: 'row', gap: 10, marginTop: 12 },
   blocoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12.5, marginTop: 12 },

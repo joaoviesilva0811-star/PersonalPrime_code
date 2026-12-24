@@ -1,12 +1,25 @@
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
+import { useSegments } from 'expo-router';
 import { AppTabs } from '@/components/ui/TabBar';
 import { SinalVerdeSheet } from '@/components/personal/SinalVerdeSheet';
 import { useSinalVerdeTracking } from '@/hooks/useSinalVerdeTracking';
+import { api } from '@/lib/api';
+import { useAuth } from '@/store/authStore';
 import { useSinal } from '@/store/sinalStore';
 
 export default function Tabs() {
-  const { aberta, ativo, local, abrir, fechar, salvar } = useSinal();
+  const { aberta, ativo, local, abrir, fechar, salvar, sincronizar } = useSinal();
   useSinalVerdeTracking(!!ativo);
+  // o painel já carrega o estado; entrando direto por outra aba, quem busca é a barra
+  const segs = useSegments() as string[];
+  const noPainel = useRef(false);
+  noPainel.current = segs[2] === 'dashboard';
+  const id = useAuth((s) => s.user?.id);
+  useEffect(() => {
+    sincronizar(null);
+    if (id && !noPainel.current) api.meuPersonal().then(sincronizar).catch(() => {});
+  }, [id, sincronizar]);
   return (
     <View style={{ flex: 1 }}>
       <AppTabs

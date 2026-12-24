@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escolhas, etapaDe, proximoTreino, semanaDe, sequencia, segunda } from '../lib/jornada';
+import { escolhas, etapaDe, preparoDoPerfil, proximoTreino, regiaoMarcada, semanaDe, sequencia, segunda } from '../lib/jornada';
 import type { AgendamentoStatus, PersonalResumo } from '../types';
 
 const t = (status: AgendamentoStatus, inicio: Date) => ({ status, inicio: inicio.toISOString() });
@@ -53,4 +53,17 @@ test('sugestões: motivo real de cada uma, sem repetir a pessoa', () => {
 test('sugestões: sem avaliação e com o mesmo preço, só a distância vira motivo', () => {
   const e = escolhas([{ p: p('a', 100, 0, 0), d: 900 }, { p: p('b', 100, 0, 0), d: 400 }]);
   assert.deepEqual(e.map((x) => [x.p.id, x.motivos]), [['b', ['perto']], ['a', []]]);
+});
+
+test('personal: o ponto que vem do cadastro não conta como região marcada', () => {
+  assert.equal(regiaoMarcada({ latitude: Number('-23.5614000'), longitude: Number('-46.6559000') }), false);
+  assert.equal(regiaoMarcada({ latitude: 0, longitude: 0 }), false);
+  assert.equal(regiaoMarcada({ latitude: -23.5505, longitude: -46.6333 }), true);
+});
+
+test('personal: preparo do perfil lista o que falta na ordem', () => {
+  const novo = { telefone: false, foto: false, fotos: 0, latitude: -23.5614, longitude: -46.6559, pix: false, cref: false };
+  assert.deepEqual(preparoDoPerfil(novo).filter((i) => i.feito), []);
+  const quase = preparoDoPerfil({ ...novo, telefone: true, foto: true, fotos: 3, latitude: -22.9, longitude: -43.2 });
+  assert.deepEqual(quase.filter((i) => !i.feito).map((i) => i.id), ['pix', 'cref']);
 });

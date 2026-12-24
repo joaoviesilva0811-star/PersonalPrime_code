@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { AppTabs } from '@/components/ui/TabBar';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/authStore';
@@ -10,7 +11,9 @@ export default function Tabs() {
   const carregar = useJornada((s) => s.carregar);
   const limpar = useJornada((s) => s.limpar);
   // outra conta no mesmo aparelho começa do zero
-  useEffect(() => { limpar(); carregar(); return api.subscribeMeusTreinos(() => { carregar(); }); }, [id, carregar, limpar]);
+  useEffect(() => { limpar(); return api.subscribeMeusTreinos(() => { carregar(); }); }, [id, carregar, limpar]);
+  // ao entrar e ao voltar de marcar, pagar ou treinar
+  useFocusEffect(useCallback(() => { if (id) carregar(); }, [id, carregar]));
   return (
     <AppTabs
       tabs={[

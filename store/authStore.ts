@@ -5,7 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import type { AppUser, Role } from '@/types';
 import { hasBackend, supabase, sb } from '@/lib/backend';
 import { marcarTutorial } from '@/lib/tutorial';
-import { DEMO_ALUNO, DEMO_PERSONAL } from '@/store/demoStore';
+import { DEMO_ALUNO, DEMO_PERSONAL, criarPersonalDemo } from '@/store/demoStore';
 
 export interface SignUpData {
   role: Role;
@@ -92,10 +92,12 @@ export const useAuth = create<AuthState>((set, get) => ({
   signUp: async (d) => {
     if (!hasBackend) {
       const base = d.role === 'aluno' ? DEMO_ALUNO : DEMO_PERSONAL;
+      const id = `demo-${d.role}-novo`;
       set({
         user: {
-          ...base, id: `demo-${d.role}-novo`, nome: d.nome, email: d.email, telefone: d.telefone,
+          ...base, id, nome: d.nome, email: d.email, telefone: d.telefone, avatar_url: null,
           nome_emergencia: d.nome_emergencia ?? null, telefone_emergencia: d.telefone_emergencia ?? null,
+          personalId: d.role === 'personal' ? criarPersonalDemo(id, d) : null,
           telefoneVerificado: false, contratoAceitoEm: null,
         },
       });

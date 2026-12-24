@@ -185,7 +185,7 @@ export const api = {
       const quem = useAuth.getState().user?.id ?? '';
       const { db } = useDemoStore.getState();
       return db.personals
-        .filter((p) => !(p.suspenso_ate && new Date(p.suspenso_ate).getTime() > agora) && !E.bloqueadoEntre(db, quem, p.profile_id))
+        .filter((p) => p.cref_validado !== false && !(p.suspenso_ate && new Date(p.suspenso_ate).getTime() > agora) && !E.bloqueadoEntre(db, quem, p.profile_id))
         .map((p) => ({ ...p, treinos_concluidos: E.treinosConcluidos(db, p.id) }));
     }
     const { data, error } = await sb().rpc('personais_publicos').select('*').limit(300);
@@ -600,7 +600,7 @@ export const api = {
     if (!hasBackend) {
       const { db } = useDemoStore.getState();
       const p = db.personals.find((x) => x.id === u.personalId);
-      return p ? { ...p, cref_validado: true, no_catalogo: true, treinos_concluidos: E.treinosConcluidos(db, p.id) } : null;
+      return p ? { ...p, no_catalogo: p.cref_validado !== false, treinos_concluidos: E.treinosConcluidos(db, p.id) } : null;
     }
     const { data: r, error } = await sb()
       .from('personal_trainers')

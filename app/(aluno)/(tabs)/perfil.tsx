@@ -11,37 +11,38 @@ import { Input } from '@/components/ui/Input';
 import { PrivacidadeDados } from '@/components/legal/PrivacidadeDados';
 import { colors, fonts, radius, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
-import { AccentIcon } from '@/components/brand/Tile';
+import { Objeto3D } from '@/components/brand/Objeto3D';
 import { CabecalhoPerfil, SelosConta } from '@/components/ui/Perfil';
 import { Tap } from '@/components/ui/Motion';
 import { brl, dataCurta } from '@/lib/format';
 import type { Bloqueado, Creditos, Parq } from '@/types';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
-import { confirmar } from '@/components/ui/Dialogo';
+import { AjudaApp } from '@/components/ui/AjudaApp';
+import { confirmar, toast } from '@/components/ui/Dialogo';
 
 export default function PerfilAluno() {
   const { user, updateProfile, signOut } = useAuth();
   const [ne, setNe] = useState(user?.nome_emergencia ?? '');
   const [te, setTe] = useState(user?.telefone_emergencia ?? '');
-  const [msg, setMsg] = useState<{ k: 'success' | 'error'; t: string } | null>(null);
+  const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   if (!user) return null;
 
   const trocarFoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return setMsg({ k: 'error', t: 'Permita o acesso às fotos nos ajustes do aparelho.' });
+    if (!perm.granted) return toast('Permita o acesso às fotos nos ajustes do aparelho.', 'alert-triangle');
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [1, 1] });
     if (r.canceled) return;
-    try { const url = await api.uploadImagem('avatars', r.assets[0].uri); await updateProfile({ avatar_url: url }); setMsg({ k: 'success', t: 'Foto atualizada.' }); }
-    catch (e: any) { setMsg({ k: 'error', t: e.message }); }
+    try { const url = await api.uploadImagem('avatars', r.assets[0].uri); await updateProfile({ avatar_url: url }); toast('Foto atualizada'); }
+    catch (e: any) { toast(e.message, 'alert-triangle'); }
   };
 
   const salvar = async () => {
-    if (te && !validarTelefoneBR(te)) return setMsg({ k: 'error', t: 'Telefone do contato inválido.' });
-    setBusy(true);
-    try { await updateProfile({ nome_emergencia: ne, telefone_emergencia: te }); setMsg({ k: 'success', t: 'Contato de emergência salvo.' }); }
-    catch (e: any) { setMsg({ k: 'error', t: e.message }); } finally { setBusy(false); }
+    if (te && !validarTelefoneBR(te)) return setErro('Telefone do contato inválido.');
+    setErro(''); setBusy(true);
+    try { await updateProfile({ nome_emergencia: ne, telefone_emergencia: te }); toast('Contato de emergência salvo'); }
+    catch (e: any) { setErro(e.message); } finally { setBusy(false); }
   };
 
   return (
@@ -55,12 +56,17 @@ export default function PerfilAluno() {
 
       <SectionTitle>Contato de emergência</SectionTitle>
       <Card>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginBottom: 14, lineHeight: 20 }}>Se você acionar o SOS, esta pessoa recebe um SMS com sua localização.</Text>
-        {msg && <InlineAlert kind={msg.k}>{msg.t}</InlineAlert>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
+          <Text style={{ flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20 }}>No SOS, o app abre um SMS para esta pessoa, já com a sua localização. É só tocar em enviar.</Text>
+          <Objeto3D nome="sino" size={76} style={{ marginLeft: 6, marginRight: -4, marginVertical: -8 }} />
+        </View>
         <Input label="Nome" icon="heart" value={ne} onChangeText={setNe} />
         <Input label="Telefone" icon="phone-call" value={te} onChangeText={(t) => setTe(formatarTelefone(t))} keyboardType="phone-pad" />
-        <Button title="Salvar" onPress={salvar} loading={busy} small />
+        {!!erro && <InlineAlert>{erro}</InlineAlert>}
+        <Button title="Salvar contato" icon="check" onPress={salvar} loading={busy} variant="secondary" />
       </Card>
+
+      <AjudaApp role="aluno" />
 
       <PrivacidadeDados />
       <SectionTitle>Conta</SectionTitle>
@@ -89,7 +95,7 @@ function SaudeECreditos() {
       <View style={{ ...vidro, borderRadius: radius.lg, overflow: 'hidden' }}>
         <Sheen radius={radius.lg - 1} />
         <Tap onPress={() => router.push('/(aluno)/parq')} scaleTo={0.99} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }} accessibilityRole="button" accessibilityLabel="Questionário de saúde">
-          <AccentIcon name="activity" cor={parq?.valido ? 'verde' : 'branco'} size={38} />
+          <Objeto3D nome="prancheta" size={52} style={{ marginLeft: -4 }} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Questionário de saúde (PAR-Q)</Text>
             <Text style={{ color: parq && !parq.valido ? '#FF8A8E' : colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2 }}>{parqTxt}</Text>
@@ -98,7 +104,7 @@ function SaudeECreditos() {
         </Tap>
         <View style={{ height: 1, backgroundColor: colors.border }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
-          <AccentIcon name="tag" cor="verde" size={38} />
+          <Objeto3D nome="moedas" size={52} style={{ marginLeft: -4 }} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>

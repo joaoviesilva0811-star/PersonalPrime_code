@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Reveal } from '@/components/ui/Motion';
 import { InlineAlert } from '@/components/ui/Common';
 import { LogoAnimada } from '@/components/brand/LogoAnimada';
-import { Icon } from '@/components/ui/Icon';
+import { Objeto3D } from '@/components/brand/Objeto3D';
 import { colors, fonts, glass, radius, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { useAuth } from '@/store/authStore';
@@ -41,10 +41,10 @@ export default function Login() {
       <Reveal i={1}>
         <Text style={styles.titulo}>Seu próximo treino{'\n'}começa aqui.</Text>
         <View style={styles.pilares}>
-          {([['award', 'CREF', 'validado'], ['qr', 'Pix', 'guardado'], ['lock', 'Código', 'no local']] as const).map(([icon, a, b]) => (
-            <View key={icon} style={styles.pilar}>
+          {([['selo', 'CREF', 'conferido'], ['escudo', 'Pix', 'guardado'], ['cadeado', 'Código', 'no local']] as const).map(([objeto, a, b]) => (
+            <View key={objeto} style={styles.pilar}>
               <Sheen radius={radius.lg - 1} />
-              <View style={styles.pilarIcone}><Icon name={icon} size={18} color={colors.mint} /></View>
+              <Objeto3D nome={objeto} size={58} />
               <Text style={styles.pilarT}>{a}</Text>
               <Text style={styles.pilarS}>{b}</Text>
             </View>
@@ -89,9 +89,8 @@ const styles = StyleSheet.create({
   marca: { alignItems: 'center', marginTop: 10, marginBottom: 26 },
   titulo: { color: colors.textPrimary, ...tipo.h1, textAlign: 'center' },
   pilares: { flexDirection: 'row', gap: 10, marginTop: 18, marginBottom: 22 },
-  pilar: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.lg, ...vidro },
-  pilarIcone: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, marginBottom: 8 },
-  pilarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
+  pilar: { flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 12, borderRadius: radius.lg, ...vidro },
+  pilarT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 18, marginTop: 4 },
   pilarS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
   form: { ...vidro, borderRadius: radius.xl, padding: 18, paddingTop: 20 },
   link: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13 },
