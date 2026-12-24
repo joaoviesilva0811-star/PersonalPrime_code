@@ -9,7 +9,7 @@ import { CartaoDestaque, CartaoEsmeralda } from '@/components/ui/Glass';
 import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { BotaoVoltar } from '@/components/ui/Common';
 import { Logo } from '@/components/brand/Marca';
-import { REPASSE_PERSONAL } from '@/lib/rules';
+import { MAX_PARTICIPANTES, REPASSE_PERSONAL } from '@/lib/rules';
 import { colors, fonts, gradients, tipo } from '@/theme/colors';
 
 function Perfil({ forte, objeto, titulo, texto, itens, onPress }: { forte?: boolean; objeto: Objeto; titulo: string; texto: string; itens: string[]; onPress: () => void }) {
@@ -52,12 +52,12 @@ export default function Cadastro() {
       </Reveal>
       <Reveal i={1}>
         <Perfil forte objeto="kettlebell" titulo="Quero treinar" texto="Sou aluno"
-          itens={['Personais perto de você, com nota e preço', 'Pix guardado até o treino acontecer', 'Código no local, SOS e localização ao vivo']}
+          itens={['Nota, preço e distância', 'Pix guardado até o treino', 'Código no local e botão SOS']}
           onPress={() => router.push('/(auth)/cadastro-aluno')} />
       </Reveal>
       <Reveal i={2}>
         <Perfil objeto="apito" titulo="Quero dar aulas" texto="Sou personal trainer"
-          itens={['Perfil profissional com CREF conferido', 'Agenda, Sinal Verde e turmas de até 4', `${Math.round(REPASSE_PERSONAL * 100)}% de cada treino, pago pelo aluno antes`]}
+          itens={['Perfil com CREF conferido', `Agenda e turmas de até ${MAX_PARTICIPANTES}`, `${Math.round(REPASSE_PERSONAL * 100)}% de cada treino é seu`]}
           onPress={() => router.push('/(auth)/cadastro-personal')} />
       </Reveal>
       <Pressable onPress={() => router.replace('/(auth)/login')} style={{ alignSelf: 'center', paddingVertical: 12 }} accessibilityRole="button">
@@ -70,9 +70,9 @@ export default function Cadastro() {
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   h: { color: colors.textPrimary, ...tipo.h1, marginTop: 24 },
-  sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, marginTop: 6, marginBottom: 42 },
-  t: { color: colors.textPrimary, ...tipo.h1, fontSize: 25, lineHeight: 30, marginTop: 2 },
+  sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, marginTop: 6, marginBottom: 46 },
+  t: { color: colors.textPrimary, ...tipo.h1, fontSize: 24, lineHeight: 30, marginTop: 2 },
   s: { fontFamily: fonts.semi, fontSize: 13, lineHeight: 18 },
-  item: { color: '#DCE5E0', fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, marginLeft: 9, flex: 1 },
+  item: { color: '#DCE5E0', fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, marginLeft: 9, flex: 1 },
   disco: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', marginLeft: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', borderTopColor: 'rgba(255,255,255,0.5)' },
 });

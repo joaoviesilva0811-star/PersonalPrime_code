@@ -15,7 +15,7 @@ import { CartaoDestaque, Sheen } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { useVoltarPasso } from '@/hooks/useVoltarPasso';
 import { api } from '@/lib/api';
-import { dataCurta } from '@/lib/format';
+import { diaMes } from '@/lib/format';
 import type { Parq } from '@/types';
 
 /** PAR-Q: as 7 perguntas clássicas de prontidão para atividade física, com um nome curto para o resumo. */
@@ -90,7 +90,7 @@ export default function ParqTela() {
           <Text style={[s.titulo, { textAlign: 'center', marginTop: 18 }]}>{salvo.valido ? 'Tudo pronto para treinar' : 'Precisamos da liberação médica'}</Text>
           <Text style={[s.sub, { textAlign: 'center', maxWidth: 330 }]}>
             {salvo.valido
-              ? `Suas respostas valem até ${salvo.valido_ate ? dataCurta(salvo.valido_ate) : 'daqui a 1 ano'}. O personal de cada treino vê o resumo para adaptar os exercícios.`
+              ? `Suas respostas valem até ${salvo.valido_ate ? diaMes(salvo.valido_ate) : 'daqui a 1 ano'}. O personal de cada treino vê o resumo para adaptar os exercícios.`
               : 'Com alguma resposta "sim", só é possível agendar com liberação de um médico. Quando tiver, volte aqui e marque a opção.'}
           </Text>
         </View>
@@ -114,7 +114,7 @@ export default function ParqTela() {
         <Title objeto="prancheta" sub={`São ${N} perguntas de sim ou não. Vale por um ano.`}>Antes de treinar, a sua saúde</Title>
         {!!erro && <InlineAlert>{erro}</InlineAlert>}
         <Animated.View key={passo} entering={FadeInRight.duration(260)} exiting={FadeOut.duration(90)}>
-          <CartaoDestaque style={{ minHeight: 232, justifyContent: 'center', padding: 22 }}>
+          <CartaoDestaque style={{ minHeight: 276, justifyContent: 'center', padding: 22 }}>{/* altura fixa: Não e Sim ficam no mesmo lugar em todas as perguntas */}
             <Text style={s.conta}>Pergunta {passo + 1} de {N}</Text>
             <Text style={s.pergunta} accessibilityRole="header">{pergunta.q}</Text>
           </CartaoDestaque>
@@ -139,7 +139,7 @@ export default function ParqTela() {
         <Reveal>
           <Title objeto="prancheta" sub="Confira as respostas. Toque em uma para mudar.">Tudo certo com as respostas?</Title>
           {atual?.respondido && atual.atualizado_em && (
-            <InlineAlert kind={atual.valido ? 'success' : 'warning'}>{atual.valido ? `Respondido em ${dataCurta(atual.atualizado_em)}. Atualize se algo mudou na sua saúde.` : 'Suas respostas precisam de atualização antes do próximo treino.'}</InlineAlert>
+            <InlineAlert kind={atual.valido ? 'success' : 'warning'}>{atual.valido ? `Respondido em ${diaMes(atual.atualizado_em)}. Atualize se algo mudou na sua saúde.` : 'Suas respostas precisam de atualização antes do próximo treino.'}</InlineAlert>
           )}
           <View style={s.lista}>
             <Sheen radius={radius.lg - 1} />

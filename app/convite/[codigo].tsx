@@ -6,7 +6,8 @@ import { Avatar, Empty, InlineAlert, StarRating, Carregando, TopoTela } from '@/
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Tile } from '@/components/brand/Tile';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { colors, fonts, kicker, radius, tipo, vidro } from '@/theme/colors';
 import { Sheen } from '@/components/ui/Glass';
 import { api, codigoLegivel } from '@/lib/api';
@@ -45,14 +46,18 @@ export default function ConviteTela() {
     return (
       <Screen>
         <Topo onVoltar={sair} />
-        <View style={{ alignItems: 'center', marginTop: 30 }}>
-          <Pop><AccentIcon name="users" cor="verde" size={80} /></Pop>
-          <Text style={[s.titulo, { textAlign: 'center', marginTop: 22 }]}>Você foi convidado para treinar</Text>
-          <Text style={[s.sub, { textAlign: 'center' }]}>Entre ou crie sua conta de aluno para ver o treino e pagar a sua parte. O convite {codigoLegivel(codigo)} fica guardado.</Text>
+        <View style={{ alignItems: 'center' }}>
+          <Pop><Objeto3D nome="turma" size={212} flutua luz={0.26} /></Pop>
+          <Text style={[s.titulo, { textAlign: 'center' }]}>Alguém chamou você para treinar</Text>
+          <Text style={[s.sub, { textAlign: 'center' }]}>Crie a sua conta para ver o personal, o horário e o valor da sua parte. O convite <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{codigoLegivel(codigo)}</Text> fica guardado.</Text>
         </View>
-        <View style={{ gap: 10, marginTop: 26 }}>
-          <Button title="Entrar" icon="arrow-right" onPress={() => { guardarConvite(codigo); router.push('/(auth)/login'); }} />
-          <Button title="Criar conta de aluno" variant="secondary" onPress={() => { guardarConvite(codigo); router.push('/(auth)/cadastro-aluno'); }} />
+        <View style={{ gap: 10, marginTop: 28 }}>
+          <Button title="Criar conta de aluno" icon="arrow-right" pulsar onPress={() => { guardarConvite(codigo); router.push('/(auth)/cadastro-aluno'); }} />
+          <Button title="Já tenho conta" variant="secondary" onPress={() => { guardarConvite(codigo); router.push('/(auth)/login'); }} />
+        </View>
+        <View style={{ gap: 10, marginTop: 28 }}>
+          <Garantia objeto="escudo" t="O seu Pix fica guardado" s="O personal só recebe depois do treino." />
+          <Garantia objeto="moedas" t="Se a turma não fechar, tudo volta" s="Você recebe 100% no mesmo Pix." />
         </View>
       </Screen>
     );
@@ -106,14 +111,19 @@ export default function ConviteTela() {
           ) : fechado ? (
             <Button title="Encontrar um personal" icon="search" variant="secondary" onPress={() => router.replace('/(aluno)/(tabs)/busca')} />
           ) : (
-            <Button title={!parqOk ? 'Responder o PAR-Q para entrar' : `Entrar e pagar ${brl(c.valor_por_pessoa)}`} icon={!parqOk ? 'activity' : 'qr'} loading={busy} onPress={entrar} />
+            <Button title={!user.telefoneVerificado ? 'Confirmar telefone para entrar' : !parqOk ? 'Responder 7 perguntas de saúde' : `Entrar e pagar ${brl(c.valor_por_pessoa)}`} icon={!user.telefoneVerificado || !parqOk ? 'arrow-right' : 'qr'} loading={busy} onPress={entrar} />
           )}
         </View>
       )
     }>
       <Topo onVoltar={sair} />
-      <Text style={s.over}>CONVITE {codigoLegivel(c.codigo)}</Text>
-      <Text style={s.titulo}>{c.sou_organizador ? 'Este é o seu convite' : `${c.organizador} chamou você para treinar`}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 104 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.over}>CONVITE {codigoLegivel(c.codigo)}</Text>
+          <Text style={s.titulo}>{c.sou_organizador ? 'Este é o seu convite' : `${c.organizador} chamou você para treinar`}</Text>
+        </View>
+        <Objeto3D nome="turma" size={118} flutua luz={0.2} style={{ marginLeft: 6, marginRight: -8 }} />
+      </View>
       {!!erro && <View style={{ marginTop: 12 }}><InlineAlert>{erro}</InlineAlert></View>}
 
       <Reveal i={0}>
@@ -151,17 +161,17 @@ export default function ConviteTela() {
           <View style={{ gap: 10 }}>
             {!parqOk && parq && (
               <Tap onPress={() => router.push('/(aluno)/parq')} style={s.passo} accessibilityRole="button">
-                <AccentIcon name="activity" cor="branco" size={38} />
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={s.passoT}>Responda o PAR-Q antes</Text>
-                  <Text style={s.passoS}>7 perguntas de saúde, uma vez por ano.</Text>
+                <Objeto3D nome="prancheta" size={54} style={{ margin: -6 }} />
+                <View style={{ flex: 1, marginLeft: 14 }}>
+                  <Text style={s.passoT}>Conte como está a sua saúde</Text>
+                  <Text style={s.passoS}>7 perguntas de sim ou não, uma vez por ano.</Text>
                 </View>
                 <Icon name="chevron-right" size={18} color={colors.textSecondary} />
               </Tap>
             )}
-            <Garantia icon="shield" t="Pagamento protegido" s="Seu Pix fica guardado até o treino acontecer." />
-            <Garantia icon="rotate-ccw" t="Se a turma não fechar, tudo volta" s={`Sem turma completa ${c.grupo_ate ? `até ${hhmm(c.grupo_ate)}` : 'no prazo'}, você recebe 100% no mesmo Pix.`} />
-            <Garantia icon="lock" t="Você reserva a vaga por 30 minutos" s="Tempo para pagar com calma. Depois disso, a vaga volta para a turma." />
+            <Garantia objeto="escudo" t="Pagamento protegido" s="Seu Pix fica guardado até o treino acontecer." />
+            <Garantia objeto="moedas" t="Se a turma não fechar, tudo volta" s={`Sem turma completa ${c.grupo_ate ? `até ${hhmm(c.grupo_ate)}` : 'no prazo'}, você recebe 100% no mesmo Pix.`} />
+            <Garantia objeto="cronometro" t="Você reserva a vaga por 30 minutos" s="Tempo para pagar com calma. Depois disso, a vaga volta para a turma." />
           </View>
         </Reveal>
       )}
@@ -184,11 +194,11 @@ function Linha({ icon, t }: { icon: IconName; t: string }) {
   );
 }
 
-function Garantia({ icon, t, s: sub }: { icon: IconName; t: string; s: string }) {
+function Garantia({ objeto, t, s: sub }: { objeto: Objeto; t: string; s: string }) {
   return (
     <View style={s.passo}>
-      <AccentIcon name={icon} cor="verde" size={38} />
-      <View style={{ flex: 1, marginLeft: 12 }}>
+      <Objeto3D nome={objeto} size={54} style={{ margin: -6 }} />
+      <View style={{ flex: 1, marginLeft: 14 }}>
         <Text style={s.passoT}>{t}</Text>
         <Text style={s.passoS}>{sub}</Text>
       </View>

@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { alpha, colors, fonts } from '@/theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { alpha, base3d, colors, fonts } from '@/theme/colors';
 import { SOS_PRESS_MS } from '@/lib/rules';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -48,7 +49,12 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
           <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={alpha(colors.error, 0.22)} strokeWidth={8} fill="none" />
           <AnimatedCircle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.error} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={`${C}`} animatedProps={animatedProps} rotation={-90} origin={`${SIZE / 2}, ${SIZE / 2}`} />
         </Svg>
-        <View style={styles.core}><Text style={styles.txt}>SOS</Text></View>
+        <View style={styles.base}>
+          <LinearGradient colors={['#FF7F82', '#F0565B', '#D63C43']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.core}>
+            <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.luz} />
+            <Text style={styles.txt}>SOS</Text>
+          </LinearGradient>
+        </View>
       </Pressable>
       <Text style={styles.hint}>Segure por um segundo</Text>
     </View>
@@ -57,7 +63,9 @@ export function SosButton({ onTrigger, disabled }: { onTrigger: () => void; disa
 
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
-  core: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.error, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderTopColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center', shadowColor: colors.error, shadowOpacity: 0.5, shadowRadius: 18, elevation: 10 },
+  base: { width: 112, height: 116, borderRadius: 58, backgroundColor: base3d.perigo, shadowColor: colors.error, shadowOpacity: 0.5, shadowRadius: 18, elevation: 10 },
+  core: { width: 112, height: 112, borderRadius: 56, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderTopColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
+  luz: { position: 'absolute', top: 0, left: 0, right: 0, height: 58 },
   txt: { color: colors.white, fontFamily: fonts.bold, fontSize: 30, letterSpacing: 2.4 },
   hint: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 6 },
 });

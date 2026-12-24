@@ -17,6 +17,8 @@ export const dataCurta = (d: Date | string) => {
   const ano = x.getFullYear() !== new Date().getFullYear() ? ` ${x.getFullYear()}` : '';
   return `${nomeDiaSemana(x)}, ${x.getDate()} ${nomeMes(x)}${ano}`;
 };
+/** Só o dia e o mês, sem o dia da semana (validades): "24 dez" ou "24 dez 2027". */
+export const diaMes = (d: Date | string) => dataCurta(d).replace(/^[^,]+, /, '');
 export const dataHora = (d: Date | string) => `${dataCurta(d)} · ${hhmm(d)}`;
 
 export const mmss = (s: number) => {

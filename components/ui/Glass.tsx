@@ -169,8 +169,10 @@ export function CartaoDestaque({ children, style, onPress, accessibilityLabel }:
   ];
   const corpo = (
     <>
-      <LinearGradient pointerEvents="none" colors={gradients.deep} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[absoluto, { borderRadius: r - 1 }]} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: -150, right: -130 }}><Brilho tamanho={320} forca={0.2} /></View>
+      <View pointerEvents="none" style={[absoluto, { borderRadius: r - 1, overflow: 'hidden' }]}>
+        <LinearGradient colors={gradients.deep} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={absoluto} />
+        <View style={{ position: 'absolute', top: -150, right: -130 }}><Brilho tamanho={320} forca={0.2} /></View>
+      </View>
       <Sheen radius={r - 1} forca={0.9} />
       {children}
     </>
@@ -196,7 +198,7 @@ export function CartaoEsmeralda({ children, style, onPress, accessibilityLabel }
     <>
       <View pointerEvents="none" style={[absoluto, { borderRadius: r - 1, overflow: 'hidden' }]}>
         <LinearGradient colors={['#0D3325', '#0F4631', '#15694A']} locations={[0, 0.5, 1]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={absoluto} />
-        <LinearGradient colors={['rgba(151,239,197,0)', 'rgba(151,239,197,0.13)', 'rgba(151,239,197,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', top: -40, right: -30, width: 90, height: 420, transform: [{ rotate: '34deg' }] }} />
+        <LinearGradient colors={['rgba(151,239,197,0)', 'rgba(151,239,197,0.13)', 'rgba(151,239,197,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', top: -350, right: -30, width: 90, height: 1040, transform: [{ rotate: '34deg' }] }} />
         <View style={{ position: 'absolute', top: -110, right: -110 }}><Brilho tamanho={360} cor="#5BE8A8" forca={0.34} /></View>
       </View>
       {children}

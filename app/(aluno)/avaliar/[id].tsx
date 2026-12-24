@@ -32,7 +32,7 @@ export default function Avaliar() {
   useEffect(() => { api.getAgendamento(id).then(setA); }, [id]);
   if (!a) return <Screen><TopoTela titulo="Avaliação" /><Carregando texto="Carregando o treino…" /></Screen>;
   const primeiro = a.personal_nome.split(' ')[0];
-  const aosTreinos = () => router.replace('/(aluno)/(tabs)/meus-treinos');
+  const aosTreinos = () => router.dismissTo('/(aluno)/(tabs)/meus-treinos');
   if (a.avaliado && !ok) return <Screen><TopoTela titulo="Avaliação" /><Empty objeto="estrela" title="Treino já avaliado" text="Cada treino pode ser avaliado uma única vez."><Button title="Voltar aos treinos" variant="secondary" onPress={aosTreinos} /></Empty></Screen>;
 
   if (ok) {
@@ -54,7 +54,7 @@ export default function Avaliar() {
         )}
         {nota >= 4
           ? <Button title={`Marcar o próximo com ${primeiro}`} icon="arrow-right" pulsar onPress={() => router.replace(`/(aluno)/agendar/${a.personal_id}`)} style={{ marginTop: 26 }} />
-          : <Button title="Marcar outro treino" icon="arrow-right" onPress={() => router.replace('/(aluno)/(tabs)/treinar')} style={{ marginTop: 26 }} />}
+          : <Button title="Marcar outro treino" icon="arrow-right" onPress={() => router.dismissTo('/(aluno)/(tabs)/treinar')} style={{ marginTop: 26 }} />}
         <Button title="Voltar aos treinos" variant="ghost" onPress={aosTreinos} style={{ marginTop: 6 }} />
       </Screen>
     );

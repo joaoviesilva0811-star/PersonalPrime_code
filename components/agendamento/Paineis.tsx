@@ -9,7 +9,8 @@ import { useAuth } from '@/store/authStore';
 import { Button } from '@/components/ui/Button';
 import { CountUp, Pop, PulseDot, Tap } from '@/components/ui/Motion';
 import { semContorno } from '@/components/ui/Input';
-import { AccentIcon, Tile } from '@/components/brand/Tile';
+import { Tile } from '@/components/brand/Tile';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { confirmar } from '@/components/ui/Dialogo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Sheen } from '@/components/ui/Glass';
@@ -33,12 +34,15 @@ function useAgora(passo = 15000) {
   return new Date(t);
 }
 
-function Cabeca({ icon, titulo, cor = 'verde', direita }: { icon: IconName; titulo: string; cor?: Accent; direita?: React.ReactNode }) {
+/** Topo dos painéis: o objeto 3D do assunto, o título e, à direita, um selo ou relógio. */
+function Cabeca({ objeto, titulo, sub, direita }: { objeto: Objeto; titulo: string; sub?: React.ReactNode; direita?: React.ReactNode }) {
   return (
     <View style={s.cab}>
-      <AccentIcon name={icon} cor={cor} size={32} />
-      <Text style={s.over}>{titulo}</Text>
-      <View style={{ flex: 1 }} />
+      <Objeto3D nome={objeto} size={62} style={{ margin: -8, marginLeft: -10, marginRight: 0 }} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.cabT}>{titulo}</Text>
+        {!!sub && <Text style={s.cabS}>{sub}</Text>}
+      </View>
       {direita}
     </View>
   );
@@ -51,13 +55,9 @@ function SeloOk({ icon, texto }: { icon: IconName; texto: string }) {
   );
 }
 
-function Relogio({ seg, cor = accents.branco, prefixo }: { seg: number; cor?: string; prefixo?: string }) {
-  return (
-    <View style={[s.relogio, { backgroundColor: alpha(cor, 0.1), borderColor: alpha(cor, 0.28) }]}>
-      <Icon name="stopwatch" size={13} color={cor} />
-      <Text style={[s.relogioT, { color: cor }]}>{prefixo ? `${prefixo} ` : ''}{restante(seg)}</Text>
-    </View>
-  );
+/** Contagem no subtítulo de um painel: diz o que acontece e em quanto tempo. */
+function Falta({ antes, seg }: { antes: string; seg: number }) {
+  return <>{antes} <Text style={s.falta}>{restante(seg)}</Text></>;
 }
 
 /** Posição para ações no local: GPS de verdade ou, na prévia, o ponto combinado. */
@@ -97,7 +97,7 @@ export function PainelGrupo({ a, d, onPagar, onAtualizar }: { a: Agendamento; d:
 
   return (
     <Tile cor="branco" style={{ marginBottom: 14 }}>
-      <Cabeca icon="users" titulo={`TURMA · ${a.vagas_pagas} DE ${a.participantes} PAGOS`} cor="branco" direita={a.grupo_ate ? <Relogio seg={seg} prefixo="fecha em" /> : null} />
+      <Cabeca objeto="turma" titulo={`${a.vagas_pagas} de ${a.participantes} pagos`} sub={a.grupo_ate && seg > 0 ? <Falta antes="A turma fecha em" seg={seg} /> : 'Sua turma'} />
 
       <View style={s.barra}>
         {Array.from({ length: a.participantes }, (_, i) => <View key={i} style={[s.barraP, i < a.vagas_pagas && s.barraOk]} />)}
@@ -199,20 +199,20 @@ export function CodigoAluno({ a, onAtualizar }: { a: Agendamento; onAtualizar: (
 
   return (
     <Tile cor="verde" style={{ marginBottom: 14 }}>
-      <Cabeca icon="lock" titulo="CÓDIGO DE INÍCIO" />
+      <Cabeca objeto="cadeado" titulo="Código de início" />
       <View style={s.digitos} accessibilityLabel={codigo ? `Código ${codigo.split('').join(' ')}` : 'Código oculto'}>
         {(codigo ?? '••••').split('').map((c, i) => (
           <Pop key={`${i}${c}`} delay={codigo ? i * 70 : 0}>
             <View style={[s.digito, codigo ? s.digitoOn : null]}>
-              <Text style={[s.digitoT, !codigo && { color: colors.textMuted }]}>{c}</Text>
+              {codigo ? <Text style={s.digitoT}>{c}</Text> : <View style={s.digitoOculto} />}
             </View>
           </Pop>
         ))}
       </View>
       {codigo ? (
         <>
-          <Text style={s.corpo}>Mostre este código para {a.personal_nome.split(' ')[0]}. É ele quem digita para começar o treino.</Text>
-          <View style={[s.linhaInfo, { marginTop: 12 }]}><PulseDot size={7} /><Text style={s.linhaInfoT}>Esperando o personal digitar…</Text></View>
+          <Text style={s.corpo}>Mostre este código para {a.personal_nome.split(' ')[0]}, que digita no app e começa o treino.</Text>
+          <View style={[s.linhaInfo, { marginTop: 14, alignItems: 'center', paddingLeft: 3 }]}><PulseDot size={7} /><Text style={s.linhaInfoT}>Esperando o personal digitar…</Text></View>
         </>
       ) : janela === 'cedo' ? (
         <Text style={s.corpo}>O código aparece aqui a partir das {hhmm(abre)}, quando você estiver no local. Não precisa anotar nada antes.</Text>
@@ -282,7 +282,7 @@ export function CodigoPersonal({ a, d, onAtualizar }: { a: Agendamento; d: Detal
 
   return (
     <Tile cor="verde" style={{ marginBottom: 14 }}>
-      <Cabeca icon="lock" titulo="INICIAR TREINO" direita={a.checkin_personal_em ? <SeloOk icon="map-pin" texto={`No local ${hhmm(a.checkin_personal_em)}`} /> : null} />
+      <Cabeca objeto="cadeado" titulo="Iniciar treino" direita={a.checkin_personal_em ? <SeloOk icon="map-pin" texto={`No local ${hhmm(a.checkin_personal_em)}`} /> : null} />
       {janela === 'cedo' ? (
         <Text style={s.corpo}>A partir das {hhmm(abre)}, no local, você marca a chegada e digita o código que o aluno mostra no app dele.</Text>
       ) : janela === 'encerrada' ? (
@@ -371,10 +371,9 @@ export function ConfirmarTreino({ a, d, onContestar, onAtualizar }: { a: Agendam
       {c && <CartaoContestacao c={c} onOutroMotivo={c.status === 'rejeitada_auto' && pendente ? onContestar : undefined} />}
       {pendente && (
         <Tile cor="verde" style={{ marginBottom: 14 }}>
-          <Cabeca icon="check-circle" titulo="DEU TUDO CERTO?" direita={alvo && seg > 0 ? <Relogio seg={seg} cor={colors.mint} /> : null} />
-          <Text style={s.titulo}>Confirme o treino</Text>
+          <Cabeca objeto="trofeu" titulo="Deu tudo certo?" sub={alvo && seg > 0 ? <Falta antes="Liberação automática em" seg={seg} /> : undefined} />
           <Text style={s.corpo}>
-            Ao confirmar, {nomeP} recebe na hora. Se você não fizer nada, liberamos {alvo ? quando(alvo) : 'no prazo'}, a menos que você conte que algo deu errado.
+            Ao confirmar o treino, {nomeP} recebe na hora. Se você não fizer nada, liberamos {alvo ? quando(alvo) : 'no prazo'}, a menos que você conte que algo deu errado.
           </Text>
           {!!erro && <View style={{ marginTop: 12 }}><InlineAlert>{erro}</InlineAlert></View>}
           <Button title={a.avaliado ? 'Confirmar treino' : 'Confirmar e avaliar'} icon="check" loading={busy} onPress={a.avaliado ? soConfirmar : () => router.push(`/(aluno)/avaliar/${a.id}?confirmar=1`)} style={{ marginTop: 14 }} />
@@ -384,7 +383,7 @@ export function ConfirmarTreino({ a, d, onContestar, onAtualizar }: { a: Agendam
       {!pendente && a.status === 'concluido' && !a.avaliado && !c && (
         <Tile cor="branco" style={{ marginBottom: 14 }} onPress={() => router.push(`/(aluno)/avaliar/${a.id}`)} accessibilityLabel="Avaliar treino">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <AccentIcon name="star" cor="branco" size={40} />
+            <Objeto3D nome="estrela" size={60} style={{ margin: -8 }} />
             <View style={{ flex: 1 }}>
               <Text style={s.vagaN}>Como foi com {nomeP}?</Text>
               <Text style={s.vagaS}>Sua nota ajuda outros alunos a escolher.</Text>
@@ -397,11 +396,11 @@ export function ConfirmarTreino({ a, d, onContestar, onAtualizar }: { a: Agendam
   );
 }
 
-const STATUS_CONTEST: Record<string, { t: string; cor: Accent; icon: IconName }> = {
-  aberta: { t: 'Em análise', cor: 'branco', icon: 'clock' },
-  procedente: { t: 'Aceita', cor: 'verde', icon: 'check-circle' },
-  improcedente: { t: 'Não aceita', cor: 'prata', icon: 'x-circle' },
-  rejeitada_auto: { t: 'Recusada automaticamente', cor: 'prata', icon: 'shield' },
+const STATUS_CONTEST: Record<string, { t: string; cor: Accent }> = {
+  aberta: { t: 'Em análise', cor: 'branco' },
+  procedente: { t: 'Aceita', cor: 'verde' },
+  improcedente: { t: 'Não aceita', cor: 'prata' },
+  rejeitada_auto: { t: 'Recusada automaticamente', cor: 'prata' },
 };
 
 function CartaoContestacao({ c, onOutroMotivo }: { c: NonNullable<DetalheAgendamento['minha_contestacao']>; onOutroMotivo?: () => void }) {
@@ -410,7 +409,7 @@ function CartaoContestacao({ c, onOutroMotivo }: { c: NonNullable<DetalheAgendam
   return (
     <View style={[s.cartao, { borderColor: alpha(accents[st.cor], 0.24), borderTopColor: alpha(accents[st.cor], 0.4) }]}>
       <Sheen radius={radius.lg - 1} tint={accents[st.cor]} />
-      <Cabeca icon={st.icon} titulo={`CONTESTAÇÃO · ${st.t.toUpperCase()}`} cor={st.cor} />
+      <Cabeca objeto="lupa" titulo="Contestação" sub={st.t} />
       <Text style={s.vagaN}>{motivo}</Text>
       <Text style={[s.corpo, { marginTop: 6 }]}>
         {c.resposta ?? (c.congela ? 'O pagamento fica guardado até a nossa equipe concluir a análise. Você recebe a resposta aqui e por e-mail.' : 'Nossa equipe vai analisar. Como houve contestações recentes sem fundamento, o pagamento segue o prazo normal.')}
@@ -431,7 +430,7 @@ export function RepassePersonal({ a, d }: { a: Agendamento; d: DetalheAgendament
     : { t: lib?.liberar_em ? `Liberação ${quando(lib.liberar_em)}, ou antes se o aluno confirmar` : 'Liberado quando o aluno confirmar', cor: colors.textSecondary, icon: 'clock' as IconName };
   return (
     <Tile cor="verde" style={{ marginBottom: 14 }}>
-      <Cabeca icon="wallet" titulo="SEU REPASSE" direita={!lib?.liberado && lib?.liberar_em && seg > 0 && !lib.congelado ? <Relogio seg={seg} cor={colors.mint} /> : null} />
+      <Cabeca objeto="moedas" titulo="Seu repasse" sub={!lib?.liberado && lib?.liberar_em && seg > 0 && !lib.congelado ? <Falta antes="Cai na carteira em" seg={seg} /> : undefined} />
       <CountUp value={liquido} format={(n) => brl(n)} style={s.grande} />
       {bruto > 0 && <Text style={s.vagaS}>85% de {brl(bruto)} · taxa da plataforma de {brl(Math.round((bruto - liquido) * 100) / 100)}</Text>}
       <View style={[s.linhaInfo, { marginTop: 12 }]}>
@@ -457,7 +456,7 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
         return (
           <View key={r.id} style={s.cartao}>
             <Sheen radius={radius.lg - 1} />
-            <Cabeca icon="rotate-ccw" titulo="DEVOLUÇÃO" direita={passo === 3 ? <SeloOk icon="check" texto="Concluída" /> : null} />
+            <Cabeca objeto="moedas" titulo="Devolução" direita={passo === 3 ? <SeloOk icon="check" texto="Concluída" /> : null} />
             <Text style={s.grande}>{brl(r.valor)}</Text>
             <Text style={s.vagaS}>{pix > 0 ? `${brl(pix)} no mesmo Pix do pagamento` : ''}{pix > 0 && r.valor_credito > 0 ? ' · ' : ''}{r.valor_credito > 0 ? `${brl(r.valor_credito)} em crédito` : ''}</Text>
             {passo === -1 ? (
@@ -487,7 +486,7 @@ export function Reembolsos({ d }: { d: DetalheAgendamento }) {
       {d.credito > 0 && (
         <View style={[s.cartao, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
           <Sheen radius={radius.lg - 1} />
-          <AccentIcon name="tag" cor="verde" size={38} />
+          <Objeto3D nome="moedas" size={56} style={{ margin: -6 }} />
           <View style={{ flex: 1 }}>
             <Text style={s.vagaN}>{brl(d.credito)} de crédito</Text>
             <Text style={s.vagaS}>Usado automaticamente no seu próximo Pix.</Text>
@@ -505,9 +504,9 @@ export function ProtecaoPagamento({ a }: { a: Agendamento }) {
   return (
     <View style={[s.cartao, { flexDirection: 'row', gap: 12, marginBottom: 14 }]}>
       <Sheen radius={radius.lg - 1} />
-      <AccentIcon name="shield" cor="verde" size={38} />
+      <Objeto3D nome="escudo" size={62} style={{ margin: -6, marginRight: -2 }} />
       <View style={{ flex: 1 }}>
-        <Text style={s.vagaN}>Pagamento protegido</Text>
+        <Text style={s.cabT}>Pagamento protegido</Text>
         <Text style={[s.corpo, { marginTop: 4 }]}>
           {souPersonal
             ? `O Pix do aluno fica guardado pelo Personal Prime e cai na sua carteira depois do treino: na hora em que o aluno confirma, ou ${LIBERACAO_H} h depois (${LIBERACAO_NOVATO_H} h nos seus 5 primeiros treinos).`
@@ -523,7 +522,7 @@ export function ParqTurma({ d }: { d: DetalheAgendamento }) {
   return (
     <View style={[s.cartao, { marginBottom: 14 }]}>
       <Sheen radius={radius.lg - 1} />
-      <Cabeca icon="activity" titulo="SAÚDE DA TURMA · PAR-Q" />
+      <Cabeca objeto="prancheta" titulo={d.parq.length > 1 ? 'Saúde da turma' : 'Saúde do aluno'} sub="Resumo do questionário (PAR-Q)" />
       <View style={{ gap: 12 }}>
         {d.parq.map((p, i) => {
           const atencao = p.alguma_sim && !p.liberacao_medica;
@@ -548,13 +547,13 @@ export function ParqTurma({ d }: { d: DetalheAgendamento }) {
 }
 
 const s = StyleSheet.create({
-  cab: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  cab: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14, minHeight: 46 },
+  cabT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.35 },
+  cabS: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, marginTop: 1 },
   over: { ...kicker, color: colors.textSecondary, flexShrink: 1 },
-  titulo: { color: colors.textPrimary, ...tipo.h2, fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
   corpo: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 20, marginTop: 4 },
   grande: { color: colors.textPrimary, ...tipo.numero, fontSize: 32, letterSpacing: -1.1 },
-  relogio: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
-  relogioT: { fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
+  falta: { color: colors.textPrimary, fontFamily: fonts.semi, fontVariant: ['tabular-nums'] },
   barra: { flexDirection: 'row', gap: 4 },
   barraP: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.09)' },
   barraOk: { backgroundColor: colors.primary },
@@ -575,6 +574,7 @@ const s = StyleSheet.create({
   digitos: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 6 },
   digito: { width: 58, height: 70, borderRadius: radius.md, ...poco, alignItems: 'center', justifyContent: 'center' },
   digitoOn: { borderColor: selecao.borda, borderBottomColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
+  digitoOculto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.textMuted },
   digitoT: { color: colors.textPrimary, ...tipo.numero, fontSize: 34 },
   linhaInfo: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   linhaInfoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, flex: 1 },

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, ZoomIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Brilho } from '@/components/brand/LogoAnimada';
@@ -69,6 +69,7 @@ function Ponto({ ativo }: { ativo: boolean }) {
 
 export default function BoasVindas() {
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   // a cena encolhe em telas baixas para o texto e os botões nunca saírem da tela
   const lado = Math.round(Math.min(width - 40, 340, height * 0.385));
   const [i, setI] = useState(0);
@@ -83,6 +84,7 @@ export default function BoasVindas() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <GlowBackdrop />
+      <View pointerEvents="none" style={{ position: 'absolute', left: width / 2 - lado * 0.85, top: insets.top + 62 + lado * 0.5 - lado * 0.85 }}><Brilho tamanho={lado * 1.7} forca={0.28} /></View>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={styles.barra}>
           <Animated.View entering={FadeIn.duration(500)}><Logo layout="horizontal" largura={132} /></Animated.View>
@@ -107,7 +109,6 @@ export default function BoasVindas() {
           {SLIDES.map((s, n) => (
             <View key={s.id} style={{ width, paddingHorizontal: 24, justifyContent: 'center' }} accessibilityElementsHidden={n !== i} importantForAccessibility={n === i ? 'auto' : 'no-hide-descendants'}>
               <View style={{ width: lado, height: lado, alignSelf: 'center', marginBottom: 14 }}>
-                <View pointerEvents="none" style={{ position: 'absolute', left: -lado * 0.25, top: -lado * 0.25 }}><Brilho tamanho={lado * 1.5} forca={0.26} /></View>
                 {s.cena.map((q, k) => <PecaDaCena key={q.nome} q={q} ordem={k} lado={lado} i={n} x={x} largura={width} />)}
               </View>
               <Text style={styles.kicker}>{s.kicker}</Text>

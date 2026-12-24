@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, BotaoVoltar, Carregando, Empty, InlineAlert, StarRating, TopoTela } from '@/components/ui/Common';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Pop, Reveal, Tap } from '@/components/ui/Motion';
-import { Objeto3D } from '@/components/brand/Objeto3D';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { CartaoDestaque, CartaoEsmeralda } from '@/components/ui/Glass';
 import { DatePickerStrip } from '@/components/agendamento/DatePickerStrip';
 import { TimeGrid, TimeGridCarregando } from '@/components/agendamento/TimeGrid';
@@ -21,10 +21,10 @@ import { isPreview } from '@/lib/backend';
 import { useAuth } from '@/store/authStore';
 import type { LatLng, LocalTipo, ModoPagamento, Parq, PersonalResumo } from '@/types';
 
-const LOCAIS: { tipo: LocalTipo; label: string; sub: string; icon: IconName }[] = [
-  { tipo: 'academia', label: 'Academia', sub: 'onde o personal atende', icon: 'barbell' },
-  { tipo: 'parque', label: 'Ao ar livre', sub: 'parque ou praça do bairro', icon: 'sun' },
-  { tipo: 'domicilio', label: 'Em casa', sub: 'casa, prédio ou condomínio', icon: 'home' },
+const LOCAIS: { tipo: LocalTipo; label: string; sub: string; objeto: Objeto }[] = [
+  { tipo: 'academia', label: 'Academia', sub: 'onde o personal atende', objeto: 'barra' },
+  { tipo: 'parque', label: 'Ao ar livre', sub: 'parque ou praça do bairro', objeto: 'tenis' },
+  { tipo: 'domicilio', label: 'Em casa', sub: 'casa, prédio ou condomínio', objeto: 'tapete' },
 ];
 const PASSOS = ['Quando', 'Treino', 'Resumo'];
 
@@ -227,8 +227,8 @@ export default function Agendar() {
         {n > 1 && (<>
           <Text style={[s.h, { marginTop: 24 }]}>Como a turma vai pagar?</Text>
           <View style={{ gap: 10 }}>
-            <Opcao on={modo === 'organizador'} onPress={() => setModo('organizador')} icon="credit-card" titulo="Eu pago tudo" sub={`Você paga ${brl(total)} e leva a turma.`} />
-            <Opcao on={modo === 'individual'} off={!individualOk} onPress={() => individualOk && setModo('individual')} icon="users" titulo="Cada um paga a sua parte"
+            <Opcao on={modo === 'organizador'} onPress={() => setModo('organizador')} objeto="moedas" titulo="Eu pago tudo" sub={`Você paga ${brl(total)} e leva a turma.`} />
+            <Opcao on={modo === 'individual'} off={!individualOk} onPress={() => individualOk && setModo('individual')} objeto="turma" titulo="Cada um paga a sua parte"
               sub={individualOk ? `Você paga ${brl(partes.organizador)} e manda um convite. Cada pessoa paga ${brl(partes.convidado)} pelo app.` : 'Disponível para treinos com pelo menos 1h30 de antecedência.'} />
           </View>
           {modo === 'individual' && prazoGrupo && (
@@ -243,7 +243,7 @@ export default function Agendar() {
         <Text style={[s.h, { marginTop: 24 }]}>Onde?</Text>
         <View style={{ gap: 10 }}>
           {LOCAIS.map((l) => (
-            <Opcao key={l.tipo} on={local === l.tipo} icon={l.icon} titulo={l.label} sub={l.tipo === 'academia' ? (p.sinal_verde_local ?? l.sub) : l.sub}
+            <Opcao key={l.tipo} on={local === l.tipo} objeto={l.objeto} titulo={l.label} sub={l.tipo === 'academia' ? (p.sinal_verde_local ?? l.sub) : l.sub}
               onPress={() => { setLocal(l.tipo); if (l.tipo === 'domicilio' && !pontoCasa) usarMinhaLocalizacao(); }} />
           ))}
         </View>
@@ -332,13 +332,11 @@ function Linha({ l, v, forte, verde }: { l: string; v: string; forte?: boolean; 
   );
 }
 
-function Opcao({ on, off, onPress, icon, titulo, sub }: { on: boolean; off?: boolean; onPress: () => void; icon: IconName; titulo: string; sub: string }) {
+function Opcao({ on, off, onPress, objeto, titulo, sub }: { on: boolean; off?: boolean; onPress: () => void; objeto: Objeto; titulo: string; sub: string }) {
   return (
     <Tap onPress={onPress} scaleTo={0.98} style={[s.op, on && s.opOn, off && { opacity: 0.5 }]} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: off }}>
-      <View style={[s.opIc, on && s.opIcOn]}>
-        <Icon name={icon} size={18} color={on ? selecao.texto : colors.textSecondary} />
-      </View>
-      <View style={{ flex: 1, marginLeft: 12 }}>
+      <Objeto3D nome={objeto} size={56} style={{ marginLeft: -6, marginVertical: -6 }} />
+      <View style={{ flex: 1, marginLeft: 10 }}>
         <Text style={s.opT}>{titulo}</Text>
         <Text style={s.opS}>{sub}</Text>
       </View>
@@ -386,9 +384,7 @@ const s = StyleSheet.create({
   linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, fontVariant: ['tabular-nums'] },
   op: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill },
   opOn: { borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
-  opIc: { width: 40, height: 40, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
-  opIcOn: { backgroundColor: 'rgba(61,214,140,0.16)', borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
   opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },

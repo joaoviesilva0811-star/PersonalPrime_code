@@ -20,6 +20,8 @@ export interface PassoTutorial {
   objeto: Objeto;
   titulo: string;
   texto: string;
+  /** Texto para quem já treinou e está revendo. */
+  revendo?: { titulo?: string; texto: string };
   /** Tela que fica atrás do passo. */
   rota?: string;
   /** Parte da tela em destaque (ver lib/alvos). Sem alvo, o passo explica uma ideia no centro. */
@@ -33,7 +35,7 @@ export interface PassoTutorial {
 const A = '/(aluno)/(tabs)/', P = '/(personal)/(tabs)/';
 
 const ALUNO: PassoTutorial[] = [
-  { objeto: 'pino', rota: `${A}busca`, titulo: 'Boas-vindas, {nome}!', texto: 'Em um minuto você conhece o app e já pode marcar a sua primeira aula.' },
+  { objeto: 'pino', rota: `${A}busca`, titulo: 'Boas-vindas, {nome}!', texto: 'Em um minuto você conhece o app e já pode marcar a sua primeira aula.', revendo: { titulo: 'Vamos rever, {nome}?', texto: 'Em um minuto você relembra para que serve cada parte do app.' } },
   { objeto: 'lupa', rota: `${A}busca`, alvo: 'inicio-busca', rolar: 'inicio', raio: 20, titulo: 'Procure do seu jeito', texto: 'Digite um nome, uma modalidade ou um bairro. No botão ao lado você filtra por preço, distância e nota.' },
   { objeto: 'kettlebell', rota: `${A}busca`, alvo: 'inicio-modalidades', rolar: 'inicio', raio: 24, titulo: 'Escolha o que treinar', texto: 'Toque em uma modalidade e a lista mostra só quem trabalha com ela.' },
   { objeto: 'mapa', rota: `${A}mapa`, alvo: 'tab-mapa', raio: 20, titulo: 'Sinal Verde no mapa', texto: 'Pino verde quer dizer que o personal já está no local, livre para treinar agora.' },
@@ -42,7 +44,7 @@ const ALUNO: PassoTutorial[] = [
   { objeto: 'cadeado', titulo: 'Um código inicia o treino', texto: 'Quando você chega ao local, o app mostra 4 números. Passe para o personal e o treino começa.' },
   { objeto: 'calendario', rota: `${A}meus-treinos`, alvo: 'tab-meus-treinos', raio: 20, titulo: 'Tudo fica em Treinos', texto: 'Horário, Pix, conversa com o personal e convite da turma. No fim do treino, é aqui que você confirma e avalia.' },
   { objeto: 'prancheta', rota: `${A}perfil`, alvo: 'tab-perfil', raio: 20, titulo: 'Saúde e segurança', texto: 'Responda ao questionário de saúde antes da primeira aula e cadastre um contato de emergência. No SOS, o app abre um SMS para ele com a sua localização.' },
-  { objeto: 'kit', titulo: 'Agora é com você', texto: 'Escolha o que treinar, o horário e o personal. A sua primeira aula está a poucos toques.' },
+  { objeto: 'kit', titulo: 'Agora é com você', texto: 'Escolha o que treinar, o horário e o personal. A sua primeira aula está a poucos toques.', revendo: { texto: 'Escolha o que treinar, o horário e o personal. O próximo treino está a poucos toques.' } },
 ];
 
 const PERSONAL: PassoTutorial[] = [

@@ -160,11 +160,12 @@ function Passos({ papel, nome, n, aba, ir, jaTreinou, encerrar }: {
   const anel = useAnimatedStyle(() => ({ left: furo.x.value - 2, top: furo.y.value - 2, width: furo.w.value + 4, height: furo.h.value + 4, borderRadius: furo.r.value + 2, opacity: furo.vivo.value }));
 
   const final = papel === 'aluno'
-    ? { cta: jaTreinou ? 'Marcar um treino' : 'Marcar minha primeira aula', ir: '/(aluno)/(tabs)/treinar', depois: 'Conhecer o app antes', inicio: '/(aluno)/(tabs)/busca' }
-    : { cta: 'Completar meu perfil', ir: '/(personal)/(tabs)/minha-conta', depois: 'Ver meu painel', inicio: '/(personal)/(tabs)/dashboard' };
+    ? { cta: jaTreinou ? 'Marcar um treino' : 'Marcar minha primeira aula', ir: '/(aluno)/(tabs)/treinar', depois: jaTreinou ? 'Agora não' : 'Conhecer o app antes', inicio: '/(aluno)/(tabs)/busca' }
+    : { cta: 'Ir para o meu painel', ir: '/(personal)/(tabs)/dashboard' };
 
   const mostra = pronto === n && tela.h > 0;
-  const titulo = p.titulo.replace('{nome}', nome);
+  const versao = jaTreinou && p.revendo ? { ...p, ...p.revendo } : p;
+  const titulo = versao.titulo.replace('{nome}', nome);
   const progresso = (
     <View style={styles.progresso} accessibilityLabel={`Passo ${n + 1} de ${passos.length}`}>
       {passos.map((_, i) => <View key={i} style={[styles.traco, i < n && { backgroundColor: 'rgba(61,214,140,0.5)' }, i === n && { backgroundColor: colors.mint }]} />)}
@@ -201,7 +202,7 @@ function Passos({ papel, nome, n, aba, ir, jaTreinou, encerrar }: {
               <Text style={styles.t} accessibilityRole="header">{titulo}</Text>
             </View>
           </View>
-          <Text style={styles.s}>{p.texto}</Text>
+          <Text style={styles.s}>{versao.texto}</Text>
           {progresso}
           <View style={styles.acoes}>
             <Voltar onPress={voltar} />
@@ -215,12 +216,12 @@ function Passos({ papel, nome, n, aba, ir, jaTreinou, encerrar }: {
             <Animated.View entering={ZoomIn.delay(80).springify().damping(12).stiffness(150)} style={styles.objetoCentro}><Objeto3D nome={p.objeto} size={n === 0 || ultimo ? 196 : 164} flutua luz={0.3} /></Animated.View>
             {n > 0 && !ultimo && <Text style={[styles.conta, { textAlign: 'center' }]}>{n + 1} de {passos.length}</Text>}
             <Text style={[styles.t, styles.tCentro]} accessibilityRole="header">{titulo}</Text>
-            <Text style={[styles.s, { textAlign: 'center', marginTop: 8 }]}>{p.texto}</Text>
+            <Text style={[styles.s, { textAlign: 'center', marginTop: 8 }]}>{versao.texto}</Text>
             {progresso}
             {ultimo ? (
               <View style={{ alignSelf: 'stretch', gap: 4 }}>
                 <Button title={final.cta} icon="arrow-right" pulsar onPress={() => encerrar(final.ir)} />
-                <Button title={final.depois} variant="ghost" onPress={() => encerrar(final.inicio)} />
+                {final.depois ? <Button title={final.depois} variant="ghost" onPress={() => encerrar(final.inicio)} /> : null}
               </View>
             ) : n === 0 ? (
               <View style={{ alignSelf: 'stretch', gap: 4 }}>

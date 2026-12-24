@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { api } from '@/lib/api';
 import { gerarSlots, proximosDias } from '@/lib/rules';
 
@@ -11,14 +12,18 @@ export async function primeiroHorario(id: string): Promise<Date | null> {
   return null;
 }
 
-/** `undefined` enquanto busca; `null` quando não há horário na semana ou a busca falhou. */
+/**
+ * `undefined` enquanto busca; `null` quando não há horário na semana ou a busca falhou. Confere de
+ * novo sempre que a tela volta para a frente: alguém (ou a própria pessoa) pode ter marcado o horário.
+ */
 export function usePrimeiroHorario(id: string): Date | null | undefined {
-  const [h, setH] = useState<Date | null | undefined>(undefined);
-  useEffect(() => {
+  const [h, setH] = useState<{ id: string; livre: Date | null }>();
+  useFocusEffect(useCallback(() => {
     let vivo = true;
-    setH(undefined);
-    primeiroHorario(id).then((x) => { if (vivo) setH(x); }).catch(() => { if (vivo) setH(null); });
+    primeiroHorario(id)
+      .then((livre) => { if (vivo) setH({ id, livre }); })
+      .catch(() => { if (vivo) setH((antes) => (antes?.id === id ? antes : { id, livre: null })); });
     return () => { vivo = false; };
-  }, [id]);
-  return h;
+  }, [id]));
+  return h?.id === id ? h.livre : undefined;
 }

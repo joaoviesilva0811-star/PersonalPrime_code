@@ -14,15 +14,16 @@ import { Sheen } from '@/components/ui/Glass';
 import { Objeto3D } from '@/components/brand/Objeto3D';
 import { CabecalhoPerfil, SelosConta } from '@/components/ui/Perfil';
 import { Tap } from '@/components/ui/Motion';
-import { brl, dataCurta } from '@/lib/format';
+import { brl, diaMes } from '@/lib/format';
 import type { Bloqueado, Creditos, Parq } from '@/types';
 import { useAuth } from '@/store/authStore';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
 import { AjudaApp } from '@/components/ui/AjudaApp';
+import { CartaoTelefone } from '@/components/ui/CartaoTelefone';
 import { confirmar, toast } from '@/components/ui/Dialogo';
 
 export default function PerfilAluno() {
-  const { user, updateProfile, signOut } = useAuth();
+  const { user, updateProfile } = useAuth();
   const [ne, setNe] = useState(user?.nome_emergencia ?? '');
   const [te, setTe] = useState(user?.telefone_emergencia ?? '');
   const [erro, setErro] = useState('');
@@ -50,7 +51,7 @@ export default function PerfilAluno() {
       <CabecalhoPerfil nome={user.nome} email={user.email} avatar={user.avatar_url} papel="Aluno Prime" onTrocarFoto={trocarFoto}>
         <SelosConta verificado={!!user.telefoneVerificado} emergencia={!!user.telefone_emergencia} />
       </CabecalhoPerfil>
-      {!user.telefoneVerificado && <Button title="Verificar telefone agora" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}
+      {!user.telefoneVerificado && <CartaoTelefone telefone={user.telefone} role="aluno" />}
 
       <SaudeECreditos />
 
@@ -69,8 +70,6 @@ export default function PerfilAluno() {
       <AjudaApp role="aluno" />
 
       <PrivacidadeDados />
-      <SectionTitle>Conta</SectionTitle>
-      <Button title="Sair" variant="danger" icon="log-out" onPress={async () => { if (await confirmar({ titulo: 'Sair da conta?', texto: 'Você precisará entrar de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair', perigo: true })) { await signOut(); router.replace('/(auth)/login'); } }} />
     </Screen>
   );
 }
@@ -88,7 +87,7 @@ function SaudeECreditos() {
   useFocusEffect(carregar);
 
   const proximo = cred?.itens.filter((i) => i.saldo > 0).sort((a, b) => a.expira_em.localeCompare(b.expira_em))[0];
-  const parqTxt = !parq ? '…' : !parq.respondido ? 'Obrigatório antes do primeiro treino' : parq.valido ? `Válido até ${parq.valido_ate ? dataCurta(parq.valido_ate) : '—'}` : 'Precisa de atualização';
+  const parqTxt = !parq ? '…' : !parq.respondido ? 'Falta responder. Leva um minuto.' : parq.valido ? `Válido até ${parq.valido_ate ? diaMes(parq.valido_ate) : '—'}` : 'Precisa de atualização';
   return (
     <>
       <SectionTitle>Saúde e créditos</SectionTitle>
@@ -97,8 +96,8 @@ function SaudeECreditos() {
         <Tap onPress={() => router.push('/(aluno)/parq')} scaleTo={0.99} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }} accessibilityRole="button" accessibilityLabel="Questionário de saúde">
           <Objeto3D nome="prancheta" size={52} style={{ marginLeft: -4 }} />
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Questionário de saúde (PAR-Q)</Text>
-            <Text style={{ color: parq && !parq.valido ? '#FF8A8E' : colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2 }}>{parqTxt}</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.2 }}>Questionário de saúde</Text>
+            <Text style={{ color: parq && !parq.valido ? colors.mint : colors.textSecondary, fontFamily: parq && !parq.valido ? fonts.medium : fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 1 }}>{parqTxt}</Text>
           </View>
           <Icon name="chevron-right" size={18} color={colors.textMuted} />
         </Tap>
@@ -106,9 +105,9 @@ function SaudeECreditos() {
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
           <Objeto3D nome="moedas" size={52} style={{ marginLeft: -4 }} />
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15, letterSpacing: -0.2 }}>Crédito {cred ? brl(cred.saldo) : ''}</Text>
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
-              {cred && cred.saldo > 0 ? `Descontado no seu próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${dataCurta(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
+              {cred && cred.saldo > 0 ? `Descontado no seu próximo Pix${proximo ? ` · ${brl(proximo.saldo)} vence em ${diaMes(proximo.expira_em)}` : ''}` : 'Se um personal cancelar em cima da hora ou faltar, você ganha crédito aqui.'}
             </Text>
           </View>
         </View>

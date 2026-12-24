@@ -21,6 +21,7 @@ import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { ESPECIALIDADES } from '@/lib/modalidades';
 import { formatarTelefone, validarTelefoneBR } from '@/lib/rules';
 import { AjudaApp } from '@/components/ui/AjudaApp';
+import { CartaoTelefone } from '@/components/ui/CartaoTelefone';
 import { confirmar, toast } from '@/components/ui/Dialogo';
 import { guardarY, registrarRolagem, rolarAte } from '@/lib/alvos';
 import { regiaoMarcada } from '@/lib/jornada';
@@ -98,7 +99,7 @@ export default function MinhaConta() {
         <SelosConta verificado={!!user.telefoneVerificado} emergencia={!!user.telefone_emergencia} />
       </CabecalhoPerfil>
 
-      {!user.telefoneVerificado && <Button title="Confirmar telefone" variant="secondary" icon="smartphone" onPress={() => router.push({ pathname: '/(auth)/verificar-telefone', params: { telefone: user.telefone } })} style={{ marginBottom: 8 }} />}
+      {!user.telefoneVerificado && <CartaoTelefone telefone={user.telefone} role="personal" />}
 
       <View onLayout={guardarY('conta-galeria')}><SectionTitle>Galeria de treinos</SectionTitle></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
@@ -126,7 +127,9 @@ export default function MinhaConta() {
         if (!v) return null;
         return (
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, marginTop: -6, marginBottom: 14, marginLeft: 4 }}>
-            Turma de 2: {brl(v + x)} · de 3: {brl(v + 2 * x)} · de 4: {brl(v + 3 * x)}. Você recebe 85% de cada valor.
+            {x > 0
+              ? `Turma de 2: ${brl(v + x)} · de 3: ${brl(v + 2 * x)} · de 4: ${brl(v + 3 * x)}. Você recebe 85% de cada valor.`
+              : `Com R$ 0,00, uma turma de 4 paga o mesmo que uma pessoa. Coloque um valor por pessoa a mais para ganhar mais na mesma hora.`}
           </Text>
         );
       })()}
@@ -151,7 +154,6 @@ export default function MinhaConta() {
       <Button title="Salvar alterações" icon="check" onPress={salvar} loading={busy} />
       <AjudaApp role="personal" />
       <PrivacidadeDados />
-      <Button title="Sair" variant="danger" icon="log-out" style={{ marginTop: 12 }} onPress={async () => { if (await confirmar({ titulo: 'Sair da conta?', texto: 'Você precisará entrar de novo com e-mail e senha.', icone: 'log-out', confirmar: 'Sair', perigo: true })) { await signOut(); router.replace('/(auth)/login'); } }} />
     </Screen>
   );
 }

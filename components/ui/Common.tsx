@@ -266,7 +266,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             <Text style={[styles.h2, { flex: 1 }]} numberOfLines={2}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={12} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar"><Icon name="x" size={18} color={colors.textSecondary} /></Pressable>
           </View>
-          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
+          <ScrollView style={styles.sheetRolagem} contentContainerStyle={styles.sheetConteudo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
             {children}
           </ScrollView>
         </Animated.View>
@@ -452,6 +452,9 @@ export const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.surfaceSolid, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 20, paddingTop: 10, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.border, borderTopColor: 'rgba(255,255,255,0.16)', maxHeight: '90%' },
   sheetTopo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   grabber: { width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', alignSelf: 'center', marginBottom: 14 },
+  // a rolagem corta o que passa dela: vai até as bordas da folha para o brilho dos botões caber
+  sheetRolagem: { flexGrow: 0, flexShrink: 1, marginHorizontal: -20, marginTop: -8, marginBottom: -14 },
+  sheetConteudo: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
   fechar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border },
   step: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)' },
   chave: { width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },

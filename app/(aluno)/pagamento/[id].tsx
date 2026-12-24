@@ -154,7 +154,7 @@ export default function Pagamento() {
 
       <Reveal i={1}>
         <View style={st.passos}>
-          {['Abra o app do seu banco', 'Pix → ler QR Code ou copia e cola', 'Volte aqui: a confirmação é automática'].map((t, i) => (
+          {['Abra o app do seu banco', 'Escolha Pix e cole o código ou leia o QR Code', 'Volte aqui. A confirmação aparece sozinha'].map((t, i) => (
             <View key={t} style={st.passo}>
               <View style={st.passoN}><Text style={st.passoNT}>{i + 1}</Text></View>
               <Text style={st.passoT}>{t}</Text>
@@ -288,7 +288,7 @@ function Sucesso({ a, fin }: { a: Agendamento; fin: Finalidade }) {
 
       <View style={{ marginTop: 22, gap: 8 }}>
         <Button title="Ver meu treino" variant={grupo && a.papel === 'organizador' ? 'secondary' : 'primary'} icon="arrow-right" onPress={() => router.replace(`/(aluno)/agendamento/${a.id}`)} />
-        <Button title="Voltar ao início" variant="ghost" onPress={() => router.replace('/(aluno)/(tabs)/meus-treinos')} />
+        <Button title="Voltar ao início" variant="ghost" onPress={() => router.dismissTo('/(aluno)/(tabs)/busca')} />
       </View>
     </Screen>
   );
@@ -319,7 +319,7 @@ const st = StyleSheet.create({
   esperandoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 13 },
   aviso: { flexDirection: 'row', gap: 10, marginTop: 20, padding: 14, borderRadius: radius.md, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
   avisoT: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 19, flex: 1 },
-  check: { position: 'absolute', right: 12, bottom: 14, width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 3, borderColor: colors.background },
+  check: { position: 'absolute', right: -2, bottom: 0, width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 3, borderColor: colors.background },
   preenche: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   codigo: { color: colors.textPrimary, ...tipo.numero, fontSize: 34, lineHeight: 42, letterSpacing: 3, marginTop: 6 },
 });

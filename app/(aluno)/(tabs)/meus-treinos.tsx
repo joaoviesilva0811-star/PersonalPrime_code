@@ -137,6 +137,7 @@ export default function MeusTreinos() {
               destaque ? <Text style={styles.nada}>Nenhum outro treino marcado.</Text> : (
                 <Empty objeto="calendario" title={etapa === 'nenhuma' ? 'A sua primeira aula começa aqui' : 'Nenhum treino marcado'} text="Escolha o personal e o horário e pague por Pix. O treino aparece aqui na hora.">
                   <Button title={etapa === 'nenhuma' ? 'Marcar minha primeira aula' : 'Marcar um treino'} icon="arrow-right" pulsar={etapa === 'nenhuma'} onPress={() => router.push('/(aluno)/(tabs)/treinar')} />
+                  {etapa === 'nenhuma' && <Button title="Ver como funciona" variant="ghost" onPress={() => router.push('/guia')} style={{ marginTop: 6 }} />}
                 </Empty>
               )
             ) : <Empty objeto="trofeu" title="Seu histórico começa no primeiro treino" text="Treinos concluídos e cancelados ficam guardados aqui." />
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
   quando: { fontFamily: fonts.semi, fontSize: 12, fontVariant: ['tabular-nums'] },
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 18, letterSpacing: -0.4 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 4, flex: 1 },
-  valor: { color: colors.textPrimary, ...tipo.numero, fontSize: 17, letterSpacing: -0.5 },
+  valor: { marginLeft: 12, color: colors.textPrimary, ...tipo.numero, fontSize: 17, letterSpacing: -0.5 },
   passos: { marginTop: 18, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   etapa: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 13, marginTop: 12 },
   nada: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginVertical: 18 },

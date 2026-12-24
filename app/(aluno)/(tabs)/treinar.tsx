@@ -103,8 +103,8 @@ export default function Treinar() {
     <Screen scrollRef={rolagem} refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar()]); setRefreshing(false); }} />}>
       <View style={st.topo}>
         <View style={{ flex: 1 }}>
-          <Text style={st.h}>{estreia ? 'Vamos marcar\na sua primeira aula' : 'Bora marcar\no próximo treino'}</Text>
-          <Text style={st.sub}>{estreia ? 'Três escolhas rápidas e pronto.' : 'Escolha de novo ou experimente algo novo.'}</Text>
+          <Text style={st.h}>{etapa === 'feita' || etapa === 'marcada' ? 'Bora marcar\no próximo treino' : 'Vamos marcar\na sua primeira aula'}</Text>
+          <Text style={st.sub}>{etapa === 'feita' ? 'Escolha de novo ou experimente algo novo.' : etapa === 'marcada' ? 'A sua primeira aula já está em Treinos.' : 'Três escolhas rápidas e pronto.'}</Text>
         </View>
         <Pop key={m?.objeto ?? 'halter'} style={{ marginLeft: 6, marginRight: -4 }}><Objeto3D nome={m?.objeto ?? 'halter'} size={112} flutua luz={0.2} /></Pop>
       </View>
@@ -185,7 +185,7 @@ export default function Treinar() {
 }
 
 const st = StyleSheet.create({
-  topo: { flexDirection: 'row', alignItems: 'center', marginTop: 2, marginBottom: 4 },
+  topo: { flexDirection: 'row', alignItems: 'center', marginTop: 2, marginBottom: 10 },
   h: { color: colors.textPrimary, ...tipo.h1, fontSize: 25, lineHeight: 31 },
   sub: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, marginTop: 6 },
   passo: { flexDirection: 'row', alignItems: 'center', marginTop: 26, marginBottom: 14 },

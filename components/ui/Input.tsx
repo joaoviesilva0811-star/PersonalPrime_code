@@ -22,15 +22,15 @@ export function Input({ label, icon, error, style, ...rest }: Props) {
   return (
     <View style={{ marginBottom: 16 }}>
       <Text style={[styles.label, focus && { color: colors.textPrimary }]}>{label}</Text>
-      <View style={[styles.box, focus && styles.focus, !!error && styles.err]}>
-        {icon && <Icon name={icon} size={18} color={error ? colors.error : focus ? colors.mint : colors.textMuted} style={{ marginRight: 10 }} />}
+      <View style={[styles.box, rest.multiline && { alignItems: 'flex-start' }, focus && styles.focus, !!error && styles.err]}>
+        {icon && <Icon name={icon} size={18} color={error ? colors.error : focus ? colors.mint : colors.textMuted} style={{ marginRight: 10, marginTop: rest.multiline ? 17 : 0 }} />}
         <TextInput
           {...rest}
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.primary}
           onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
-          style={[styles.input, semContorno, rest.multiline && { minHeight: 92, textAlignVertical: 'top', paddingTop: 14 }, style]}
+          style={[styles.input, semContorno, rest.multiline && { minHeight: 116, lineHeight: 21, textAlignVertical: 'top', paddingTop: 15 }, style]}
           accessibilityLabel={label}
         />
       </View>

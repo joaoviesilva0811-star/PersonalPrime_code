@@ -84,12 +84,11 @@ export default function Dashboard() {
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
             {[
               { l: 'Guardado', v: m.carteira.em_garantia + m.carteira.a_liberar },
-              { l: m.carteira.em_analise > 0 ? 'Este mês' : 'Recebido no mês', v: m.carteira.recebido_mes },
-              ...(m.carteira.em_analise > 0 ? [{ l: 'Em análise', v: m.carteira.em_analise }] : []),
+              { l: 'Recebido no mês', v: m.carteira.recebido_mes },
             ].map((x) => (
               <View key={x.l} style={st.mini}>
                 <Text style={st.miniL} numberOfLines={1}>{x.l}</Text>
-                <Text style={st.miniV}>{brl(x.v)}</Text>
+                <Text style={st.miniV} numberOfLines={1} adjustsFontSizeToFit>{brl(x.v)}</Text>
               </View>
             ))}
           </View>
@@ -101,7 +100,7 @@ export default function Dashboard() {
 
         {m.contestacoesAbertas > 0 && (
           <View style={{ marginTop: 12 }}>
-            <InlineAlert kind="warning">{m.contestacoesAbertas === 1 ? 'Um aluno contou um problema' : `${m.contestacoesAbertas} alunos contaram problemas`} depois do treino. O valor fica em análise até a nossa equipe responder.</InlineAlert>
+            <InlineAlert kind="warning">{m.contestacoesAbertas === 1 ? 'Um aluno contou um problema' : `${m.contestacoesAbertas} alunos contaram problemas`} depois do treino. {m.carteira.em_analise > 0 ? `${brl(m.carteira.em_analise)} ficam em análise` : 'O valor fica em análise'} até a nossa equipe responder.</InlineAlert>
           </View>
         )}
 
@@ -169,7 +168,7 @@ function SinalCartao({ p, abrir, pulsar }: { p: PersonalResumo; abrir: () => voi
             {p.cref_validado === false ? 'Você aparece no mapa depois que o CREF for conferido.' : on ? 'Quem estiver perto pode marcar para já.' : 'Ligue e apareça no mapa dos alunos por 4 horas.'}
           </Text>
           <Pulso raio={18} ligado={pulsar} style={{ alignSelf: 'flex-start', marginTop: 12 }}>
-            <PilulaVer rotulo={on ? 'Mudar ou desligar' : 'Ligar agora'} vivo={!on} />
+            <PilulaVer rotulo={on ? 'Mudar ou desligar' : p.cref_validado === false ? 'Ver como funciona' : 'Ligar agora'} vivo={!on && p.cref_validado !== false} />
           </Pulso>
         </View>
         <Objeto3D nome="semaforo" size={108} style={{ marginLeft: 4, marginRight: -6 }} />
@@ -198,7 +197,7 @@ const st = StyleSheet.create({
   cartaoS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18.5, marginTop: 4 },
   moedas: { position: 'absolute', right: 6, top: 2 },
   saldo: { color: colors.textPrimary, ...tipo.numero, fontSize: 38, letterSpacing: -1.4, marginTop: 8 },
-  mini: { flex: 1, paddingVertical: 9, paddingHorizontal: 10, borderRadius: radius.sm, ...poco },
+  mini: { flex: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.sm, ...poco },
   miniL: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 11.5 },
-  miniV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, letterSpacing: -0.2, marginTop: 3, fontVariant: ['tabular-nums'] },
+  miniV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 16, letterSpacing: -0.4, marginTop: 3, fontVariant: ['tabular-nums'] },
 });

@@ -11,7 +11,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, Empty, SectionTitle, StarRating, TopoTela } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
 import { MiniMap } from '@/components/mapa/MiniMap';
-import { accents, alpha, colors, fonts, glass, radius, tipo } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, radius, selecao, tipo } from '@/theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TagCor } from '@/components/brand/Tile';
 import { modalidade } from '@/lib/modalidades';
@@ -51,17 +51,20 @@ export default function PersonalPerfil() {
 
   return (
     <Screen padded={false} edges={[]} footer={
-      <View style={{ padding: 16, paddingTop: 13 }}>
-        {livre && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 11 }}>
-            <PulseDot size={7} />
-            <Text style={{ flex: 1, color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 }} numberOfLines={1}>Primeiro horário livre: <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi }}>{quando(livre)}</Text></Text>
+      <View style={{ paddingHorizontal: 20, paddingTop: 13, paddingBottom: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 }}>
+          <View>
+            <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17 }}>Sessão de 1 hora</Text>
+            <Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 22, lineHeight: 28, letterSpacing: -0.7 }}>{brl(p.preco_hora)}</Text>
           </View>
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View><Text style={{ color: colors.textPrimary, ...tipo.numero, fontSize: 21, lineHeight: 26, letterSpacing: -0.6 }}>{brl(p.preco_hora)}</Text><Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 }}>sessão de 1 hora</Text></View>
-          <Button title="Escolher horário" icon="arrow-right" pulsar={etapa === 'nenhuma'} onPress={() => router.push({ pathname: '/(aluno)/agendar/[id]', params: livre ? { id: p.id, inicio: livre.toISOString() } : { id: p.id } })} style={{ flex: 1 }} />
+          {livre && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, height: 30, borderRadius: 15, backgroundColor: selecao.fundo, borderWidth: 1, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo }}>
+              <PulseDot size={6} />
+              <Text style={{ color: selecao.texto, fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 17 }} numberOfLines={1}>Livre {quando(livre)}</Text>
+            </View>
+          )}
         </View>
+        <Button title="Escolher horário" icon="arrow-right" pulsar={etapa === 'nenhuma'} onPress={() => router.push({ pathname: '/(aluno)/agendar/[id]', params: livre ? { id: p.id, inicio: livre.toISOString() } : { id: p.id } })} />
       </View>
     }>
       <View>

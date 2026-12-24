@@ -9,11 +9,15 @@ import { Tap } from '@/components/ui/Motion';
 import { semContorno } from '@/components/ui/Input';
 import { GlowBackdrop } from '@/components/ui/Screen';
 import { LinearGradient } from 'expo-linear-gradient';
-import { accents, alpha, colors, fonts, glass, gradients, poco, radius } from '@/theme/colors';
+import { accents, alpha, colors, fonts, glass, gradients, poco, radius, selecao } from '@/theme/colors';
 import { api } from '@/lib/api';
 import { diaRelativo, hhmm } from '@/lib/format';
 import { useAuth } from '@/store/authStore';
 import type { Agendamento, Mensagem } from '@/types';
+
+/** Primeiras mensagens prontas: o toque só preenche o campo, quem envia é a pessoa. */
+const DO_ALUNO = ['Oi! Onde a gente se encontra?', 'O que eu preciso levar?', 'Tenho uma dúvida sobre o treino'];
+const DO_PERSONAL = ['Oi! Te espero na entrada.', 'Leve água e uma toalha.', 'Tem alguma dor ou limitação?'];
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +27,7 @@ export default function Chat() {
   const [txt, setTxt] = useState('');
   const [erro, setErro] = useState('');
   const list = useRef<FlatList>(null);
+  const campo = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => { api.getAgendamento(id).then(setA); api.listMensagens(id).then(setMsgs); }, [id]);
   useEffect(() => api.subscribeMensagens(id, setMsgs), [id]);
@@ -78,7 +83,17 @@ export default function Chat() {
               data={msgs}
               keyExtractor={(m) => m.id}
               contentContainerStyle={{ padding: 16, gap: 8 }}
-              ListEmptyComponent={<Empty objeto="balao" title="Diga olá!" text="Combine o ponto de encontro, o que levar e o foco do treino." />}
+              ListEmptyComponent={
+                <Empty objeto="balao" title="Diga olá!" text="Combine o ponto de encontro, o que levar e o foco do treino.">
+                  <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 18 }}>
+                    {(souPersonal ? DO_PERSONAL : DO_ALUNO).map((t) => (
+                      <Tap key={t} onPress={() => { setTxt(t); campo.current?.focus(); }} scaleTo={0.97} style={{ alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.pill, backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(61,214,140,0.3)', borderTopColor: selecao.borda }} accessibilityRole="button" accessibilityLabel={`Usar a mensagem: ${t}`}>
+                        <Text style={{ color: selecao.texto, fontFamily: fonts.medium, fontSize: 14, lineHeight: 19 }}>{t}</Text>
+                      </Tap>
+                    ))}
+                  </View>
+                </Empty>
+              }
               renderItem={({ item }) => {
                 const meu = item.autor_id === user.id;
                 const doPersonal = !!a && item.autor_id === a.personal_profile_id;
@@ -99,7 +114,7 @@ export default function Chat() {
               </Animated.View>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', padding: 12, gap: 10, borderTopWidth: 1, borderTopColor: glass.highlight, backgroundColor: colors.surfaceSolid }}>
-              <TextInput value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline selectionColor={colors.primary} style={{ flex: 1, maxHeight: 110, minHeight: 46, ...poco, borderRadius: 23, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 14.5, ...semContorno }} accessibilityLabel="Escrever mensagem" />
+              <TextInput ref={campo} value={txt} onChangeText={setTxt} placeholder="Mensagem" placeholderTextColor={colors.textMuted} multiline {...(Platform.OS === 'web' ? { rows: 1 } : null)} selectionColor={colors.primary} style={{ flex: 1, maxHeight: 110, minHeight: 46, ...poco, borderRadius: 23, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 14.5, ...semContorno }} accessibilityLabel="Escrever mensagem" />
               <Tap onPress={enviar} disabled={!txt.trim()} scaleTo={0.9} style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', backgroundColor: txt.trim() ? colors.primary : 'rgba(255,255,255,0.06)', borderWidth: txt.trim() ? 0 : 1, borderColor: glass.border, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Enviar" accessibilityState={{ disabled: !txt.trim() }}>
                 {txt.trim() ? (
                   <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>

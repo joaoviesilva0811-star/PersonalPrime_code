@@ -64,7 +64,7 @@ export default function CarteiraTela() {
               <Text style={s.over2}>{c.treinos_mes} {c.treinos_mes === 1 ? 'treino' : 'treinos'} e {brl(c.recebido_mes)} recebidos neste mês</Text>
             </View>
             <Button
-              title={c.recebimento ? 'Sacar via Pix' : 'Cadastrar chave Pix para sacar'}
+              title={c.recebimento ? 'Sacar via Pix' : 'Cadastrar chave Pix'}
               icon={c.recebimento ? 'send' : 'credit-card'}
               onPress={() => (c.recebimento ? setSheet('sacar') : setSheet('dados'))}
               disabled={c.disponivel < SAQUE_MINIMO && !!c.recebimento}
@@ -80,9 +80,14 @@ export default function CarteiraTela() {
             <Bloco objeto="cronometro" titulo="A liberar" valor={c.a_liberar} sub={c.proxima_liberacao ? `próxima ${quando(c.proxima_liberacao)}` : `em até ${c.liberacao_horas} h após o treino`} />
           </View>
           {c.em_analise > 0 && (
-            <View style={[s.trio, { marginTop: 10 }]}>
-              <Bloco objeto="balanca" perigo titulo="Em análise" valor={c.em_analise} sub="com contestação aberta do aluno" />
-            </View>
+            <Tile cor="branco" style={s.analise}>
+              <Objeto3D nome="lupa" size={62} style={{ margin: -4 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={[s.blocoT, { marginTop: 0 }]}>Em análise</Text>
+                <CountUp value={c.em_analise} format={brl} style={s.blocoV} />
+                <Text style={s.blocoS}>Um aluno contou um problema. Respondemos em até 3 dias úteis.</Text>
+              </View>
+            </Tile>
           )}
           <View style={s.regra}>
             <Icon name="info" size={14} color={colors.textSecondary} style={{ marginTop: 1 }} />
@@ -182,9 +187,9 @@ export default function CarteiraTela() {
   );
 }
 
-function Bloco({ objeto, perigo, titulo, valor, sub }: { objeto: Objeto; perigo?: boolean; titulo: string; valor: number; sub: string }) {
+function Bloco({ objeto, titulo, valor, sub }: { objeto: Objeto; titulo: string; valor: number; sub: string }) {
   return (
-    <Tile cor={perigo ? 'perigo' : 'branco'} style={{ flex: 1, padding: 14 }}>
+    <Tile cor="branco" style={{ flex: 1, padding: 14 }}>
       <Objeto3D nome={objeto} size={56} style={{ marginLeft: -6, marginTop: -4 }} />
       <Text style={s.blocoT}>{titulo}</Text>
       <CountUp value={valor} format={brl} style={s.blocoV} />
@@ -268,6 +273,7 @@ const s = StyleSheet.create({
   over2: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5 },
   saldo: { color: colors.textPrimary, ...tipo.numero, fontSize: 40, letterSpacing: -1.5, marginTop: 8 },
   trio: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  analise: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, marginTop: 10 },
   blocoT: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12.5, marginTop: 12 },
   blocoV: { color: colors.textPrimary, ...tipo.numero, fontSize: 20, letterSpacing: -0.6, marginTop: 2 },
   blocoS: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, marginTop: 4, lineHeight: 16 },

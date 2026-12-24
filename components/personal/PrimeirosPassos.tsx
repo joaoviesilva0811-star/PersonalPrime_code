@@ -52,18 +52,17 @@ export function PrimeirosPassos({ itens, telefone }: { itens: { id: ItemPerfil; 
       <Button title={a.botao} icon="arrow-right" pulsar onPress={abrir[agora.id]} style={{ marginTop: 14 }} />
 
       <View style={st.resto}>
-        {resto.map((i) => (
-          <Tap key={i.id} onPress={abrir[i.id]} scaleTo={0.98} style={st.item} accessibilityRole="button" accessibilityLabel={ITENS[i.id].titulo}>
+        {resto.map((i, n) => (
+          <Tap key={i.id} onPress={abrir[i.id]} scaleTo={0.98} style={[st.item, n > 0 && st.itemB]} accessibilityRole="button" accessibilityLabel={ITENS[i.id].titulo}>
             <Icon name={ITENS[i.id].icone} size={18} color="#A9F5D0" />
             <Text style={st.itemT} numberOfLines={1}>{ITENS[i.id].titulo}</Text>
             <Icon name="chevron-right" size={17} color="rgba(226,247,236,0.6)" />
           </Tap>
         ))}
         {faltam.length > meus.length && (
-          <View style={st.item}>
+          <View style={[st.item, resto.length > 0 && st.itemB]}>
             <Icon name="clock" size={18} color="#A9F5D0" />
-            <Text style={st.itemT} numberOfLines={1}>Conferindo o seu CREF</Text>
-            <Text style={st.itemS}>com a nossa equipe</Text>
+            <Text style={st.itemT} numberOfLines={1}>CREF em análise <Text style={st.itemS}>com a nossa equipe</Text></Text>
           </View>
         )}
       </View>
@@ -81,7 +80,8 @@ const st = StyleSheet.create({
   agoraT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.35 },
   agoraS: { color: 'rgba(226,247,236,0.84)', fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, marginTop: 3 },
   resto: { marginTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(151,239,197,0.18)' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(151,239,197,0.16)' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
+  itemB: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(151,239,197,0.16)' },
   itemT: { flex: 1, color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 14, lineHeight: 19 },
   itemS: { color: 'rgba(226,247,236,0.72)', fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17 },
 });

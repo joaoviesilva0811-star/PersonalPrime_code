@@ -9,7 +9,7 @@ import { useAuth } from '@/store/authStore';
 import { useSinal } from '@/store/sinalStore';
 
 export default function Tabs() {
-  const { aberta, ativo, local, abrir, fechar, salvar, sincronizar } = useSinal();
+  const { aberta, ativo, local, emAnalise, abrir, fechar, salvar, sincronizar } = useSinal();
   useSinalVerdeTracking(!!ativo);
   // o painel já carrega o estado; entrando direto por outra aba, quem busca é a barra
   const segs = useSegments() as string[];
@@ -31,7 +31,7 @@ export default function Tabs() {
         ]}
         centro={{ title: 'Sinal Verde', icon: 'radio', aceso: !!ativo, pulsar: !!ativo, onPress: abrir, rotulo: ativo ? 'Sinal Verde ligado. Mudar ou desligar' : 'Ligar o Sinal Verde' }}
       />
-      <SinalVerdeSheet visible={aberta} onClose={fechar} ativo={!!ativo} local={local ?? ''} onSave={salvar} />
+      <SinalVerdeSheet visible={aberta} onClose={fechar} ativo={!!ativo} emAnalise={emAnalise} local={local ?? ''} onSave={salvar} />
     </View>
   );
 }
