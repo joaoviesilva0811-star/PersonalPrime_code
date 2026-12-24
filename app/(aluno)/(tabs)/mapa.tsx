@@ -13,7 +13,7 @@ import { darkMapStyle } from '@/components/mapa/darkMapStyle';
 import { Fosco, Sheen } from '@/components/ui/Glass';
 import { accents, colors, fonts, glass, radius, selecao, sobreSolido, sombra, tipo } from '@/theme/colors';
 import { api } from '@/lib/api';
-import { brl, km } from '@/lib/format';
+import { brl, km, nota1 } from '@/lib/format';
 import { distanciaMetros } from '@/lib/rules';
 import { modalidade } from '@/lib/modalidades';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
@@ -133,7 +133,7 @@ export default function Mapa() {
                 <Text style={styles.nome} numberOfLines={1}>{sel.nome}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                   <Icon name="star" size={12} color={accents.branco} fill strokeWidth={1.6} />
-                  <Text style={styles.nota}>{sel.total_avaliacoes ? `${sel.rating.toFixed(1)} (${sel.total_avaliacoes})` : 'Novo no app'}</Text>
+                  <Text style={styles.nota}>{sel.total_avaliacoes ? `${nota1(sel.rating)} (${sel.total_avaliacoes})` : 'Novo no app'}</Text>
                   <Text style={styles.meta} numberOfLines={1}>  ·  {sel.bairro}</Text>
                 </View>
               </View>
@@ -163,10 +163,13 @@ export default function Mapa() {
               const m = modalidade(p.especialidades[0] ?? '');
               return (
                 <Tap key={p.id} onPress={() => focar(p)} scaleTo={0.98} style={styles.linha} accessibilityRole="button" accessibilityLabel={`${p.nome}, ${km(d)}`}>
-                  <View style={styles.linhaIcone}><Icon name={m.icon} size={20} color={corDoSimbolo(m.cor)} /></View>
+                  <Avatar uri={p.avatar_url} nome={p.nome} size={44} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.linhaN} numberOfLines={1}>{p.nome}</Text>
-                    <Text style={styles.linhaM} numberOfLines={1}>{p.sinal_verde_ativo ? 'Sinal Verde · ' : ''}{eta(d)} · {km(d)}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      {p.sinal_verde_ativo && <PulseDot size={6} />}
+                      <Text style={[styles.linhaM, { flexShrink: 1 }]} numberOfLines={1}>{p.sinal_verde_ativo ? 'No local agora' : m.curto} · {km(d)}</Text>
+                    </View>
                   </View>
                   <Text style={styles.linhaP}>{brl(p.preco_hora).replace(',00', '')}</Text>
                 </Tap>
@@ -195,12 +198,11 @@ const styles = StyleSheet.create({
   pinTxt: { fontFamily: fonts.bold, fontSize: 12, fontVariant: ['tabular-nums'] },
   pinPonta: { width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 7, borderLeftColor: 'transparent', borderRightColor: 'transparent', marginTop: -1 },
   sheetSombra: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, ...(Platform.OS === 'android' ? {} : { ...sombra.flutuante, shadowOffset: { width: 0, height: -8 } }) },
-  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, overflow: 'hidden', borderWidth: 1, borderBottomWidth: 0, borderColor: glass.border, borderTopColor: glass.highlight, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 18, ...(Platform.OS === 'android' ? { elevation: 16 } : {}) },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, overflow: 'hidden', borderWidth: 1, borderBottomWidth: 0, borderColor: glass.border, borderTopColor: glass.highlight, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 30, ...(Platform.OS === 'android' ? { elevation: 16 } : {}) },
   alca: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', marginBottom: 14 },
   sheetT: { color: colors.textPrimary, ...tipo.h3, fontSize: 18 },
   sheetS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 13, marginTop: 4, marginBottom: 6 },
   linha: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 4 },
-  linhaIcone: { width: 42, height: 42, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: glass.fillStrong, borderColor: glass.border, borderTopColor: glass.highlight },
   linhaN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
   linhaM: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2 },
   linhaP: { color: colors.textPrimary, ...tipo.numero, fontSize: 16, letterSpacing: -0.4 },
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
   nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 12, marginLeft: 4 },
   meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, flexShrink: 1 },
   fechar: { width: 34, height: 34, borderRadius: 17, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, alignItems: 'center', justifyContent: 'center' },
-  vivo: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(69,201,135,0.3)', borderTopColor: selecao.borda },
+  vivo: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(61,214,140,0.3)', borderTopColor: selecao.borda },
   vivoT: { color: selecao.texto, fontFamily: fonts.semi, fontSize: 12.5, marginLeft: 8, flex: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
   metricas: { flexDirection: 'row', marginVertical: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill, paddingVertical: 12 },

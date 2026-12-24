@@ -84,10 +84,10 @@ export default function Chat() {
                 const doPersonal = !!a && item.autor_id === a.personal_profile_id;
                 // a minha mensagem: esmeralda tingido com texto claro (o verde sólido fica para o botão de enviar)
                 return (
-                  <Animated.View entering={FadeIn.duration(220)} style={{ alignSelf: meu ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: meu ? 'rgba(69,201,135,0.16)' : glass.fill, borderRadius: radius.lg, borderBottomRightRadius: meu ? 6 : radius.lg, borderBottomLeftRadius: meu ? radius.lg : 6, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: meu ? 'rgba(69,201,135,0.3)' : glass.border, borderTopColor: meu ? 'rgba(155,231,196,0.45)' : glass.highlight }}>
+                  <Animated.View entering={FadeIn.duration(220)} style={{ alignSelf: meu ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: meu ? 'rgba(61,214,140,0.16)' : glass.fill, borderRadius: radius.lg, borderBottomRightRadius: meu ? 6 : radius.lg, borderBottomLeftRadius: meu ? radius.lg : 6, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: meu ? 'rgba(61,214,140,0.3)' : glass.border, borderTopColor: meu ? 'rgba(151,239,197,0.45)' : glass.highlight }}>
                     {grupo && !meu && <Text style={{ color: doPersonal ? colors.mint : colors.textSecondary, fontFamily: fonts.semi, fontSize: 12, marginBottom: 3 }}>{doPersonal ? a!.personal_nome.split(' ')[0] : 'Turma'}</Text>}
                     <Text style={{ color: colors.textPrimary, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21 }}>{item.texto}</Text>
-                    <Text style={{ color: meu ? 'rgba(155,231,196,0.75)' : colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{hhmm(item.criado_em)}</Text>
+                    <Text style={{ color: meu ? 'rgba(151,239,197,0.75)' : colors.textMuted, fontFamily: fonts.regular, fontSize: 11, marginTop: 4, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{hhmm(item.criado_em)}</Text>
                   </Animated.View>
                 );
               }}

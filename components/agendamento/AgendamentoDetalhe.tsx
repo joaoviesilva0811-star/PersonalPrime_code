@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   div: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
   linha: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 7 },
   linhaIc: { width: 32, height: 32, borderRadius: radius.xs + 2, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  linhaIcOn: { backgroundColor: selecao.fundo, borderColor: 'rgba(69,201,135,0.3)', borderTopColor: selecao.borda },
+  linhaIcOn: { backgroundColor: selecao.fundo, borderColor: 'rgba(61,214,140,0.3)', borderTopColor: selecao.borda },
   linhaR: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12 },
   linhaV: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14, marginTop: 1 },
   linhaVOn: { fontVariant: ['tabular-nums'], fontSize: 15 },

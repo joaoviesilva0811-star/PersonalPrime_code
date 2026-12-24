@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { InlineAlert, Sheet } from '@/components/ui/Common';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,8 @@ export function SinalVerdeSheet({ visible, onClose, ativo, local, onSave }: { vi
   const [txt, setTxt] = useState(local);
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
+  // fica montada nas abas: ao abrir, volta ao que está gravado
+  useEffect(() => { if (visible) { setTxt(local); setErro(''); } }, [visible, local]);
   const go = async (v: boolean) => {
     if (v && txt.trim().length < 3) return setErro('Diga onde você está (ex.: Parque Ibirapuera).');
     setErro(''); setBusy(true);

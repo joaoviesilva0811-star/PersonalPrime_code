@@ -29,7 +29,7 @@ const LOCAIS: { tipo: LocalTipo; label: string; sub: string; icon: IconName }[] 
 const PASSOS = ['Quando', 'Treino', 'Resumo'];
 
 export default function Agendar() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, inicio } = useLocalSearchParams<{ id: string; inicio?: string }>();
   const user = useAuth((s) => s.user)!;
   const [p, setP] = useState<PersonalResumo | null>(null);
   const [passo, setPasso] = useState(0);
@@ -57,9 +57,13 @@ export default function Agendar() {
   // o PAR-Q pode ser respondido no meio do caminho: confere de novo ao voltar para a tela
   useFocusEffect(useCallback(() => { api.parq().then(setParq).catch(() => undefined); }, []));
 
+  // quem vem de Treinar já traz o horário sugerido; ele só é marcado se continuar livre
+  const pedido = useRef(inicio ? new Date(inicio).getTime() : NaN);
   // abre já no primeiro dia com horário livre (hoje, se ainda der)
   useEffect(() => {
     let vivo = true;
+    const doPedido = dias.find((d) => pedido.current >= d.getTime() && pedido.current < d.getTime() + 86_400_000);
+    if (doPedido) { setDia(doPedido); return; }
     (async () => {
       for (const d of dias.slice(0, 7)) {
         const oc = await api.ocupados(id, d).catch(() => [] as Intervalo[]);
@@ -73,7 +77,12 @@ export default function Agendar() {
   useEffect(() => {
     if (!dia) return;
     setLoadingSlots(true); setHora(null);
-    api.ocupados(id, dia).then(setOcupados).catch((e) => setErro(e.message)).finally(() => setLoadingSlots(false));
+    api.ocupados(id, dia).then((oc) => {
+      setOcupados(oc);
+      const livre = gerarSlots(dia, oc).find((x) => x.livre && x.inicio.getTime() === pedido.current);
+      pedido.current = NaN;
+      if (livre) setHora(livre.inicio);
+    }).catch((e) => setErro(e.message)).finally(() => setLoadingSlots(false));
   }, [dia, id]);
 
   const individualOk = !!hora && podePagamentoIndividual(hora);
@@ -338,7 +347,7 @@ function Opcao({ on, off, onPress, icon, titulo, sub }: { on: boolean; off?: boo
 
 /** Faixa da régua de reembolso: verde tingido, neutra ou vermelha (as mesmas da folha de cancelar). */
 function Faixa({ v, t, tom }: { v: string; t: string; tom: 'verde' | 'branco' | 'perigo' }) {
-  const fundo = tom === 'verde' ? { borderColor: 'rgba(69,201,135,0.32)', backgroundColor: selecao.fundo }
+  const fundo = tom === 'verde' ? { borderColor: 'rgba(61,214,140,0.32)', backgroundColor: selecao.fundo }
     : tom === 'perigo' ? { borderColor: alpha(accents.perigo, 0.3), backgroundColor: alpha(accents.perigo, 0.06) }
     : { borderColor: colors.borderStrong, backgroundColor: glass.fill };
   const cor = tom === 'verde' ? selecao.texto : tom === 'perigo' ? '#FF9FA2' : colors.textPrimary;
@@ -377,7 +386,7 @@ const s = StyleSheet.create({
   opOn: { borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
   opIc: { width: 40, height: 40, borderRadius: radius.sm, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fillStrong, alignItems: 'center', justifyContent: 'center' },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 15 },
-  opIcOn: { backgroundColor: 'rgba(69,201,135,0.16)', borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
+  opIcOn: { backgroundColor: 'rgba(61,214,140,0.16)', borderColor: selecao.borda, borderTopColor: selecao.bordaTopo },
   opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },

@@ -29,7 +29,7 @@ export function BotaoFavorito({ personalId, nome, tamanho = 40, style }: { perso
     <Pressable onPress={tocar} hitSlop={8} accessibilityRole="button" accessibilityState={{ selected: fav }}
       accessibilityLabel={fav ? `Tirar ${nome} dos favoritos` : `Salvar ${nome} nos favoritos`}
       style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2 }, style]}>
-      <Fosco intensidade={20} veu={0.5} style={{ flex: 1, borderRadius: tamanho / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: fav ? 'rgba(69,201,135,0.55)' : 'rgba(255,255,255,0.14)', borderTopColor: fav ? 'rgba(155,231,196,0.6)' : 'rgba(255,255,255,0.3)' }}>
+      <Fosco intensidade={20} veu={0.5} style={{ flex: 1, borderRadius: tamanho / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: fav ? 'rgba(61,214,140,0.55)' : 'rgba(255,255,255,0.14)', borderTopColor: fav ? 'rgba(151,239,197,0.6)' : 'rgba(255,255,255,0.3)' }}>
         <Animated.View style={anim}>
           <Icon name="heart" size={tamanho * 0.46} color={fav ? colors.primary : colors.white} fill={fav} strokeWidth={2} />
         </Animated.View>

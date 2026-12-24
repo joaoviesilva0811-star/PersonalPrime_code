@@ -24,6 +24,8 @@ export const mmss = (s: number) => {
   return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
+/** Nota com uma casa e vírgula: "4,9". */
+export const nota1 = (v: number) => v.toFixed(1).replace('.', ',');
 export const km = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 export const iniciais = (nome: string) =>
   nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');

@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RefreshControl, StyleSheet, Switch, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { CountUp, GrowBar, PulseDot, Reveal, Skeleton } from '@/components/ui/Motion';
@@ -7,15 +7,15 @@ import { Avatar, Card, coresDaChave, Empty, InlineAlert, SectionTitle, StarRatin
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AgendamentoCard } from '@/components/agendamento/AgendamentoCard';
-import { SinalVerdeSheet } from '@/components/personal/SinalVerdeSheet';
 import { accents, colors, fonts, glass, kicker, poco, radius, selecao, tipo } from '@/theme/colors';
 import { CartaoDestaque } from '@/components/ui/Glass';
 import { AccentIcon, Tile } from '@/components/brand/Tile';
 import { Icon } from '@/components/ui/Icon';
 import { api, DashboardMetrics } from '@/lib/api';
-import { brl, quando } from '@/lib/format';
+import { brl, nota1, quando } from '@/lib/format';
 import { useAuth } from '@/store/authStore';
-import { useSinalVerdeTracking } from '@/hooks/useSinalVerdeTracking';
+import { useSinal } from '@/store/sinalStore';
+import { alvo, guardarY, registrarRolagem } from '@/lib/alvos';
 import type { PersonalResumo } from '@/types';
 
 export default function Dashboard() {
@@ -23,22 +23,26 @@ export default function Dashboard() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
   const [p, setP] = useState<PersonalResumo | null>(null);
   const [msg, setMsg] = useState('');
-  const [sheet, setSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [erro, setErro] = useState('');
 
+  const { abrir, sincronizar, versao } = useSinal();
+  const rolagem = useRef<ScrollViewInstance>(null);
+  useEffect(() => registrarRolagem('painel', (y) => rolagem.current?.scrollTo({ y, animated: true })), []);
+
   const carregar = useCallback(async () => {
-    try { setErro(''); const [d, me] = await Promise.all([api.dashboard(), api.meuPersonal()]); setM(d); setP(me); setMsg((x) => x || me?.mensagem_disponibilidade || ''); }
+    try { setErro(''); const [d, me] = await Promise.all([api.dashboard(), api.meuPersonal()]); setM(d); setP(me); sincronizar(me); setMsg((x) => x || me?.mensagem_disponibilidade || ''); }
     catch (e: any) { setErro(e.message); }
-  }, []);
+  }, [sincronizar]);
   useFocusEffect(useCallback(() => { carregar(); }, [carregar]));
-  useSinalVerdeTracking(!!p?.sinal_verde_ativo);
+  // o Sinal Verde também muda pelo botão do meio da barra
+  useEffect(() => { if (versao) carregar(); }, [versao, carregar]);
 
   const toggleDisp = async (v: boolean) => { setP((x) => x && { ...x, disponivel: v }); try { await api.atualizarPersonal({ disponivel: v, mensagem_disponibilidade: msg }); } catch (e: any) { setErro(e.message); carregar(); } };
   const max = Math.max(1, ...(m?.treinosPorSemana ?? [1]));
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
+    <Screen scrollRef={rolagem} refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await carregar(); setRefreshing(false); }} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 14 }}>Bom treino, {user.nome.split(' ')[0]}</Text>
@@ -60,7 +64,7 @@ export default function Dashboard() {
             </View>
           </Tile>
         )}
-        <Tile cor={p.sinal_verde_ativo ? 'verde' : 'prata'} onPress={() => setSheet(true)} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
+        <Tile cor={p.sinal_verde_ativo ? 'verde' : 'prata'} onPress={abrir} accessibilityLabel="Sinal Verde" style={{ marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={[st.sinalIc, p.sinal_verde_ativo && { backgroundColor: selecao.fundo, borderColor: selecao.borda, borderTopColor: selecao.bordaTopo }]}>
               <Icon name="radio" size={22} color={p.sinal_verde_ativo ? colors.mint : colors.textSecondary} />
@@ -76,6 +80,7 @@ export default function Dashboard() {
           </View>
         </Tile>
 
+        <View ref={alvo('painel-saldo')} onLayout={guardarY('painel-saldo')} collapsable={false}>
         <CartaoDestaque onPress={() => router.push('/(personal)/(tabs)/carteira')} accessibilityLabel="Abrir carteira">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={st.kicker}>DISPONÍVEL PARA SAQUE</Text>
@@ -98,6 +103,7 @@ export default function Dashboard() {
             {m.carteira.proxima_liberacao ? `Próxima liberação ${quando(m.carteira.proxima_liberacao)} · ` : ''}{m.carteira.treinos_mes} {m.carteira.treinos_mes === 1 ? 'treino' : 'treinos'} no mês
           </Text>
         </CartaoDestaque>
+        </View>
 
         {m.contestacoesAbertas > 0 && (
           <View style={{ marginTop: 12 }}>
@@ -108,7 +114,7 @@ export default function Dashboard() {
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
           <Tile cor="branco" style={{ flex: 1 }}>
             <AccentIcon name="star" cor="branco" size={34} />
-            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? n.toFixed(1) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 10 }} />
+            <CountUp value={m.rating} format={(n) => (m.totalAvaliacoes ? nota1(n) : '–')} style={{ color: colors.textPrimary, fontFamily: fonts.display, fontSize: 30, letterSpacing: -1, marginTop: 10 }} />
             <StarRating value={m.rating} size={12} numero={false} />
             <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 6 }}>{m.totalAvaliacoes} {m.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
           </Tile>
@@ -146,7 +152,6 @@ export default function Dashboard() {
           {m.proximos.slice(0, 3).map((a, i) => <Reveal key={a.id} i={i}><AgendamentoCard a={a} onPress={() => router.push(`/(personal)/agendamento/${a.id}`)} /></Reveal>)}
         </>)}
 
-        <SinalVerdeSheet visible={sheet} onClose={() => setSheet(false)} ativo={p.sinal_verde_ativo} local={p.sinal_verde_local ?? ''} onSave={async (ativo, local) => { await api.atualizarPersonal({ sinal_verde_ativo: ativo, sinal_verde_local: ativo ? local : null }); await carregar(); }} />
       </>)}
     </Screen>
   );

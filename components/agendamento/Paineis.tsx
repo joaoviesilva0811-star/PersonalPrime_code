@@ -563,7 +563,7 @@ const s = StyleSheet.create({
   vagaN: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   vagaS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 2, lineHeight: 17 },
   selo: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.pill },
-  seloOk: { backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(69,201,135,0.3)' },
+  seloOk: { backgroundColor: selecao.fundo, borderWidth: 1, borderColor: 'rgba(61,214,140,0.3)' },
   seloT: { fontFamily: fonts.semi, fontSize: 11.5 },
   convite: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 12, borderRadius: radius.md, ...poco },
   conviteR: { ...kicker, color: colors.textSecondary },

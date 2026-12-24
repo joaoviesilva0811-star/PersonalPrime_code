@@ -4,9 +4,10 @@ import { Icon } from '@/components/ui/Icon';
 import { Avatar } from '@/components/ui/Common';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { TagCor } from '@/components/brand/Tile';
+import { PilulaVer } from '@/components/personal/PilulaVer';
 import { Sheen } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
-import { brl, km } from '@/lib/format';
+import { brl, km, nota1 } from '@/lib/format';
 import { modalidade } from '@/lib/modalidades';
 import type { PersonalResumo } from '@/types';
 
@@ -21,7 +22,7 @@ export const PersonalMini = React.memo(function PersonalMini({ p, distM, onPress
         <View style={[styles.moldura, vivo && styles.molduraViva]}><Avatar uri={p.avatar_url} nome={p.nome} size={58} /></View>
         <View style={styles.nota}>
           <Icon name="star" size={11} color={accents.branco} fill strokeWidth={1.6} />
-          <Text style={styles.notaT}>{p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo'}</Text>
+          <Text style={styles.notaT}>{p.total_avaliacoes ? nota1(p.rating) : 'Novo'}</Text>
         </View>
       </View>
       <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
@@ -32,6 +33,7 @@ export const PersonalMini = React.memo(function PersonalMini({ p, distM, onPress
         <View style={styles.linha}><Icon name="navigation" size={11} color={colors.textSecondary} /><Text style={[styles.meta, { marginLeft: 5 }]} numberOfLines={1}>{km(distM)} · {p.bairro}</Text></View>
       )}
       <Text style={styles.preco}>{brl(p.preco_hora).replace(',00', '')}<Text style={styles.hora}> /hora</Text></Text>
+      <PilulaVer cheia vivo={vivo} rotulo={vivo ? 'Treinar já' : 'Ver perfil'} style={{ marginTop: 12 }} />
     </Tap>
   );
 });

@@ -10,7 +10,7 @@ export function BrandCover({ style, mark = true }: { style?: ViewStyle; mark?: b
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: '#06100C', overflow: 'hidden' }, style]} pointerEvents="none">
       <View style={s.brilho}><Brilho tamanho={460} forca={0.2} /></View>
-      {mark && <View style={s.mark}><Marca altura={190} cor="rgba(69,201,135,0.11)" detalhe="#06100C" /></View>}
+      {mark && <View style={s.mark}><Marca altura={190} cor="rgba(61,214,140,0.11)" detalhe="#06100C" /></View>}
       <LinearGradient colors={['rgba(0,0,0,0)', colors.background]} style={s.fade} />
     </View>
   );

@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import type { AppUser, Role } from '@/types';
 import { hasBackend, supabase, sb } from '@/lib/backend';
+import { marcarTutorial } from '@/lib/tutorial';
 import { DEMO_ALUNO, DEMO_PERSONAL } from '@/store/demoStore';
 
 export interface SignUpData {
@@ -160,6 +161,8 @@ export const useAuth = create<AuthState>((set, get) => ({
       if (error) throw new Error('Não foi possível registrar o aceite. Tente novamente.');
       if (data) quando = String(data);
     }
+    // primeira vez no app (não é a troca de versão do contrato): o tutorial abre ao chegar nas abas
+    if (!u.contratoDesatualizado) await marcarTutorial(u.id, 'pendente');
     set({ user: { ...u, contratoAceitoEm: quando, contratoDesatualizado: false } });
   },
 

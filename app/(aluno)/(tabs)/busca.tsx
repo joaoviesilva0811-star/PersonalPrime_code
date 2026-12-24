@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -11,11 +11,13 @@ import { PersonalMini } from '@/components/personal/PersonalMini';
 import { FILTROS_PADRAO, FilterSheet } from '@/components/personal/FilterSheet';
 import { Categorias } from '@/components/home/Categorias';
 import { Banners, type Banner } from '@/components/home/Banners';
+import { Jornada } from '@/components/home/Jornada';
 import { TreinoAtivo } from '@/components/home/TreinoAtivo';
 import { accents, colors, fonts, glass, poco, radius, selecao, tipo, vidro } from '@/theme/colors';
 import { corDoSimbolo } from '@/components/brand/Tile';
 import { api } from '@/lib/api';
 import { distanciaMetros, MAX_PARTICIPANTES } from '@/lib/rules';
+import { alvo, guardarY, registrarRolagem } from '@/lib/alvos';
 import { modalidade } from '@/lib/modalidades';
 import { useLocalizacao } from '@/hooks/useLocalizacao';
 import { useBairro } from '@/hooks/useBairro';
@@ -96,18 +98,22 @@ export default function Inicio() {
   const favoritos = useMemo(() => favIds.map((id) => comDist.find((x) => x.p.id === id)).filter((x): x is Item => !!x), [favIds, comDist]);
 
   const banners: Banner[] = [
-    { id: 'verde', cor: 'verde', solido: true, kicker: 'SINAL VERDE', titulo: 'Treine agora com quem já está no local', cta: 'Abrir o mapa', icon: 'radio', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
-    { id: 'nota', cor: 'branco', solido: true, kicker: 'MAIS BEM AVALIADOS', titulo: 'Nota 4,5 ou mais, avaliada por quem treinou', cta: 'Ver ranking', icon: 'trophy', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
-    { id: 'grupo', cor: 'verde', kicker: 'TREINO EM GRUPO', titulo: `Até ${MAX_PARTICIPANTES} pessoas por sessão, valor dividido no app`, cta: 'Escolher personal', icon: 'users', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
-    { id: 'reembolso', cor: 'branco', kicker: 'CANCELAMENTO JUSTO', titulo: 'Desmarcou com 2 h ou mais? Reembolso integral', cta: 'Ver regras', icon: 'rotate-ccw', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
+    { id: 'verde', forte: true, objeto: 'semaforo', titulo: 'Treine agora mesmo', texto: 'Veja no mapa quem já está no local, com o Sinal Verde ligado.', cta: 'Abrir o mapa', onPress: () => router.push('/(aluno)/(tabs)/mapa') },
+    { id: 'nota', objeto: 'trofeu', titulo: 'Os mais bem avaliados', texto: 'Nota 4,5 ou mais, dada por quem treinou.', cta: 'Ver ranking', onPress: () => setFiltros({ ...FILTROS_PADRAO, notaMin: 4.5, ordem: 'avaliacao' }) },
+    { id: 'grupo', forte: true, objeto: 'turma', titulo: 'Treine com a turma', texto: `Até ${MAX_PARTICIPANTES} pessoas por sessão, com o valor dividido no app.`, cta: 'Escolher personal', onPress: () => setFiltros({ ...FILTROS_PADRAO, apenasDisponiveis: true }) },
+    { id: 'reembolso', objeto: 'escudo', titulo: 'Imprevisto? Tudo bem', texto: 'Desmarcou com 2 h ou mais, o reembolso é integral.', cta: 'Ver regras', onPress: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'cancelamento' } }) },
   ];
 
   const local = bairro ?? (negada ? 'São Paulo · centro' : pos ? 'Sua localização' : 'Localizando…');
   const tocarLocal = async () => { if (negada) { Linking.openSettings().catch(() => {}); return; } await atualizar(); };
   const espAtiva = filtros.especialidade ? modalidade(filtros.especialidade) : null;
 
+  // o tutorial rola a tela até a parte que está explicando
+  const rolagem = useRef<ScrollViewInstance>(null);
+  useEffect(() => registrarRolagem('inicio', (y) => rolagem.current?.scrollTo({ y, animated: true })), []);
+
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar(), carregarFavoritos()]); setRefreshing(false); }} />}>
+    <Screen scrollRef={rolagem} refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={async () => { setRefreshing(true); await Promise.all([carregar(), atualizar(), carregarFavoritos()]); setRefreshing(false); }} />}>
       <View style={styles.topo}>
         <Pressable onPress={tocarLocal} style={styles.local} accessibilityRole="button" accessibilityLabel={`Treinar em ${local}. Atualizar localização`}>
           <View style={styles.pino}><Marca altura={24} /></View>
@@ -127,8 +133,9 @@ export default function Inicio() {
       <Text style={styles.ola}>Olá, {user.nome.split(' ')[0]}</Text>
       <Text style={styles.h}>O que vamos treinar hoje?</Text>
       <TreinoAtivo />
+      {!buscando && <Jornada />}
 
-      <View style={styles.buscaLinha}>
+      <View ref={alvo('inicio-busca')} onLayout={guardarY('inicio-busca')} style={styles.buscaLinha}>
         <View style={styles.busca}>
           <Icon name="search" size={18} color={colors.textSecondary} />
           <TextInput value={filtros.busca} onChangeText={(t) => setFiltros({ ...filtros, busca: t })} placeholder="Nome, modalidade ou bairro" placeholderTextColor={colors.textMuted} style={[styles.buscaInput, semContorno]} accessibilityLabel="Buscar personal" returnKeyType="search" />
@@ -140,7 +147,9 @@ export default function Inicio() {
         </Tap>
       </View>
 
-      <Categorias ativa={filtros.especialidade} onChange={(m) => setFiltros({ ...filtros, especialidade: m })} />
+      <View ref={alvo('inicio-modalidades')} onLayout={guardarY('inicio-modalidades')} collapsable={false}>
+        <Categorias ativa={filtros.especialidade} onChange={(m) => setFiltros({ ...filtros, especialidade: m })} />
+      </View>
 
       {!!erro && <View style={{ marginTop: 16 }}><InlineAlert>{erro}</InlineAlert></View>}
 
@@ -151,7 +160,7 @@ export default function Inicio() {
             <Chip label="Limpar" icon="x" onPress={() => setFiltros(FILTROS_PADRAO)} />
           </View>
           {loading ? <CardSkeleton n={3} /> : resultado.length === 0 ? (
-            <Empty icon="search" title="Ninguém com esse perfil por aqui" text="Amplie a distância, ajuste o preço ou escolha outra modalidade." />
+            <Empty objeto="lupa" title="Ninguém com esse perfil por aqui" text="Amplie a distância, ajuste o preço ou escolha outra modalidade." />
           ) : resultado.map(({ p, d }, i) => <Reveal key={p.id} i={i}><PersonalCard p={p} distM={d} onPress={() => router.push(`/(aluno)/personal/${p.id}`)} /></Reveal>)}
         </View>
       ) : (
@@ -165,7 +174,7 @@ export default function Inicio() {
             </View>
           ) : lista.length === 0 && !erro ? (
             <View style={styles.vazio}>
-              <Empty icon="award" title="Os primeiros personais estão chegando" text="Todo profissional passa pela validação do CREF antes de aparecer aqui. Puxe para atualizar ou volte em breve." />
+              <Empty objeto="apito" title="Os primeiros personais estão chegando" text="Todo profissional passa pela validação do CREF antes de aparecer aqui. Puxe para atualizar ou volte em breve." />
             </View>
           ) : (
             <>

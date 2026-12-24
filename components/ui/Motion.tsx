@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, PressableProps, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
 import Animated, {
-  Easing, FadeInDown, FadeInUp, ZoomIn, interpolate, useAnimatedStyle, useSharedValue,
-  withDelay, withRepeat, withSequence, withSpring, withTiming,
+  Easing, FadeInDown, FadeInUp, ZoomIn, cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue,
+  withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, radius } from '@/theme/colors';
+import { alpha, colors, radius, tempo } from '@/theme/colors';
 
 /** Entrada escalonada: <Reveal i={n}> — cada item sobe e aparece com mola. */
 export function Reveal({ i = 0, children, style }: { i?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -51,6 +51,84 @@ export function PulseDot({ color = colors.primary, size = 10 }: { color?: string
       <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />
     </View>
   );
+}
+
+/** Uma onda do pulso: nasce na borda do botão, cresce o mesmo tanto nos dois lados e some. */
+function Onda({ t, fase, w, h, raio, cor, alcance, forca }: { t: SharedValue<number>; fase: number; w: number; h: number; raio: number; cor: string; alcance: number; forca: number }) {
+  const st = useAnimatedStyle(() => {
+    const p = (t.value + fase) % 1;
+    return {
+      opacity: interpolate(p, [0, 0.08, 1], [0, forca, 0]),
+      transform: [{ scaleX: 1 + ((alcance * 2) / w) * p }, { scaleY: 1 + ((alcance * 2) / h) * p }],
+    };
+  });
+  return <Animated.View pointerEvents="none" style={[absolute, { borderRadius: raio, backgroundColor: cor }, st]} />;
+}
+
+/**
+ * O pulso da marca: ondas saindo de um botão, como as do anel da logo. Marca a ação que a pessoa
+ * deveria fazer agora, então vai em uma por tela. Com "reduzir movimento" ligado no aparelho, vira
+ * um anel parado.
+ */
+export function Pulso({ children, raio, cor = colors.primary, alcance = 13, forca = 0.42, ligado = true, style }: {
+  children: React.ReactNode; raio: number; cor?: string; alcance?: number; forca?: number; ligado?: boolean; style?: StyleProp<ViewStyle>;
+}) {
+  const parado = useReducedMotion();
+  const [q, setQ] = useState<{ w: number; h: number } | null>(null);
+  const t = useSharedValue(0);
+  const move = ligado && !parado;
+  useEffect(() => {
+    if (!move) { cancelAnimation(t); t.value = 0; return; }
+    t.value = 0;
+    t.value = withRepeat(withTiming(1, { duration: tempo.pulso, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(t);
+  }, [move, t]);
+  return (
+    <View style={style} onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; setQ((a) => (a && Math.abs(a.w - w) < 1 && Math.abs(a.h - h) < 1 ? a : { w, h })); }}>
+      {move && q ? [0, 0.5].map((f) => <Onda key={f} t={t} fase={f} w={q.w} h={q.h} raio={raio} cor={cor} alcance={alcance} forca={forca} />) : null}
+      {ligado && parado ? <View pointerEvents="none" style={{ position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderRadius: raio + 5, borderWidth: 2, borderColor: alpha(cor, 0.5) }} /> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Faixa de luz que atravessa uma superfície. `repetir` liga o ciclo; sem ele, passa uma vez só. */
+export function Varredura({ raio, repetir = false, atraso = 700, forca = 0.5 }: { raio: number; repetir?: boolean; atraso?: number; forca?: number }) {
+  const parado = useReducedMotion();
+  const [w, setW] = useState(0);
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (parado || !w) return;
+    const passa = withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) });
+    t.value = 0;
+    t.value = withDelay(atraso, repetir ? withRepeat(withSequence(passa, withTiming(1, { duration: tempo.pulso * 1.5 - 900 }), withTiming(0, { duration: 0 })), -1, false) : passa);
+    return () => cancelAnimation(t);
+  }, [parado, w, repetir, atraso, t]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(t.value, [0, 1], [-90, w + 30]) }, { skewX: '-18deg' }] }));
+  if (parado) return null;
+  return (
+    <View pointerEvents="none" style={[absolute, { borderRadius: raio, overflow: 'hidden' }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && (
+        <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 62 }, st]}>
+          <LinearGradient colors={['rgba(255,255,255,0)', `rgba(255,255,255,${forca})`, 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+/** Respiro no ritmo do pulso: cresce e volta de leve. */
+export function useRespiro(ligado: boolean, quanto = 0.018) {
+  const parado = useReducedMotion();
+  const t = useSharedValue(0);
+  const move = ligado && !parado;
+  useEffect(() => {
+    if (!move) { cancelAnimation(t); t.value = withTiming(0, { duration: tempo.estado }); return; }
+    const meia = { duration: tempo.pulso / 4, easing: Easing.inOut(Easing.sin) };
+    t.value = withRepeat(withSequence(withTiming(1, meia), withTiming(0, meia)), -1, false);
+    return () => cancelAnimation(t);
+  }, [move, t]);
+  return useAnimatedStyle(() => ({ transform: [{ scale: 1 + quanto * t.value }] }));
 }
 
 /** Flutua suavemente (logo, ícones de destaque). */
@@ -133,7 +211,7 @@ export function Orbs() {
   const sb = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(b.value, [0, 1], [30, -40]) }, { translateY: interpolate(b.value, [0, 1], [40, -20]) }], opacity: interpolate(b.value, [0, 1], [0.4, 0.8]) }));
   return (
     <View pointerEvents="none" style={{ ...absolute }}>
-      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(69,201,135,0.13)' }, sa]} />
+      <Animated.View style={[{ position: 'absolute', top: -60, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: 'rgba(61,214,140,0.13)' }, sa]} />
       <Animated.View style={[{ position: 'absolute', top: 260, right: -120, width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(60,200,180,0.09)' }, sb]} />
     </View>
   );

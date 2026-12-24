@@ -1,18 +1,25 @@
-import React from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Tap } from '@/components/ui/Motion';
 import * as Haptics from 'expo-haptics';
+import { Pulso, useRespiro, Varredura } from '@/components/ui/Motion';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { alpha, colors, fonts, gradients, radius, sobreSolido, sombra } from '@/theme/colors';
+import { alpha, base3d, colors, fonts, gradients, radius, sobreSolido, sombra } from '@/theme/colors';
 
 /**
- * Hierarquia dos botões:
- * - primary: a ação principal da tela (gradiente esmeralda). Um por tela.
- * - secondary: alternativa à principal (vidro grafite, texto claro).
+ * Botões com volume: uma face com luz no alto, apoiada numa base mais escura. No toque, a face
+ * afunda na base. A mesma laca dos objetos 3D do app.
+ *
+ * - primary: a ação principal da tela (esmeralda). Um por tela. Com `icon="arrow-right"`, a seta
+ *   vai num disco escuro à direita.
+ * - secondary: alternativa à principal (grafite, ícone menta).
  * - ghost: ação terciária, só texto (voltar, manter, desbloquear).
- * - danger: entrada para algo destrutivo ou urgente (vidro tingido de vermelho).
+ * - danger: entrada para algo destrutivo ou urgente (grafite avermelhado).
  * - destructive: a confirmação final de algo destrutivo (vermelho sólido).
+ *
+ * `pulsar` chama para a ação que a pessoa deveria fazer agora: ondas saindo do botão, um respiro
+ * leve e um brilho que passa. Só um por tela, e só enquanto a ação ainda não foi feita.
  */
 interface Props {
   title: string;
@@ -23,11 +30,21 @@ interface Props {
   icon?: IconName;
   style?: ViewStyle;
   small?: boolean;
-  /** Cor própria: no primário vira um bloco sólido dessa cor; no secundário, tinge o vidro. */
+  /** Cor própria: no primário vira um bloco dessa cor; no secundário, colore o texto e o ícone. */
   color?: string;
+  pulsar?: boolean;
 }
 
-const VERMELHO_SOLIDO = '#D93A40';
+interface Pele { face: readonly [string, string, ...string[]]; base: string; topo: string; borda: string; texto: string; icone: string; luz: number }
+
+const PELES = {
+  primary: { face: gradients.botao, base: base3d.verde, topo: 'rgba(255,255,255,0.72)', borda: 'rgba(255,255,255,0.14)', texto: colors.onPrimary, icone: colors.onPrimary, luz: 0.26 },
+  secondary: { face: ['#313B37', '#212926'], base: base3d.grafite, topo: 'rgba(255,255,255,0.26)', borda: 'rgba(255,255,255,0.1)', texto: colors.textPrimary, icone: colors.mint, luz: 0.05 },
+  danger: { face: ['#43211F', '#2C1415'], base: base3d.perigoEscuro, topo: 'rgba(255,138,142,0.45)', borda: alpha(colors.error, 0.24), texto: '#FFA9AB', icone: '#FF8388', luz: 0.04 },
+  destructive: { face: ['#FF6E72', '#E2454B', '#C9323A'], base: base3d.perigo, topo: 'rgba(255,255,255,0.55)', borda: 'rgba(255,255,255,0.14)', texto: colors.white, icone: colors.white, luz: 0.18 },
+  claro: { face: ['#FFFFFF', '#EDF3F0', '#D9E2DD'], base: base3d.claro, topo: '#FFFFFF', borda: 'rgba(255,255,255,0.5)', texto: sobreSolido.forte, icone: sobreSolido.forte, luz: 0.3 },
+  desligado: { face: ['#1C2220', '#181D1B'], base: base3d.grafite, topo: 'rgba(255,255,255,0.09)', borda: 'rgba(255,255,255,0.06)', texto: colors.textMuted, icone: colors.textMuted, luz: 0 },
+} satisfies Record<string, Pele>;
 
 /** Hex claro o bastante para pedir texto escuro por cima. */
 function claro(hex: string) {
@@ -36,90 +53,112 @@ function claro(hex: string) {
   return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 }
 
-export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style, small, color }: Props) {
+function peleDe(v: NonNullable<Props['variant']>, color: string | undefined, desligado: boolean): Pele {
+  if (desligado) return PELES.desligado;
+  if (v === 'primary' && color && color !== colors.primary && color !== colors.mint) {
+    if (claro(color)) return PELES.claro;
+    return { ...PELES.destructive, face: [color, color], base: '#0A0E0C' };
+  }
+  if (v === 'secondary' && color && color !== colors.white && color !== colors.textPrimary) return { ...PELES.secondary, texto: color, icone: color };
+  return PELES[v === 'ghost' ? 'secondary' : v];
+}
+
+export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style, small, color, pulsar }: Props) {
   const off = disabled || loading;
   // o vermelho como cor própria do primário é uma confirmação destrutiva
   const v = variant === 'primary' && color === colors.error ? 'destructive' : variant;
-  const propria = v === 'primary' && !!color && color !== colors.primary && color !== colors.mint;
+  const desligado = !!disabled && !loading;
+  const pele = peleDe(v, color, desligado && v !== 'ghost');
+  const h = small ? 40 : 54;
+  const base = small ? 3 : 4;
+  const raio = radius.pill;
+  const chama = !!pulsar && !off;
+
+  const dedo = useSharedValue(0);
+  const face = useAnimatedStyle(() => ({ transform: [{ translateY: dedo.value * base }] }));
+  const respiro = useRespiro(chama);
+  const [toque, setToque] = useState(false);
+  const desce = () => { dedo.value = withTiming(1, { duration: 70 }); if (v === 'ghost') setToque(true); };
+  const sobe = () => { dedo.value = withSpring(0, { damping: 13, stiffness: 300 }); if (v === 'ghost') setToque(false); };
   const press = () => {
     if (off) return;
-    Haptics.impactAsync(v === 'destructive' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    Haptics.impactAsync(v === 'destructive' || chama ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     onPress?.();
   };
-  const h = small ? 42 : 54;
-  const r = small ? radius.sm : radius.md;
-  const txtColor =
-    v === 'primary' ? (propria ? (claro(color!) ? sobreSolido.forte : colors.white) : colors.onPrimary)
-      : v === 'destructive' ? colors.white
-        : v === 'danger' ? '#FF7D81'
-          : v === 'secondary' ? (color && color !== colors.white ? color : colors.textPrimary)
-            : colors.textSecondary;
-  const content = loading ? (
-    <ActivityIndicator color={txtColor} />
-  ) : (
-    <View style={styles.row}>
-      {icon && <Icon name={icon} size={small ? 16 : 18} color={txtColor} style={{ marginRight: 8 }} />}
-      <Text style={[styles.txt, { color: txtColor, fontSize: small ? 13 : 15 }]} numberOfLines={1}>{title}</Text>
-    </View>
-  );
-  // principal desligado: grafite com texto apagado, em vez de um verde desbotado
-  const desligado = !!disabled && !loading && (v === 'primary' || v === 'destructive');
-  let corpo: React.ReactNode;
-  if (desligado) {
-    corpo = (
-      <View style={[styles.base, styles.desligado, { height: h, borderRadius: r }]}>
-        <View style={styles.row}>
-          {icon && <Icon name={icon} size={small ? 16 : 18} color={colors.textMuted} style={{ marginRight: 8 }} />}
-          <Text style={[styles.txt, { color: colors.textMuted, fontSize: small ? 13 : 15 }]} numberOfLines={1}>{title}</Text>
-        </View>
-      </View>
-    );
-  } else if (v === 'primary' && !propria) {
-    corpo = (
-      <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.base, styles.primary, { height: h, borderRadius: r }, !off && Platform.OS !== 'android' && sombra.acao]}>
-        <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.2)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.6 }} style={[StyleSheet.absoluteFill, { borderRadius: r - 1 }]} />
-        {content}
-      </LinearGradient>
-    );
-  } else {
-    corpo = (
-      <View
-        style={[
-          styles.base,
-          { height: h, borderRadius: r },
-          v === 'primary' && { backgroundColor: color, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', borderTopColor: 'rgba(255,255,255,0.4)' },
-          v === 'secondary' && styles.secundario,
-          v === 'secondary' && color && color !== colors.white ? { borderColor: alpha(color, 0.38), borderTopColor: alpha(color, 0.55), backgroundColor: alpha(color, 0.08) } : null,
-          v === 'danger' && styles.perigo,
-          v === 'destructive' && styles.destrutivo,
-          v === 'ghost' && small && { paddingHorizontal: 12 },
-        ]}
-      >
-        {content}
-      </View>
+  const toqueProps = {
+    accessibilityRole: 'button' as const,
+    accessibilityLabel: title,
+    accessibilityState: { disabled: !!off, busy: !!loading },
+    onPress: press,
+    onPressIn: off ? undefined : desce,
+    onPressOut: off ? undefined : sobe,
+  };
+  const letra = small ? styles.txtP : styles.txt;
+
+  if (v === 'ghost') {
+    const cor = desligado ? colors.textMuted : '#C9D3CE';
+    return (
+      <Pressable {...toqueProps} style={[styles.fantasma, { height: small ? 40 : 50, borderRadius: raio, opacity: desligado ? 0.6 : 1 }, toque && { backgroundColor: 'rgba(255,255,255,0.07)' }, style]}>
+        {loading ? <ActivityIndicator color={cor} /> : (
+          <>
+            {icon && <Icon name={icon} size={small ? 15 : 17} color={cor} style={{ marginRight: 7 }} />}
+            <Text style={[letra, { color: cor, fontFamily: fonts.semi, flexShrink: 1 }]} numberOfLines={1}>{title}</Text>
+          </>
+        )}
+      </Pressable>
     );
   }
+
+  // a seta vai num disco à direita; os outros ícones ficam ao lado do texto
+  const disco = icon === 'arrow-right' && !loading;
+  const dD = small ? 26 : 38;
+  const conteudo = loading ? <ActivityIndicator color={pele.texto} /> : disco ? (
+    <>
+      <View style={{ width: dD, flexShrink: 100 }} />
+      <Text style={[letra, styles.meio, { color: pele.texto }]} numberOfLines={1}>{title}</Text>
+      <View style={[styles.disco, { width: dD, height: dD, borderRadius: dD / 2, backgroundColor: v === 'primary' && !desligado ? 'rgba(2,24,14,0.92)' : 'rgba(255,255,255,0.09)' }]}>
+        <Icon name="arrow-right" size={small ? 14 : 19} color={desligado ? colors.textMuted : v === 'primary' ? '#7DF5BE' : pele.icone} strokeWidth={2.4} />
+      </View>
+    </>
+  ) : (
+    <>
+      {icon && <Icon name={icon} size={small ? 16 : 19} color={pele.icone} strokeWidth={2.1} style={{ marginRight: small ? 7 : 9 }} />}
+      <Text style={[letra, { color: pele.texto, flexShrink: 1 }]} numberOfLines={1}>{title}</Text>
+    </>
+  );
+
+  const botao = (
+    <Pressable {...toqueProps} style={[{ height: h + base, borderRadius: raio, backgroundColor: pele.base }, v === 'primary' && pele === PELES.primary && (Platform.OS === 'android' ? styles.luzAndroid : sombra.acao)]}>
+      <Animated.View style={[{ height: h, borderRadius: raio, overflow: 'hidden' }, face]}>
+        <LinearGradient colors={pele.face} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+        {pele.luz > 0 && (
+          <LinearGradient pointerEvents="none" colors={[`rgba(255,255,255,${pele.luz})`, 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[styles.luz, { height: h * 0.46, borderRadius: raio }]} />
+        )}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: raio, borderWidth: 1, borderColor: pele.borda, borderTopColor: pele.topo }]} />
+        {v === 'primary' && !off && !small && <Varredura raio={raio} repetir={chama} forca={pele === PELES.claro ? 0.7 : 0.42} />}
+        <View style={[styles.linha, { paddingLeft: disco ? (small ? 7 : 8) : small ? 16 : 22, paddingRight: disco ? (small ? 7 : 8) : small ? 16 : 22 }]}>{conteudo}</View>
+      </Animated.View>
+    </Pressable>
+  );
+
   return (
-    <Tap
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ disabled: !!off, busy: !!loading }}
-      onPress={press}
-      scaleTo={0.97}
-      style={[{ opacity: disabled && !loading && !desligado ? 0.42 : 1 }, style]}
-    >
-      {corpo}
-    </Tap>
+    <View style={style}>
+      {chama ? (
+        <Animated.View style={respiro}>
+          <Pulso raio={raio} alcance={small ? 8 : 13}>{botao}</Pulso>
+        </Animated.View>
+      ) : botao}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  primary: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderTopColor: 'rgba(255,255,255,0.36)' },
-  secundario: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderTopColor: 'rgba(255,255,255,0.2)', backgroundColor: 'rgba(255,255,255,0.06)' },
-  perigo: { borderWidth: 1, borderColor: alpha(colors.error, 0.42), borderTopColor: alpha(colors.error, 0.58), backgroundColor: alpha(colors.error, 0.09) },
-  desligado: { backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  destrutivo: { backgroundColor: VERMELHO_SOLIDO, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderTopColor: 'rgba(255,255,255,0.3)' },
-  row: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
-  txt: { fontFamily: fonts.semi, letterSpacing: 0.1, flexShrink: 1 },
+  linha: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  luz: { position: 'absolute', top: 2, left: 10, right: 10 },
+  meio: { flexShrink: 1, flexGrow: 1, textAlign: 'center', marginHorizontal: 8 },
+  disco: { alignItems: 'center', justifyContent: 'center' },
+  fantasma: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  luzAndroid: { elevation: 7, shadowColor: '#2ED18A' },
+  txt: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: -0.2 },
+  txtP: { fontFamily: fonts.bold, fontSize: 13.5, letterSpacing: -0.1 },
 });

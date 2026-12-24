@@ -15,7 +15,7 @@ export function MiniMap({ latitude, longitude, height = 150 }: { latitude: numbe
         scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false}
         toolbarEnabled={false} liteMode
       >
-        <Circle center={{ latitude, longitude }} radius={700} strokeColor={colors.primary} fillColor="rgba(69,201,135,0.14)" />
+        <Circle center={{ latitude, longitude }} radius={700} strokeColor={colors.primary} fillColor="rgba(61,214,140,0.14)" />
         <Marker coordinate={{ latitude, longitude }} pinColor={colors.primary} />
       </MapView>
     </View>

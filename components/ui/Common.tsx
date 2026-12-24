@@ -4,14 +4,16 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Marca } from '@/components/brand/Marca';
+import { Objeto3D, type Objeto } from '@/components/brand/Objeto3D';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { semContorno } from '@/components/ui/Input';
 import * as Haptics from 'expo-haptics';
 import { PulseDot, Tap } from '@/components/ui/Motion';
 import { Glass, Sheen, Veu } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, poco, radius, selecao, sombra, tipo } from '@/theme/colors';
-import { iniciais } from '@/lib/format';
+import { iniciais, nota1 } from '@/lib/format';
 import { senhaForte } from '@/lib/rules';
 import type { AgendamentoStatus } from '@/types';
 
@@ -37,25 +39,29 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
   return <Glass style={[styles.card, style]} onPress={onPress}>{children}</Glass>;
 }
 
-/** Tons suaves das iniciais: menta, verde-água claro e branco gelo (sem blocos de cor). */
-const CORES_AVATAR = [colors.mint, '#97DDD3', '#E4EAE7'];
-/** Cor estável por nome: cada pessoa tem sempre a mesma cor nas iniciais. */
-export function corDoNome(nome: string) {
+/** Fundos das iniciais, do esmeralda ao grafite: quem não tem foto ainda assim tem presença. */
+const FUNDOS_AVATAR = [
+  { fundo: ['#1F6B4B', '#0D3426'], letra: '#C9F8E0' },
+  { fundo: ['#1D6660', '#0C312E'], letra: '#C4F2EC' },
+  { fundo: ['#46554F', '#1E2724'], letra: '#EDF3F0' },
+  { fundo: ['#2F7F5E', '#123B2B'], letra: '#D6FBE8' },
+] as const;
+/** Fundo estável por nome: cada pessoa tem sempre o mesmo. */
+function fundoDoNome(nome: string) {
   let h = 0;
   for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0;
-  return CORES_AVATAR[h % CORES_AVATAR.length];
+  return FUNDOS_AVATAR[h % FUNDOS_AVATAR.length];
 }
 
 export function Avatar({ uri, nome, size = 48 }: { uri?: string | null; nome: string; size?: number }) {
   const [erro, setErro] = useState(false);
   const s = { width: size, height: size, borderRadius: Math.round(size * 0.3) };
   if (!uri || erro) {
-    const cor = corDoNome(nome);
+    const t = fundoDoNome(nome);
     return (
-      <View style={[s, styles.avatarFallback]}>
-        <Sheen radius={s.borderRadius - 1} />
-        <Text style={{ color: cor, fontFamily: fonts.semi, fontSize: size * 0.34, letterSpacing: 0.4 }}>{iniciais(nome)}</Text>
-      </View>
+      <LinearGradient colors={t.fundo} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={[s, styles.avatarFallback]}>
+        <Text style={{ color: t.letra, fontFamily: fonts.semi, fontSize: size * 0.36, letterSpacing: 0.2 }}>{iniciais(nome)}</Text>
+      </LinearGradient>
     );
   }
   return <Image source={{ uri }} style={[s, { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: glass.highlight }]} contentFit="cover" transition={250} cachePolicy="memory-disk" onError={() => setErro(true)} />;
@@ -127,7 +133,7 @@ export function StarRating({ value, size = 14, count, numero = true }: { value: 
           )}
         </View>
       ))}
-      {numero && <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: Math.max(12, size - 1), marginLeft: 6 }}>{value.toFixed(1)}</Text>}
+      {numero && <Text style={{ color: colors.textPrimary, fontFamily: fonts.semi, fontSize: Math.max(12, size - 1), marginLeft: 6 }}>{nota1(value)}</Text>}
       {count !== undefined && <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: Math.max(12, size - 2), marginLeft: 4 }}>({count})</Text>}
     </View>
   );
@@ -174,20 +180,22 @@ export function InlineAlert({ kind = 'error', children }: { kind?: 'error' | 'su
 }
 
 /**
- * Estado vazio: ícone num quadrado grafite com dois anéis de luz bem fracos, título, texto curto
- * e, quando houver, a ação que resolve.
+ * Estado vazio: o objeto 3D do assunto (ou, em avisos de erro, um ícone), título, texto curto e,
+ * quando houver, a ação que resolve.
  */
-export function Empty({ icon, title, text, children }: { icon?: IconName; title: string; text?: string; children?: React.ReactNode }) {
+export function Empty({ icon, objeto, title, text, children }: { icon?: IconName; objeto?: Objeto; title: string; text?: string; children?: React.ReactNode }) {
   return (
-    <Animated.View entering={FadeIn.duration(260)} style={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 }}>
-      <View style={styles.emptyAneis}>
-        <View style={[styles.emptyAnel, { width: 132, height: 132, borderRadius: 66, opacity: 0.5 }]} />
-        <View style={[styles.emptyAnel, { width: 100, height: 100, borderRadius: 50 }]} />
-        <View style={styles.emptyIcon}>
-          <Sheen radius={radius.lg - 1} />
-          {icon ? <Icon name={icon} size={28} color={colors.textSecondary} /> : <Marca altura={36} />}
+    <Animated.View entering={FadeIn.duration(260)} style={{ alignItems: 'center', paddingVertical: objeto ? 28 : 40, paddingHorizontal: 24 }}>
+      {objeto ? <Objeto3D nome={objeto} size={136} flutua luz={0.16} style={{ marginBottom: 14 }} /> : (
+        <View style={styles.emptyAneis}>
+          <View style={[styles.emptyAnel, { width: 132, height: 132, borderRadius: 66, opacity: 0.5 }]} />
+          <View style={[styles.emptyAnel, { width: 100, height: 100, borderRadius: 50 }]} />
+          <View style={styles.emptyIcon}>
+            <Sheen radius={radius.lg - 1} />
+            {icon ? <Icon name={icon} size={28} color={colors.textSecondary} /> : <Marca altura={36} />}
+          </View>
         </View>
-      </View>
+      )}
       <Text style={[styles.h3, { textAlign: 'center' }]}>{title}</Text>
       {!!text && <Text style={[styles.sub, { textAlign: 'center', marginTop: 6, maxWidth: 320 }]}>{text}</Text>}
       {children ? <View style={{ marginTop: 20, alignSelf: 'stretch' }}>{children}</View> : null}
@@ -421,7 +429,7 @@ export const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 28, marginBottom: 12 },
   section: { color: colors.textPrimary, ...tipo.h3 },
   card: { borderRadius: radius.lg, padding: 16 },
-  avatarFallback: { backgroundColor: 'rgba(255,255,255,0.07)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },
+  avatarFallback: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderTopColor: 'rgba(255,255,255,0.3)' },
   badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, alignSelf: 'flex-start' },
   badgeTxt: { fontFamily: fonts.semi, fontSize: 11.5, letterSpacing: 0.15 },
   chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: glass.fill, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight },

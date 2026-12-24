@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/store/authStore';
 import { DialogoHost } from '@/components/ui/Dialogo';
+import { TutorialHost } from '@/components/tutorial/TutorialHost';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -48,6 +49,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right', animationDuration: 300 }} />
           <Stack.Screen name="treino/[id]" options={{ animation: 'slide_from_bottom', animationDuration: 340 }} />
         </Stack>
+        <TutorialHost />
         <DialogoHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>

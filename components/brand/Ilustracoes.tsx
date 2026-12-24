@@ -10,7 +10,7 @@ const H = (w: number) => Math.round((w * 240) / 300);
 export function IlustraMapa({ width = 300 }: P) {
   return (
     <Svg width={width} height={H(width)} viewBox="0 0 300 240">
-      <Rect x={14} y={14} width={272} height={212} rx={30} fill="#07120D" stroke="rgba(155,231,196,0.16)" strokeWidth={1.5} />
+      <Rect x={14} y={14} width={272} height={212} rx={30} fill="#07120D" stroke="rgba(151,239,197,0.16)" strokeWidth={1.5} />
       <G stroke="#0D1A13" strokeLinecap="round">
         <Path d="M14 72h272M14 156h272" strokeWidth={10} />
         <Path d="M92 14v212M206 14v212" strokeWidth={10} />
@@ -56,7 +56,7 @@ export function IlustraPix({ width = 300 }: P) {
       <Circle cx={64} cy={86} r={11} fill="none" stroke={sobreSolido.forte} strokeWidth={2.5} />
       <Circle cx={50} cy={142} r={11} fill={accents.branco} opacity={0.8} />
       <Path d="M246 36l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" fill={accents.verde} />
-      <Rect x={92} y={16} width={124} height={212} rx={26} fill="url(#gTela)" stroke="rgba(155,231,196,0.24)" strokeWidth={2} />
+      <Rect x={92} y={16} width={124} height={212} rx={26} fill="url(#gTela)" stroke="rgba(151,239,197,0.24)" strokeWidth={2} />
       <Rect x={134} y={27} width={40} height={6} rx={3} fill="#214030" />
       <Rect x={114} y={52} width={80} height={80} rx={12} fill="#10241A" />
       {[[120, 58], [168, 58], [120, 106]].map(([x, y], i) => (
@@ -114,7 +114,7 @@ export function IlustraAgenda({ width = 300 }: P) {
   ];
   return (
     <Svg width={width} height={H(width)} viewBox="0 0 300 240">
-      <Rect x={34} y={22} width={232} height={196} rx={26} fill="#08130E" stroke="rgba(155,231,196,0.16)" strokeWidth={1.5} />
+      <Rect x={34} y={22} width={232} height={196} rx={26} fill="#08130E" stroke="rgba(151,239,197,0.16)" strokeWidth={1.5} />
       <Rect x={34} y={22} width={232} height={44} rx={22} fill="#0E1B15" />
       {['S', 'T', 'Q', 'Q', 'S'].map((d, i) => (
         <SvgText key={i} x={70 + i * 40} y={50} fill={colors.textSecondary} fontSize={12} fontFamily={fonts.semi} textAnchor="middle">{d}</SvgText>

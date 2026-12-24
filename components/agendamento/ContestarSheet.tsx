@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   op: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, backgroundColor: glass.fill },
   opOn: { borderColor: selecao.borda, borderTopColor: selecao.bordaTopo, backgroundColor: selecao.fundo },
   opIcon: { width: 34, height: 34, borderRadius: radius.sm - 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass.border, backgroundColor: glass.fillStrong },
-  opIconOn: { borderColor: selecao.borda, backgroundColor: 'rgba(69,201,135,0.16)' },
+  opIconOn: { borderColor: selecao.borda, backgroundColor: 'rgba(61,214,140,0.16)' },
   opT: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 14 },
   opS: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },

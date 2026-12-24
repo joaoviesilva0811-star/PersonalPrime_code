@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { TagCor } from '@/components/brand/Tile';
 import { modalidade } from '@/lib/modalidades';
 import { api } from '@/lib/api';
-import { brl, dataCurta } from '@/lib/format';
+import { brl, dataCurta, nota1 } from '@/lib/format';
 import type { Avaliacao, PersonalResumo } from '@/types';
 
 /** Compartilha o perfil com um link que abre direto no app. */
@@ -24,7 +24,7 @@ async function compartilhar(p: PersonalResumo) {
   const mods = p.especialidades.slice(0, 2).map((e) => modalidade(e).nome).join(' e ');
   const link = `personalprime://personal/${p.id}`;
   try {
-    await Share.share({ title: `${p.nome} no Personal Prime`, message: `Treine com ${p.nome}${mods ? `, personal de ${mods}` : ''}, no Personal Prime (CREF ${p.cref}, nota ${p.rating.toFixed(1)}). ${brl(p.preco_hora)} a sessão. Abra no app: ${link}` });
+    await Share.share({ title: `${p.nome} no Personal Prime`, message: `Treine com ${p.nome}${mods ? `, personal de ${mods}` : ''}, no Personal Prime (CREF ${p.cref}, nota ${nota1(p.rating)}). ${brl(p.preco_hora)} a sessão. Abra no app: ${link}` });
   } catch { /* a pessoa fechou o compartilhamento */ }
 }
 
@@ -89,7 +89,7 @@ export default function PersonalPerfil() {
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           {[
-            { v: p.total_avaliacoes ? p.rating.toFixed(1) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.branco },
+            { v: p.total_avaliacoes ? nota1(p.rating) : 'Novo', l: 'nota', icon: 'star' as const, cor: accents.branco },
             { v: String(p.total_avaliacoes), l: p.total_avaliacoes === 1 ? 'avaliação' : 'avaliações', icon: 'message-circle' as const, cor: accents.branco },
             { v: brl(p.preco_hora).replace(',00', ''), l: 'por hora', icon: 'wallet' as const, cor: accents.verde },
           ].map((x) => (

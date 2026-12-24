@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Tap } from '@/components/ui/Motion';
 import { Button } from '@/components/ui/Button';
 import { ESPECIALIDADES } from '@/lib/modalidades';
-import { brl } from '@/lib/format';
+import { brl , nota1 } from '@/lib/format';
 import type { Filtros } from '@/types';
 
 export const FILTROS_PADRAO: Filtros = { busca: '', especialidade: null, precoMax: 300, distanciaMaxKm: 50, notaMin: 0, apenasDisponiveis: false, ordem: 'distancia' };
@@ -52,7 +52,7 @@ export function FilterSheet({ visible, onClose, filtros, onChange }: { visible: 
       <Text style={st.secao}>Limites</Text>
       <Stepper label="Preço máximo" value={filtros.precoMax} fmt={brl} step={20} min={40} max={400} onChange={(v) => set('precoMax', v)} />
       <Stepper label="Distância máxima" value={filtros.distanciaMaxKm} fmt={(v) => `${v} km`} step={5} min={5} max={100} onChange={(v) => set('distanciaMaxKm', v)} />
-      <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${v.toFixed(1)}+ estrelas`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
+      <Stepper label="Avaliação mínima" value={filtros.notaMin} fmt={(v) => (v === 0 ? 'Todas' : `${nota1(v)} ou mais`)} step={0.5} min={0} max={5} onChange={(v) => set('notaMin', v)} />
       <View style={[st.linha, { marginBottom: 22, borderBottomWidth: 0 }]}>
         <Text style={st.rot}>Apenas disponíveis agora</Text>
         <Switch value={filtros.apenasDisponiveis} onValueChange={(v) => set('apenasDisponiveis', v)} {...coresDaChave()} />

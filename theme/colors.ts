@@ -10,13 +10,13 @@
  * O vermelho existe só para SOS, ações destrutivas e erro.
  */
 export const colors = {
-  primary: '#45C987',
-  primaryDark: '#2E9E66',
+  primary: '#3DD68C',
+  primaryDark: '#1E9A62',
   onPrimary: '#03140C',
   /** Verde-água: par do esmeralda nos gradientes e na segunda série dos gráficos. */
   aqua: '#3CC8B4',
   /** Menta: valores positivos, links e ícones ativos. Em pouca quantidade. */
-  mint: '#9BE7C4',
+  mint: '#97EFC5',
   /** Verde oficial da logo (só na marca). */
   marca: '#3AB46C',
   white: '#FFFFFF',
@@ -42,7 +42,7 @@ export const colors = {
   warning: '#F2F5F3',
   info: '#F2F5F3',
   star: '#F2F5F3',
-  glow: 'rgba(69,201,135,0.12)',
+  glow: 'rgba(61,214,140,0.12)',
   /** Véu atrás de folhas e janelas. */
   overlay: 'rgba(2,4,3,0.64)',
 } as const;
@@ -74,18 +74,20 @@ export const poco = {
 
 /** Item escolhido (dia, horário, opção, filtro): esmeralda tingido, sem bloco sólido. */
 export const selecao = {
-  fundo: 'rgba(69,201,135,0.13)',
-  borda: 'rgba(69,201,135,0.5)',
-  bordaTopo: 'rgba(155,231,196,0.62)',
-  texto: '#9BE7C4',
+  fundo: 'rgba(61,214,140,0.13)',
+  borda: 'rgba(61,214,140,0.5)',
+  bordaTopo: 'rgba(151,239,197,0.62)',
+  texto: '#97EFC5',
 } as const;
 
-/** Gradientes discretos da marca. */
+/** Gradientes da marca. */
 export const gradients = {
-  /** Esmeralda → verde-água: botão principal e o dado atual dos gráficos. */
-  primary: ['#45C987', '#3CC8B4'] as const,
+  /** Esmeralda claro → esmeralda fundo: selos de sucesso, estados ligados e o dado atual dos gráficos. */
+  primary: ['#5BE8A8', '#25C280'] as const,
+  /** Face do botão principal, de cima para baixo: a mesma laca dos objetos 3D. */
+  botao: ['#6CF0B4', '#3BDC94', '#22C481'] as const,
   /** Menta claro, para destaques pontuais. */
-  mint: ['#E3F8EE', '#9BE7C4', '#5ECDBA'] as const,
+  mint: ['#E3F8EE', '#97EFC5', '#5ECDBA'] as const,
   mintLocations: [0, 0.62, 1] as const,
   /** Grafite com profundidade (cartão de saldo e blocos de destaque). */
   deep: ['#1A201E', '#0C100E'] as const,
@@ -95,7 +97,7 @@ export const gradients = {
  * Tons de destaque: esmeralda, verde-água, branco e prata. Perigo só para SOS e erros.
  */
 export const accents = {
-  verde: '#45C987',
+  verde: '#3DD68C',
   agua: '#3CC8B4',
   branco: '#F2F5F3',
   prata: '#A3B2AA',
@@ -111,6 +113,9 @@ export const deep: Record<Accent, [string, string]> = {
   prata: ['#171B1A', '#0B0E0D'],
   perigo: ['#2E1214', '#150A0B'],
 };
+
+/** Base que aparece embaixo da face dos botões (some quando o dedo afunda o botão). */
+export const base3d = { verde: '#0E7A4C', grafite: '#080B0A', claro: '#8C9C94', perigo: '#7A181D', perigoEscuro: '#1A0C0D' } as const;
 
 /** Texto sobre um tom sólido ou sobre o cartão menta: sempre escuro. */
 export const sobreSolido = { forte: '#04140D', suave: 'rgba(4,20,13,0.62)' } as const;
@@ -169,7 +174,7 @@ export const radius = { xs: 8, sm: 12, md: 16, lg: 20, xl: 24, sheet: 28, pill: 
 export const sombra = {
   cartao: { shadowColor: '#000000', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
   flutuante: { shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 } },
-  acao: { shadowColor: '#45C987', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  acao: { shadowColor: '#2ED18A', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
 } as const;
 
 /** Mantido por compatibilidade: a luz verde mínima de antes. */
@@ -181,5 +186,5 @@ export const shadow = {
   elevation: 6,
 } as const;
 
-/** Durações de movimento (ms): toque, troca de estado e entrada de tela. */
-export const tempo = { toque: 120, estado: 220, entrada: 320 } as const;
+/** Durações de movimento (ms): toque, troca de estado, entrada de tela e o ritmo do pulso (o mesmo das ondas da logo). */
+export const tempo = { toque: 120, estado: 220, entrada: 320, pulso: 2400 } as const;

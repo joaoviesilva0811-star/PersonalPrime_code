@@ -7,8 +7,9 @@ import { Sheen } from '@/components/ui/Glass';
 import { accents, alpha, colors, fonts, glass, radius, vidro } from '@/theme/colors';
 import { Avatar } from '@/components/ui/Common';
 import { TagCor } from '@/components/brand/Tile';
+import { PilulaVer } from '@/components/personal/PilulaVer';
 import { modalidade } from '@/lib/modalidades';
-import { brl, km } from '@/lib/format';
+import { brl, km, nota1 } from '@/lib/format';
 import type { PersonalResumo } from '@/types';
 
 export const PersonalCard = React.memo(PersonalCardImpl);
@@ -41,10 +42,10 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
           <Text style={styles.nome} numberOfLines={1}>{p.nome}</Text>
           <View style={styles.metaRow}>
             <Icon name="star" size={13} color={colors.star} fill strokeWidth={1.6} />
-            <Text style={styles.nota}>{p.rating ? p.rating.toFixed(1) : 'Novo'}</Text>
-            {p.total_avaliacoes > 0 && <Text style={styles.meta}>({p.total_avaliacoes})</Text>}
-            <View style={styles.sep} />
-            <Text style={styles.meta} numberOfLines={1}>{p.bairro}</Text>
+            <Text style={[styles.meta, { flexShrink: 1 }]} numberOfLines={1}>
+              <Text style={styles.nota}>{p.rating ? nota1(p.rating) : 'Novo'}</Text>
+              {p.total_avaliacoes > 0 ? ` (${p.total_avaliacoes})` : ''}{distM !== undefined ? ` · ${km(distM)}` : ''} · {p.bairro}
+            </Text>
           </View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -64,13 +65,7 @@ function PersonalCardImpl({ p, distM, onPress }: { p: PersonalResumo; distM?: nu
           {status.pulse ? <PulseDot size={7} /> : <View style={[styles.dot, { backgroundColor: status.cor }]} />}
           <Text style={[styles.status, { color: status.cor }]} numberOfLines={1}>{status.txt}</Text>
         </View>
-        {distM !== undefined && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 12 }}>
-            <Icon name="navigation" size={12} color={colors.textSecondary} />
-            <Text style={styles.dist}>{km(distM)}</Text>
-          </View>
-        )}
-        <View style={styles.go}><Icon name="arrow-right" size={16} color={colors.textPrimary} /></View>
+        <PilulaVer vivo={p.sinal_verde_ativo} rotulo={p.sinal_verde_ativo ? 'Treinar já' : 'Ver perfil'} />
       </View>
     </Tap>
   );
@@ -80,21 +75,17 @@ const styles = StyleSheet.create({
   card: { ...vidro, borderRadius: radius.xl, marginBottom: 14, padding: 16, overflow: 'hidden' },
   cardLive: { borderColor: alpha(colors.primary, 0.3), borderTopColor: alpha(colors.primary, 0.5) },
   beam: { position: 'absolute', top: -30, right: -70, width: 240, height: 54, transform: [{ rotate: '-45deg' }] },
-  foto: { height: 132, borderRadius: radius.md, marginBottom: 14, backgroundColor: colors.surfaceAlt },
   head: { flexDirection: 'row', alignItems: 'center' },
   avatarFrame: { borderRadius: 22, padding: 2, borderWidth: 1, borderColor: glass.border },
-  avatarLive: { borderColor: 'rgba(69,201,135,0.6)' },
+  avatarLive: { borderColor: 'rgba(61,214,140,0.6)' },
   nome: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 17, letterSpacing: -0.4 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5 },
-  nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13, marginLeft: 4 },
-  meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginLeft: 4, flexShrink: 1 },
-  sep: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.textMuted, marginHorizontal: 8 },
+  nota: { color: colors.textPrimary, fontFamily: fonts.semi, fontSize: 13 },
+  meta: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginLeft: 4 },
   preco: { color: colors.textPrimary, fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
   hora: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
   foot: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   dot: { width: 7, height: 7, borderRadius: 4 },
   status: { fontFamily: fonts.semi, fontSize: 12, marginLeft: 8, flexShrink: 1, marginRight: 10 },
-  dist: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12, marginLeft: 5 },
-  go: { width: 32, height: 32, borderRadius: 16, backgroundColor: glass.fillStrong, borderWidth: 1, borderColor: glass.border, borderTopColor: glass.highlight, alignItems: 'center', justifyContent: 'center' },
 });

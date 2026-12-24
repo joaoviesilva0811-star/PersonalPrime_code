@@ -178,3 +178,30 @@ export function CartaoDestaque({ children, style, onPress, accessibilityLabel }:
   if (!onPress) return <View style={base}>{corpo}</View>;
   return <Tap onPress={onPress} scaleTo={0.985} style={base} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>{corpo}</Tap>;
 }
+
+/**
+ * Cartão esmeralda: o convite mais forte da tela (primeira aula, Sinal Verde). Verde fundo com a luz
+ * vindo do canto do objeto e um corte diagonal, eco da logo. O conteúdo pode sair pela borda.
+ */
+export function CartaoEsmeralda({ children, style, onPress, accessibilityLabel }: {
+  children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string;
+}) {
+  const r = (StyleSheet.flatten(style)?.borderRadius as number | undefined) ?? raios.sheet;
+  const base: StyleProp<ViewStyle> = [
+    { borderRadius: raios.sheet, padding: 20, borderWidth: 1, borderColor: 'rgba(151,239,197,0.2)', borderTopColor: 'rgba(170,250,212,0.5)', backgroundColor: '#0B2A1E' },
+    Platform.OS === 'android' ? null : sombra.cartao,
+    style,
+  ];
+  const corpo = (
+    <>
+      <View pointerEvents="none" style={[absoluto, { borderRadius: r - 1, overflow: 'hidden' }]}>
+        <LinearGradient colors={['#0D3325', '#0F4631', '#15694A']} locations={[0, 0.5, 1]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={absoluto} />
+        <LinearGradient colors={['rgba(151,239,197,0)', 'rgba(151,239,197,0.13)', 'rgba(151,239,197,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', top: -40, right: -30, width: 90, height: 420, transform: [{ rotate: '34deg' }] }} />
+        <View style={{ position: 'absolute', top: -110, right: -110 }}><Brilho tamanho={360} cor="#5BE8A8" forca={0.34} /></View>
+      </View>
+      {children}
+    </>
+  );
+  if (!onPress) return <View style={base}>{corpo}</View>;
+  return <Tap onPress={onPress} scaleTo={0.985} style={base} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>{corpo}</Tap>;
+}
