@@ -82,7 +82,7 @@ export default function Dashboard() {
           <CountUp value={m.carteira.disponivel} format={brl} style={st.saldo} />
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
             {[
-              { l: 'Guardado', v: m.carteira.em_garantia + m.carteira.a_liberar },
+              { l: 'A receber', v: m.carteira.em_garantia + m.carteira.a_liberar },
               { l: 'Recebido no mês', v: m.carteira.recebido_mes },
             ].map((x) => (
               <View key={x.l} style={st.mini}>
@@ -92,7 +92,7 @@ export default function Dashboard() {
             ))}
           </View>
           <Text style={{ color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 12.5, marginTop: 12 }}>
-            {m.carteira.proxima_liberacao ? `Próxima liberação ${quando(m.carteira.proxima_liberacao)} · ` : ''}{m.carteira.treinos_mes} {m.carteira.treinos_mes === 1 ? 'treino' : 'treinos'} no mês
+            {m.carteira.proxima_liberacao ? `Próxima liberação ${quando(m.carteira.proxima_liberacao)} · ` : ''}{`${m.carteira.treinos_mes}\u00a0${m.carteira.treinos_mes === 1 ? 'treino' : 'treinos'}\u00a0no\u00a0mês`}
           </Text>
         </CartaoDestaque>
         </View>

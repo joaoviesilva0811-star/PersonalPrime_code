@@ -22,7 +22,7 @@ export default function Tabs() {
         { name: 'meus-treinos', title: 'Treinos', icon: 'stopwatch' },
         { name: 'perfil', title: 'Perfil', icon: 'user' },
       ]}
-      centro={{ name: 'treinar', title: 'Treinar', icon: 'barbell', aceso: true, pulsar: etapa === 'nenhuma', quietoEm: 'busca', rotulo: 'Treinar: achar um personal e marcar' }}
+      centro={{ name: 'treinar', title: 'Treinar', icon: 'barbell', aceso: true, pulsar: etapa === 'nenhuma', quietoEm: ['busca', 'meus-treinos'], rotulo: 'Treinar: achar um personal e marcar' }}
     />
   );
 }

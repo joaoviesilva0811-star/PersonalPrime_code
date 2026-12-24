@@ -18,8 +18,8 @@ export interface TabDef { name: string; title: string; icon: IconName }
  */
 export interface Centro {
   title: string; icon: IconName; name?: string; onPress?: () => void; aceso: boolean; pulsar: boolean; rotulo?: string;
-  /** Aba que já tem a sua própria chamada pulsando: nela o botão do meio fica quieto. */
-  quietoEm?: string;
+  /** Abas que já têm a sua própria chamada pulsando: nelas o botão do meio fica quieto. */
+  quietoEm?: string[];
 }
 
 const RAIO = 24;
@@ -104,7 +104,7 @@ function Barra({ state, emitter, navigateToTab, insets, tabs, centro }: BottomTa
         <View pointerEvents="none" style={styles.fundo}><Sheen radius={RAIO - 1} forca={0.9} /></View>
         {tabs.slice(0, meio).map(aba)}
         {centro && (
-          <BotaoCentro c={centro} focado={!!centro.name && atual === centro.name} quieto={!!centro.quietoEm && atual === centro.quietoEm} onPress={() => {
+          <BotaoCentro c={centro} focado={!!centro.name && atual === centro.name} quieto={!!centro.quietoEm?.includes(atual)} onPress={() => {
             if (centro.name) return ir(centro.name);
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
             centro.onPress?.();
