@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/ui/Common';
 import { CartaoDestaque } from '@/components/ui/Glass';
 import { Icon } from '@/components/ui/Icon';
-import { Pulso } from '@/components/ui/Motion';
 import { Pilar } from '@/components/brand/Tile';
 import { colors, fonts, kicker } from '@/theme/colors';
 
@@ -19,9 +18,9 @@ export function CabecalhoPerfil({ nome, email, avatar, papel, onTrocarFoto, chil
       <View style={st.linha}>
         <Pressable onPress={onTrocarFoto} hitSlop={4} accessibilityRole="button" accessibilityLabel={avatar ? 'Trocar foto de perfil' : 'Colocar foto de perfil'}>
           <Avatar uri={avatar} nome={nome} size={72} />
-          <Pulso raio={15} ligado={!avatar} alcance={8} style={st.cameraPos}>
+          <View style={st.cameraPos}>
             <View style={[st.camera, !avatar && { backgroundColor: colors.primary }]}><Icon name="camera" size={14} color={avatar ? colors.textPrimary : colors.onPrimary} strokeWidth={avatar ? 2 : 2.4} /></View>
-          </Pulso>
+          </View>
         </Pressable>
         <View style={{ flex: 1, marginLeft: 16 }}>
           <Text style={st.papel}>{papel}</Text>

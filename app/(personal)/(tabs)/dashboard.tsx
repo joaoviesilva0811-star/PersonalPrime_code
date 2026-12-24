@@ -61,7 +61,7 @@ export default function Dashboard() {
       </View>
       {!!erro && <InlineAlert>{erro}</InlineAlert>}
       {!m || !p ? <PainelCarregando /> : (<>
-        {preparar ? <PrimeirosPassos itens={preparo} telefone={user.telefone} /> : p.cref_validado === false && (
+        {preparar ? <PrimeirosPassos itens={preparo} telefone={user.telefone} pulsar={!p.sinal_verde_ativo} /> : p.cref_validado === false && (
           <CartaoDestaque style={{ marginBottom: 12, padding: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>

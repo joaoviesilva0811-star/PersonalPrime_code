@@ -22,8 +22,9 @@ const ITENS: Record<Exclude<ItemPerfil, 'cref'>, { icone: IconName; titulo: stri
 /**
  * Personal novo: o que falta para receber alunos, um passo de cada vez. O próximo passo ganha o
  * botão; os outros ficam na lista. O cartão encolhe a cada item pronto e some no fim.
+ * Com o Sinal Verde ligado quem pulsa é ele, no meio da barra: por isso o `pulsar` vem de fora.
  */
-export function PrimeirosPassos({ itens, telefone }: { itens: { id: ItemPerfil; feito: boolean }[]; telefone: string }) {
+export function PrimeirosPassos({ itens, telefone, pulsar }: { itens: { id: ItemPerfil; feito: boolean }[]; telefone: string; pulsar: boolean }) {
   const faltam = itens.filter((i) => !i.feito);
   const meus = faltam.filter((i): i is { id: Exclude<ItemPerfil, 'cref'>; feito: boolean } => i.id !== 'cref');
   if (!meus.length) return null;
@@ -49,7 +50,7 @@ export function PrimeirosPassos({ itens, telefone }: { itens: { id: ItemPerfil; 
 
       <Text style={st.agoraT}>{a.titulo}</Text>
       <Text style={st.agoraS}>{a.porque}</Text>
-      <Button title={a.botao} icon="arrow-right" pulsar onPress={abrir[agora.id]} style={{ marginTop: 14 }} />
+      <Button title={a.botao} icon="arrow-right" pulsar={pulsar} onPress={abrir[agora.id]} style={{ marginTop: 14 }} />
 
       <View style={st.resto}>
         {resto.map((i, n) => (
